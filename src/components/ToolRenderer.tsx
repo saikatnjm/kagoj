@@ -27,7 +27,7 @@ export function ToolRenderer({ tool, lang, params, slug }: { tool: ToolId; lang:
   switch (tool) {
     case "photo-custom": {
       const kind = params?.kind === "signature" ? "signature" : "photo";
-      return <PhotoTool lang={lang} custom prefix={slug} initialKind={kind} initialCustom={{ kind, width: num("w", 300), height: num("h", 300), maxKB: num("kb", 100) }} />;
+      return <PhotoTool lang={lang} custom prefix={slug} initialKind={kind} initialCustom={{ kind, width: num("w", 300), height: num("h", 300), maxKB: num("kb", 100), white: params?.white === true }} />;
     }
     case "compress":
       return <CompressTool lang={lang} kb={num("kb", 100)} />;

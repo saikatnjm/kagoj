@@ -1,6 +1,6 @@
 // Tool landing pages. Each entry = one static page per language. Variants (e.g. "compress to 50 KB")
 // are separate entries so each search intent gets its own fast, focused page.
-import type { L10n } from "@/lib/i18n";
+import { toBnDigits as B, type L10n } from "@/lib/i18n";
 
 export type ToolId =
   | "photo-custom"
@@ -51,14 +51,14 @@ const kbVariants = [20, 30, 50, 100, 200, 300, 500].map(
     icon: "🗜️",
     variant: true,
     params: { kb },
-    name: { bn: `ছবি ${kb} KB করুন`, en: `Compress image to ${kb} KB` },
+    name: { bn: `ছবি ${B(kb)} KB করুন`, en: `Compress image to ${kb} KB` },
     title: {
-      bn: `ছবি ${kb} KB-এর নিচে করুন — ফ্রি, অনলাইন, আপলোড ছাড়া`,
+      bn: `ছবি ${B(kb)} KB-এর নিচে করুন — ফ্রি, অনলাইন, আপলোড ছাড়া`,
       en: `Compress Image to ${kb} KB — free, no upload`,
     },
-    h1: { bn: `ছবির সাইজ ${kb} KB-এর নিচে আনুন`, en: `Compress a photo to under ${kb} KB` },
+    h1: { bn: `ছবির সাইজ ${B(kb)} KB-এর নিচে আনুন`, en: `Compress a photo to under ${kb} KB` },
     desc: {
-      bn: `যেকোনো ছবি (JPG/PNG) ${kb} KB-এর নিচে করুন ভালো কোয়ালিটি রেখে। চাকরি, ভর্তি, ভিসা ফর্মের জন্য। সব কাজ আপনার ফোনেই — ছবি আপলোড হয় না।`,
+      bn: `যেকোনো ছবি (JPG/PNG) ${B(kb)} KB-এর নিচে করুন ভালো কোয়ালিটি রেখে। চাকরি, ভর্তি, ভিসা ফর্মের জন্য। সব কাজ আপনার ফোনেই — ছবি আপলোড হয় না।`,
       en: `Shrink any JPG/PNG to under ${kb} KB while keeping the best quality possible. For job, admission and visa forms. Runs on your phone — nothing is uploaded.`,
     },
     keywords: [`${kb}kb`, `${kb} kb`, "compress", "ছবি ছোট", "kb কমানো"],
@@ -80,11 +80,11 @@ const pdfVariants = [
     icon: "📉",
     variant: true,
     params: { kb },
-    name: { bn: `পিডিএফ ${label} করুন`, en: `Compress PDF to ${label}` },
-    title: { bn: `পিডিএফ ${label}-এর নিচে করুন — ফ্রি, আপলোড ছাড়া`, en: `Compress PDF to ${label} — free, no upload` },
-    h1: { bn: `পিডিএফের সাইজ ${label}-এর নিচে আনুন`, en: `Compress a PDF to under ${label}` },
+    name: { bn: `পিডিএফ ${B(label)} করুন`, en: `Compress PDF to ${label}` },
+    title: { bn: `পিডিএফ ${B(label)}-এর নিচে করুন — ফ্রি, আপলোড ছাড়া`, en: `Compress PDF to ${label} — free, no upload` },
+    h1: { bn: `পিডিএফের সাইজ ${B(label)}-এর নিচে আনুন`, en: `Compress a PDF to under ${label}` },
     desc: {
-      bn: `সার্টিফিকেট, মার্কশিট, এনআইডি স্ক্যানের পিডিএফ ${label}-এর নিচে করুন — অনলাইন আবেদনের জন্য। ফাইল আপনার ডিভাইসেই থাকে।`,
+      bn: `সার্টিফিকেট, মার্কশিট, এনআইডি স্ক্যানের পিডিএফ ${B(label)}-এর নিচে করুন — অনলাইন আবেদনের জন্য। ফাইল আপনার ডিভাইসেই থাকে।`,
       en: `Shrink certificate, transcript or NID scan PDFs to under ${label} for online applications. Files stay on your device.`,
     },
     keywords: ["pdf", "compress pdf", `${label}`, "পিডিএফ ছোট"],
@@ -106,19 +106,19 @@ const sizeVariants: ToolPage[] = [
   variant: true,
   params: { w, h, kb, kind },
   name: {
-    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ${w}×${h} পিক্সেল`,
+    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ${B(w)}×${B(h)} পিক্সেল`,
     en: `${kind === "photo" ? "Photo" : "Signature"} ${w}×${h} px`,
   },
   title: {
-    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ${w}×${h} পিক্সেল রিসাইজ (${kb} KB) — ফ্রি`,
+    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ${B(w)}×${B(h)} পিক্সেল রিসাইজ (${B(kb)} KB) — ফ্রি`,
     en: `Resize ${kind === "photo" ? "Photo" : "Signature"} to ${w}×${h} px (${kb} KB) — free`,
   },
   h1: {
-    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ${w}×${h} পিক্সেলে রিসাইজ`,
+    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ${B(w)}×${B(h)} পিক্সেলে রিসাইজ`,
     en: `Resize ${kind === "photo" ? "a photo" : "a signature"} to ${w}×${h} pixels`,
   },
   desc: {
-    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ঠিক ${w}×${h} পিক্সেলে কেটে ${kb} KB-এর নিচে করুন। মাপ ও KB নিজের মতো বদলাতে পারবেন। ফ্রি, আপলোড ছাড়া।`,
+    bn: `${kind === "photo" ? "ছবি" : "স্বাক্ষর"} ঠিক ${B(w)}×${B(h)} পিক্সেলে কেটে ${B(kb)} KB-এর নিচে করুন। মাপ ও KB নিজের মতো বদলাতে পারবেন। ফ্রি, আপলোড ছাড়া।`,
     en: `Crop ${kind === "photo" ? "a photo" : "a signature"} to exactly ${w}×${h} px under ${kb} KB. You can change the size and KB. Free, no upload.`,
   },
   keywords: [`${w}x${h}`, `${w}*${h}`, `${w} ${h}`, kind],
@@ -146,6 +146,28 @@ export const TOOLS: ToolPage[] = [
       en: ["Enter the width, height and KB from the form's instructions.", "Choose a photo or take one with the camera.", "Drag and zoom so the face sits inside the guide.", "Turn on white background if needed.", "Tap Download — the file is exactly that size and under the KB limit."],
     },
     keywords: ["resize", "রিসাইজ", "photo", "signature", "custom", "pixel", "পিক্সেল"],
+  },
+  {
+    slug: "photo-background-white",
+    tool: "photo-custom",
+    group: "image",
+    icon: "⬜",
+    params: { w: 600, h: 600, kb: 200, kind: "photo", white: true },
+    name: { bn: "ছবির ব্যাকগ্রাউন্ড সাদা করুন", en: "White background photo" },
+    title: {
+      bn: "ছবির ব্যাকগ্রাউন্ড সাদা করুন — AI দিয়ে, ফ্রি, আপলোড ছাড়া",
+      en: "Make Photo Background White — AI, free, no upload",
+    },
+    h1: { bn: "এক ট্যাপে ছবির ব্যাকগ্রাউন্ড সাদা করুন", en: "Make a photo's background white in one tap" },
+    desc: {
+      bn: "পাসপোর্ট, ভিসা, ভর্তি ও চাকরির আবেদনের জন্য ছবির পেছনের দেয়াল/রং সরিয়ে সাদা ব্যাকগ্রাউন্ড করুন। AI আপনার ফোনেই চলে — ছবি কোথাও যায় না।",
+      en: "Remove the wall or colour behind you and get a clean white background for passport, visa, admission and job forms. The AI runs on your phone — your photo goes nowhere.",
+    },
+    howto: {
+      bn: ["ছবি বাছাই করুন বা ক্যামেরায় তুলুন।", "'সাদা ব্যাকগ্রাউন্ড (AI)' চালু করুন — প্রথমবার AI ফাইল ডাউনলোড হতে একটু সময় লাগবে।", "প্রয়োজনমতো মাপ (পিক্সেল) ও KB বদলান।", "ডাউনলোড করুন।"],
+      en: ["Choose a photo or take one.", "Turn on 'White background (AI)' — the first time, the AI files take a moment to download.", "Change the size (px) and KB if your form needs something else.", "Download."],
+    },
+    keywords: ["white background", "সাদা ব্যাকগ্রাউন্ড", "background remove", "ব্যাকগ্রাউন্ড সাদা", "remove bg", "passport photo"],
   },
   {
     slug: "compress-image",

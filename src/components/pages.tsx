@@ -9,6 +9,7 @@ import { absUrl, href, REPO_URL, SITE_NAME, SITE_URL, type Lang } from "@/lib/si
 import { Footer, Header } from "./Shell";
 import { PresetTool, ToolRenderer } from "./ToolRenderer";
 import HomeSearch, { type SearchItem } from "./HomeSearch";
+import ShareBar from "./ShareBar";
 
 export { allSlugs } from "@/data/routes";
 
@@ -447,6 +448,7 @@ function PresetPage({ p, lang }: { p: Preset; lang: Lang }) {
       <p className="mb-4 mt-2 text-slate-600">{p.desc[lang]}</p>
       <TrustBar lang={lang} />
       {!p.infoOnly && <PresetTool lang={lang} photo={p.photo} signature={p.signature} slug={p.slug} />}
+      <ShareBar lang={lang} title={p.h1[lang]} url={absUrl(lang, p.slug)} />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
@@ -510,6 +512,7 @@ function ToolPageView({ t, lang }: { t: ToolPage; lang: Lang }) {
       <p className="mb-4 mt-2 text-slate-600">{t.desc[lang]}</p>
       <TrustBar lang={lang} />
       <ToolRenderer tool={t.tool} lang={lang} params={t.params} slug={t.slug} />
+      <ShareBar lang={lang} title={t.h1[lang]} url={absUrl(lang, t.slug)} />
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
           {t.howto && <Steps lang={lang} steps={t.howto[lang]} />}
@@ -553,7 +556,7 @@ function AboutPage({ lang }: { lang: Lang }) {
         <h2>{bn ? "প্রাইভেসি" : "Privacy"}</h2>
         <ul className="list-disc space-y-1 pl-6">
           <li>{bn ? "সব প্রসেসিং আপনার ব্রাউজারে (Canvas, WebAssembly, Web Worker) হয়। আমাদের কোনো সার্ভার বা ডেটাবেস নেই।" : "All processing happens in your browser (Canvas, WebAssembly, Web Workers). We have no server or database."}</li>
-          <li>{bn ? "AI ব্যাকগ্রাউন্ড রিমুভার প্রথমবার Hugging Face থেকে একটি ওপেন মডেল (MODNet, ~৭ MB) ও jsDelivr থেকে ONNX রানটাইম ডাউনলোড করে। আপনার ছবি পাঠানো হয় না।" : "The AI background remover downloads an open model (MODNet, ~7 MB) from Hugging Face and the ONNX runtime from jsDelivr the first time. Your photo is never sent."}</li>
+          <li>{bn ? "AI ব্যাকগ্রাউন্ড রিমুভার প্রথমবার Hugging Face থেকে একটি ওপেন মডেল (MODNet, ~৭ MB) এবং এই সাইট থেকে ONNX রানটাইম ডাউনলোড করে। আপনার ছবি কোথাও পাঠানো হয় না।" : "The first time, the AI background remover downloads an open model (MODNet, ~7 MB) from Hugging Face and the ONNX runtime from this site. Your photo is never sent anywhere."}</li>
           <li>{bn ? "আমরা কুকি বা ট্র্যাকিং ব্যবহার করি না।" : "We use no cookies or tracking."}</li>
         </ul>
         <h2>{bn ? "মাপ কোথা থেকে আসে" : "Where the specs come from"}</h2>

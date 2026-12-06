@@ -75,7 +75,7 @@ src/app/(bn)/…, src/app/(en)/en/… ← two root layouts so <html lang> is rig
 
 ## Licences and credits
 
-- Background removal: [Xenova/modnet](https://huggingface.co/Xenova/modnet) (Apache-2.0) via [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0). The model and ONNX runtime are fetched from Hugging Face / jsDelivr on first use and cached by the browser.
+- Background removal: [Xenova/modnet](https://huggingface.co/Xenova/modnet) (Apache-2.0) via [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0). The model is fetched from Hugging Face on first use; the ONNX runtime WASM is bundled and self-hosted. Both are cached by the browser.
 - PDF: [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT), [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0). ZIP: [fflate](https://github.com/101arrowz/fflate) (MIT).
 - Bijoy mapping re-derived with reference to Avro Keyboard (MPL-2.0), Mad-FOX/bijoy2unicode (MPL-2.0) and JehadurRE/Bijoy2Unicode (MIT); no code copied.
 - Kagoj is not affiliated with any government body. Specs can change per circular — always check the official instructions.

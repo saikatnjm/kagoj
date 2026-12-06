@@ -64,8 +64,8 @@ export const ui = {
   rotate: { bn: "ঘোরান", en: "Rotate" },
   whiteBg: { bn: "সাদা ব্যাকগ্রাউন্ড (AI)", en: "White background (AI)" },
   whiteBgHint: {
-    bn: "প্রথমবার ~৭ MB মডেল ডাউনলোড হবে, তারপর ক্যাশ থাকবে। ছবি আপলোড হয় না।",
-    en: "First use downloads a ~7 MB model, then it's cached. Your photo is not uploaded.",
+    bn: "প্রথমবার AI ফাইল (প্রায় ১৩ MB) একবার ডাউনলোড হবে, তারপর ফোনে থেকে যাবে। ছবি আপলোড হয় না।",
+    en: "First use downloads the AI files once (about 13 MB), then they stay cached. Your photo is not uploaded.",
   },
   cleanPaper: { bn: "কাগজ সাদা করুন", en: "Whiten paper" },
   strength: { bn: "মাত্রা", en: "Strength" },

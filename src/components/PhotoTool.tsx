@@ -18,6 +18,7 @@ import {
 import Cropper from "./Cropper";
 import FilePick from "./FilePick";
 import BatchTool from "./BatchTool";
+import SignaturePad from "./SignaturePad";
 
 type Kind = "photo" | "signature";
 
@@ -30,7 +31,7 @@ type Props = {
   /** show editable width/height/KB inputs */
   custom?: boolean;
   initialKind?: Kind;
-  initialCustom?: { kind: Kind; width: number; height: number; maxKB: number };
+  initialCustom?: { kind: Kind; width: number; height: number; maxKB: number; white?: boolean };
 };
 
 export default function PhotoTool({ lang, photo, signature, prefix, custom, initialKind, initialCustom }: Props) {
@@ -44,7 +45,7 @@ export default function PhotoTool({ lang, photo, signature, prefix, custom, init
   const [batch, setBatch] = useState(false);
 
   const specFor = (k: Kind): Spec | undefined =>
-    custom ? { ...customSpec[k], format: "jpeg" } : k === "photo" ? photo : signature;
+    custom ? { ...customSpec[k], format: "jpeg", ...(k === "photo" && initialCustom?.white ? { bg: "white" as const } : {}) } : k === "photo" ? photo : signature;
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-slate-50 p-3 shadow-sm sm:p-5" aria-label="tool">
@@ -123,6 +124,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [drawPad, setDrawPad] = useState(false);
   const aspect = spec.width / spec.height;
   const job = useRef(0);
   const rect = src ? (crop && crop.a === aspect ? crop.r : defaultRect(src.width, src.height, aspect, kind === "photo")) : null;
@@ -204,6 +206,21 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
   const filename = useMemo(() => `${prefix}-${kind}-${spec.width}x${spec.height}.jpg`, [prefix, kind, spec.width, spec.height]);
 
   if (!src || !rect) {
+    if (drawPad)
+      return (
+        <div>
+          <SpecLine lang={lang} spec={spec} kind={kind} />
+          <SignaturePad
+            lang={lang}
+            onCancel={() => setDrawPad(false)}
+            onDone={(c) => {
+              setDrawPad(false);
+              setSrc(c);
+              setCrop(null);
+            }}
+          />
+        </div>
+      );
     return (
       <div>
         <SpecLine lang={lang} spec={spec} kind={kind} />
@@ -215,6 +232,11 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
           label={ui.choosePhoto[lang]}
           sub={kind === "signature" ? (lang === "bn" ? "সাদা কাগজে কালো কালিতে স্বাক্ষর করে ছবি তুলুন" : "Sign on white paper in black ink, then take a photo") : undefined}
         />
+        {kind === "signature" && (
+          <button type="button" onClick={() => setDrawPad(true)} className="mt-3 w-full rounded-xl bg-white py-3 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
+            ✍️ {lang === "bn" ? "কাগজ নেই? স্ক্রিনে সই করুন" : "No paper? Sign on screen"}
+          </button>
+        )}
         {busy && <p className="mt-3 text-center text-sm">{ui.processing[lang]}</p>}
         {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
       </div>
@@ -312,6 +334,9 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
                 text={`${n(formatKB(result.bytes), lang)} KB${spec.maxKB ? ` (≤ ${n(spec.maxKB, lang)} KB)` : ""} · JPG · ${ui.quality[lang]} ${n(Math.round(result.quality * 100), lang)}%`}
               />
               {result.tooSmall && <Check ok={false} lang={lang} text={`${ui.minSize[lang]}: ${n(spec.minKB ?? 0, lang)} KB`} />}
+              {kind === "photo" && rect.w < spec.width * 0.9 && (
+                <Check ok={false} lang={lang} text={lang === "bn" ? "ছবির রেজোলিউশন কম — ঝাপসা দেখাতে পারে। জুম কমান বা ভালো ছবি দিন।" : "Low resolution — may look blurry. Zoom out or use a sharper photo."} />
+              )}
             </ul>
             <button
               type="button"

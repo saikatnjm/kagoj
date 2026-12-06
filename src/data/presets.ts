@@ -51,6 +51,48 @@ export const CATEGORIES: Record<Category, L10n> = {
 
 const CHECKED = "2026-12-07";
 
+const B = (v: string | number) => String(v).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+
+/** Compact builder for admission presets (keeps titles/descriptions consistent in both languages). */
+function admission(o: {
+  slug: string;
+  bn: string;
+  en: string;
+  photo: Spec;
+  signature?: Spec;
+  notes?: { bn: string[]; en: string[] };
+  source: Source;
+  keywords: string[];
+  popular?: boolean;
+}): Preset {
+  const p = o.photo;
+  const g = o.signature;
+  const kbBn = p.maxKB ? `, ${B(p.maxKB)} KB` : "";
+  const kbEn = p.maxKB ? `, ${p.maxKB} KB` : "";
+  const sigBn = g ? ` ও স্বাক্ষর ${B(g.width)}×${B(g.height)}` : "";
+  const sigEn = g ? ` & signature ${g.width}×${g.height}` : "";
+  return {
+    slug: o.slug,
+    category: "admission",
+    popular: o.popular,
+    name: { bn: `${o.bn} ভর্তি`, en: `${o.en} admission` },
+    title: {
+      bn: `${o.bn} ভর্তি আবেদনের ছবি${g ? " ও স্বাক্ষর" : ""} — ${B(p.width)}×${B(p.height)} পিক্সেল${kbBn}`,
+      en: `${o.en} Admission Photo${g ? " & Signature" : ""} — ${p.width}×${p.height} px${kbEn}`,
+    },
+    h1: { bn: `${o.bn} ভর্তি আবেদনের ছবি${g ? " ও স্বাক্ষর" : ""}`, en: `${o.en} admission photo${g ? " & signature" : ""}` },
+    desc: {
+      bn: `${o.bn} ভর্তি আবেদনের ছবি ${B(p.width)}×${B(p.height)} পিক্সেল${p.maxKB ? ` (সর্বোচ্চ ${B(p.maxKB)} KB)` : ""}${sigBn} — ফোনেই ঠিক মাপে তৈরি করুন, ফ্রি, ছবি আপলোড ছাড়া।`,
+      en: `${o.en} admission photo at ${p.width}×${p.height} px${p.maxKB ? ` (max ${p.maxKB} KB)` : ""}${sigEn} — make it on your phone, free, nothing uploaded.`,
+    },
+    photo: p,
+    signature: g,
+    notes: o.notes,
+    sources: [o.source],
+    keywords: [...o.keywords, "admission", "ভর্তি", `${p.width}x${p.height}`],
+  };
+}
+
 const TELETALK_HELP: Source = {
   url: "http://ntrca.teletalk.com.bd/options/help.php",
   label: "Teletalk online application help (shared by *.teletalk.com.bd forms)",
@@ -286,6 +328,42 @@ export const PRESETS: Preset[] = [
     keywords: ["bangladesh bank", "বাংলাদেশ ব্যাংক", "bb", "erecruitment", "ad", "officer"],
   },
 
+  {
+    slug: "police-photo-signature",
+    category: "govt-job",
+    popular: true,
+    name: { bn: "পুলিশ কনস্টেবল ও এসআই", en: "Police constable & SI" },
+    title: {
+      bn: "পুলিশ কনস্টেবল/এসআই আবেদনের ছবি ও স্বাক্ষর — ৩০০×৩০০, ৩০০×৮০",
+      en: "Police Constable/SI Application Photo & Signature — 300×300, 300×80",
+    },
+    h1: { bn: "বাংলাদেশ পুলিশ নিয়োগ আবেদনের ছবি ও স্বাক্ষর", en: "Bangladesh Police recruitment photo & signature" },
+    desc: {
+      bn: "ট্রেইনি রিক্রুট কনস্টেবল ও ক্যাডেট এসআই আবেদনের জন্য রঙিন ছবি ৩০০×৩০০ ও স্বাক্ষর ৩০০×৮০ পিক্সেলে তৈরি করুন — ফ্রি, ফোনেই।",
+      en: "Colour photo 300×300 and signature 300×80 px for Trainee Recruit Constable and Cadet SI applications — free, on your phone.",
+    },
+    photo: { ...TELETALK_PHOTO },
+    signature: { ...TELETALK_SIG },
+    notes: {
+      bn: ["সার্কুলারে KB সীমা লেখা নেই; আমরা টেলিটকের সাধারণ সীমা (ছবি ১০০ KB, স্বাক্ষর ৬০ KB) ব্যবহার করি।", "ছবি অবশ্যই রঙিন।"],
+      en: ["The circulars give no KB limit; we keep the usual Teletalk limits (photo 100 KB, signature 60 KB).", "The photo must be in colour."],
+    },
+    sources: [
+      {
+        url: "https://www.police.gov.bd/storage/upload/announcement/tqFVo0jVUT7SEXoM4zzQeok3lYWYMUF2ePeoS8Ug.pdf",
+        label: "Bangladesh Police — Trainee Recruit Constable circular, Oct 2026",
+        checkedOn: CHECKED,
+        quote: "স্বাক্ষর (দৈর্ঘ্য ৩০০ × প্রস্থ ৮০ Pixel) ও রঙিন ছবি (দৈর্ঘ্য ৩০০ × প্রস্থ ৩০০ Pixel)",
+      },
+      {
+        url: "https://www.police.gov.bd/storage/upload/announcement/fAoL5WHbrF6mScJ71H4H1uNu.pdf",
+        label: "Bangladesh Police — Cadet SI (Unarmed) circular, 03-12-2026, clause 2.1.4",
+        checkedOn: CHECKED,
+      },
+    ],
+    keywords: ["police", "পুলিশ", "constable", "কনস্টেবল", "si", "এসআই", "trc"],
+  },
+
   // ───────────── Admission ─────────────
   {
     slug: "du-admission-photo",
@@ -400,6 +478,98 @@ export const PRESETS: Preset[] = [
     ],
     keywords: ["nu", "national university", "জাতীয় বিশ্ববিদ্যালয়", "honours", "অনার্স", "120x150"],
   },
+
+  admission({
+    slug: "ru-admission-photo",
+    popular: true,
+    bn: "রাজশাহী বিশ্ববিদ্যালয়",
+    en: "Rajshahi University",
+    photo: { width: 300, height: 400, maxKB: 100, format: "jpeg", bg: "white" },
+    notes: {
+      bn: ["সাদা ব্যাকগ্রাউন্ড, কোনো বর্ডার নয়, দুই কান দেখা যাবে, মুখ ছবির উচ্চতার প্রায় ২/৩।", "স্বাক্ষর আপলোড নেই; 'RU Admission' অ্যাপে সেলফি নেওয়া হয়।"],
+      en: ["White background, no border, both ears visible, face about 2/3 of the height.", "No signature upload; a selfie is taken in the 'RU Admission' app."],
+    },
+    source: { url: "https://admission.ru.ac.bd/student/photo-selfie-instructions", label: "University of Rajshahi — photo & selfie instructions (2026-27)", checkedOn: CHECKED, quote: "৩০০×৪০০ পিক্সেল … jpg … ১০০KB এর বেশী নয়" },
+    keywords: ["ru", "রাবি", "rajshahi", "রাজশাহী"],
+  }),
+  admission({
+    slug: "ju-admission-photo-signature",
+    popular: true,
+    bn: "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়",
+    en: "Jahangirnagar University",
+    photo: { width: 300, height: 300, maxKB: 100, format: "jpeg" },
+    signature: { width: 300, height: 80, maxKB: 60, format: "jpeg" },
+    notes: { bn: ["স্বাক্ষর সাদা কাগজে কালো কালিতে।"], en: ["Signature in black ink on white paper."] },
+    source: { url: "https://juadmission.org/application-instruction", label: "Jahangirnagar University admission — application instructions (2026-27)", checkedOn: CHECKED, quote: "৩০০ × ৩০০ পিক্সেল … সর্বোচ্চ ১০০ KB" },
+    keywords: ["ju", "জাবি", "jahangirnagar", "জাহাঙ্গীরনগর"],
+  }),
+  admission({
+    slug: "cu-admission-photo-signature",
+    popular: true,
+    bn: "চট্টগ্রাম বিশ্ববিদ্যালয়",
+    en: "Chittagong University",
+    photo: { width: 300, height: 300, maxKB: 200, format: "jpeg", bg: "white", exact: true },
+    signature: { width: 300, height: 80, maxKB: 150, format: "jpeg", exact: true },
+    notes: {
+      bn: ["মাপ হুবহু হতে হবে। তথ্যটি admission.cu.ac.bd পোর্টালের আপলোড যাচাইয়ের নিয়ম থেকে নেওয়া; সেশন সাল উল্লেখ নেই — সার্কুলার মিলিয়ে নিন।"],
+      en: ["Sizes must be exact. Taken from the upload checks on the admission.cu.ac.bd portal; the session year isn't labelled — check the circular."],
+    },
+    source: { url: "https://admission.cu.ac.bd/", label: "University of Chittagong admission portal (upload validation)", checkedOn: CHECKED, quote: "Image dimension must be exactly {w}x{h} px" },
+    keywords: ["cu", "চবি", "chittagong", "চট্টগ্রাম", "ctg"],
+  }),
+  admission({
+    slug: "buet-admission-photo-signature",
+    popular: true,
+    bn: "বুয়েট",
+    en: "BUET",
+    photo: { width: 350, height: 450, maxKB: 100, format: "jpeg", bg: "white" },
+    signature: { width: 300, height: 80, maxKB: 20, format: "jpeg" },
+    notes: { bn: ["সাদা ব্যাকগ্রাউন্ড, ছবিতে কোনো লেখা থাকবে না।", "স্বাক্ষর মাত্র ২০ KB — আমরা স্বয়ংক্রিয়ভাবে সেই সীমায় আনি।"], en: ["White background, no writing on the photo.", "The signature limit is only 20 KB — we compress to fit automatically."] },
+    source: { url: "https://buet.ac.bd/web/#/ugAdmission/1", label: "BUET undergraduate admission 2026-27 — prospectus (linked PDF)", checkedOn: CHECKED },
+    keywords: ["buet", "বুয়েট", "engineering", "ইঞ্জিনিয়ারিং", "350x450"],
+  }),
+  admission({
+    slug: "ruet-admission-photo-signature",
+    bn: "রুয়েট",
+    en: "RUET",
+    photo: { width: 300, height: 350, maxKB: 75, format: "jpeg" },
+    signature: { width: 300, height: 80, maxKB: 20, format: "jpeg" },
+    notes: { bn: ["ছবি ৩ মাসের মধ্যে তোলা হতে হবে। তথ্য ২০২৫-২৬ প্রসপেক্টাস থেকে।"], en: ["Photo taken within the last 3 months. From the 2025-26 prospectus."] },
+    source: { url: "https://admission.ruet.ac.bd/notices/prospectus/en-prospectus-2025-26.pdf", label: "RUET admission prospectus 2025-26", checkedOn: CHECKED },
+    keywords: ["ruet", "রুয়েট", "rajshahi engineering"],
+  }),
+  admission({
+    slug: "agri-cluster-admission-photo-signature",
+    bn: "কৃষি গুচ্ছ",
+    en: "Agriculture cluster",
+    photo: { width: 300, height: 300, maxKB: 50, format: "jpeg" },
+    signature: { width: 300, height: 80, maxKB: 60, format: "jpeg" },
+    notes: {
+      bn: ["একরঙা ব্যাকগ্রাউন্ড, ছবিতে একজনের মুখ। PNG গ্রহণযোগ্য নয় — আমরা JPG দিই।", "স্বাক্ষরের KB সীমা লেখা নেই; আমরা ৬০ KB-এর নিচে রাখি।"],
+      en: ["Single-colour background, one face only. PNG is rejected — we output JPG.", "No KB limit is stated for the signature; we keep it under 60 KB."],
+    },
+    source: { url: "https://acas.edu.bd/assets/i18n/en.json", label: "Agricultural universities cluster (ACAS) portal text", checkedOn: CHECKED, quote: "Photo size must be 50 KB or less" },
+    keywords: ["agri", "কৃষি", "acas", "agriculture", "গুচ্ছ"],
+  }),
+  admission({
+    slug: "sust-admission-photo",
+    bn: "শাবিপ্রবি (SUST)",
+    en: "SUST",
+    photo: { width: 300, height: 400, maxKB: 100, format: "jpeg" },
+    notes: { bn: ["তথ্য ২০২৫-২৬ প্রসপেক্টাস থেকে; স্বাক্ষরের উল্লেখ নেই।"], en: ["From the 2025-26 prospectus; no signature mentioned."] },
+    source: { url: "https://admission.sust.edu.bd/prospectus_eng_2025.pdf", label: "SUST admission prospectus 2025-26", checkedOn: CHECKED },
+    keywords: ["sust", "শাবিপ্রবি", "shahjalal", "sylhet"],
+  }),
+  admission({
+    slug: "bup-admission-photo-signature",
+    bn: "বিইউপি (BUP)",
+    en: "BUP",
+    photo: { width: 300, height: 300, maxKB: 150, format: "jpeg" },
+    signature: { width: 300, height: 80, maxKB: 150, format: "jpeg", bg: "white" },
+    notes: { bn: ["ছবির ব্যাকগ্রাউন্ড একরঙা; স্বাক্ষরের ব্যাকগ্রাউন্ড সাদা।"], en: ["Solid-colour photo background; white signature background."] },
+    source: { url: "https://admission.bup.edu.bd/ApplicationDocs/ApplicationSubmissionProces.pdf", label: "BUP application submission guide (Nov 2025), p. 9", checkedOn: CHECKED },
+    keywords: ["bup", "বিইউপি", "professionals", "mirpur"],
+  }),
 
   // ───────────── Visa & abroad ─────────────
   {
@@ -534,6 +704,52 @@ export const PRESETS: Preset[] = [
       },
     ],
     keywords: ["canada", "কানাডা", "ircc", "visa", "study permit"],
+  },
+
+  {
+    slug: "china-visa-photo",
+    category: "visa",
+    name: { bn: "চীনের ভিসা", en: "China visa" },
+    title: { bn: "চীনের ভিসার ছবি (ঢাকা) — ৩৫৪×৪৭২, ৪০–১২০ KB", en: "China Visa Photo (Dhaka) — 354×472, 40–120 KB" },
+    h1: { bn: "চীনের ভিসা অনলাইন আবেদনের ছবি", en: "China visa online application photo" },
+    desc: {
+      bn: "ঢাকার চায়নিজ ভিসা সেন্টারের অনলাইন ফর্মের ছবি: সর্বোচ্চ ৩৫৪×৪৭২ পিক্সেল, ৪০–১২০ KB, JPEG, সাদা ব্যাকগ্রাউন্ড।",
+      en: "Chinese Visa Application Service Center (Dhaka) online form photo: up to 354×472 px, 40–120 KB, JPEG, white background.",
+    },
+    photo: { width: 354, height: 472, minKB: 40, maxKB: 120, format: "jpeg", bg: "white" },
+    notes: { bn: ["৬ মাসের মধ্যে তোলা ছবি।"], en: ["Photo taken within the last 6 months."] },
+    sources: [{ url: "https://bio.visaforchina.cn/DAC4_EN/qianzhengyewu/jichuzhishi/changjianwenti", label: "Chinese Visa Application Service Center Dhaka — FAQ", checkedOn: CHECKED }],
+    keywords: ["china", "চীন", "chinese visa", "cova"],
+  },
+  {
+    slug: "saudi-visa-photo",
+    category: "visa",
+    name: { bn: "সৌদি ভিজিট ই-ভিসা", en: "Saudi visit eVisa" },
+    title: { bn: "সৌদি ই-ভিসার ছবি — ২০০×২০০, ৫–১০০ KB, সাদা ব্যাকগ্রাউন্ড", en: "Saudi eVisa Photo — 200×200, 5–100 KB, white background" },
+    h1: { bn: "সৌদি আরব ভিজিট ই-ভিসার ছবি", en: "Saudi Arabia visit eVisa photo" },
+    desc: {
+      bn: "সৌদি ভিজিট ই-ভিসার ছবি: ২০০×২০০ পিক্সেল, ৫–১০০ KB, সাদা ব্যাকগ্রাউন্ড, মুখ ছবির ৭০–৮০%।",
+      en: "Saudi visit eVisa photo: 200×200 px, 5–100 KB, white background, face 70–80% of the photo.",
+    },
+    photo: { width: 200, height: 200, minKB: 5, maxKB: 100, format: "jpeg", bg: "white" },
+    notes: { bn: ["মুখ ছবির ৭০–৮০% জুড়ে থাকবে — জুম বাড়িয়ে নিন।"], en: ["The face should fill 70–80% of the photo — zoom in."] },
+    sources: [{ url: "https://visa.visitsaudi.com/Home/PhotoSpecifications", label: "Visit Saudi eVisa — photo specifications", checkedOn: CHECKED }],
+    keywords: ["saudi", "সৌদি", "evisa", "umrah", "ওমরাহ"],
+  },
+  {
+    slug: "singapore-ica-photo",
+    category: "visa",
+    name: { bn: "সিঙ্গাপুর (ICA)", en: "Singapore (ICA)" },
+    title: { bn: "সিঙ্গাপুর ICA ছবি — হুবহু ৪০০×৫১৪ পিক্সেল", en: "Singapore ICA Photo — exactly 400×514 px" },
+    h1: { bn: "সিঙ্গাপুর ICA ই-সার্ভিসের ছবি", en: "Singapore ICA e-Services photo" },
+    desc: {
+      bn: "সিঙ্গাপুর ICA ই-সার্ভিসের ডিজিটাল ছবি: হুবহু ৪০০×৫১৪ পিক্সেল, JPG/PNG। ফোনেই ঠিক মাপে করুন।",
+      en: "Singapore ICA e-Services digital photo: exactly 400×514 px, JPG/PNG. Get the exact size on your phone.",
+    },
+    photo: { width: 400, height: 514, maxKB: 8000, format: "jpeg", exact: true },
+    notes: { bn: ["এটি ICA-র সাধারণ ছবি নির্দেশিকা, নির্দিষ্টভাবে ভিসার জন্য নয়।"], en: ["This is ICA's general photo guideline, not visa-specific."] },
+    sources: [{ url: "https://ica.gov.sg/photo-guidelines", label: "ICA Singapore — photo guidelines", checkedOn: CHECKED }],
+    keywords: ["singapore", "সিঙ্গাপুর", "ica", "visa"],
   },
 
   // ───────────── Passport & NID (info pages: no upload) ─────────────

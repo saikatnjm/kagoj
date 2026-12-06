@@ -10,7 +10,8 @@
     "postbuild": "node scripts/postbuild.mjs",
     "start": "npx serve out",
     "lint": "eslint",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "check-sources": "tsx scripts/check-sources.mts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
