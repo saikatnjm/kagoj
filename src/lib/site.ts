@@ -1,0 +1,28 @@
+// Site-wide constants. Set NEXT_PUBLIC_SITE_URL at build time (no trailing slash),
+// e.g. https://kagoj.app or https://saikatnjm.github.io/kagoj
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://saikatnjm.github.io/kagoj").replace(/\/$/, "");
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const SITE_NAME = { bn: "কাগজ", en: "Kagoj" } as const;
+export const REPO_URL = "https://github.com/saikatnjm/kagoj";
+
+// Optional monetisation. Leave empty to hide. Filled in later by the owner.
+export const SPONSOR: { name: string; url: string; text: { bn: string; en: string } } | null = null;
+export const DONATE_URL = ""; // e.g. a bKash/Buy-me-a-coffee page
+
+export type Lang = "bn" | "en";
+
+/** Path inside the site for a slug in a language ("" = home). Always ends with "/". */
+export function href(lang: Lang, slug = ""): string {
+  const parts = [lang === "en" ? "en" : "", slug].filter(Boolean);
+  return "/" + parts.join("/") + (parts.length ? "/" : "");
+}
+
+/** Absolute URL for sitemap / canonical / JSON-LD. */
+export function absUrl(lang: Lang, slug = ""): string {
+  return SITE_URL + href(lang, slug);
+}
+
+/** Prefix a public asset path with the basePath (for <img>, fetch, workers). */
+export function asset(p: string): string {
+  return BASE_PATH + p;
+}

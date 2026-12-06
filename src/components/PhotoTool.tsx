@@ -1,0 +1,364 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Spec } from "@/data/presets";
+import type { Lang } from "@/lib/site";
+import { n, ui } from "@/lib/i18n";
+import {
+  adjust,
+  cleanPaper,
+  defaultRect,
+  downloadBlob,
+  encodeUnder,
+  formatKB,
+  loadImageFile,
+  renderCrop,
+  rotate90,
+  type Rect,
+} from "@/lib/image";
+import Cropper from "./Cropper";
+import FilePick from "./FilePick";
+import BatchTool from "./BatchTool";
+
+type Kind = "photo" | "signature";
+
+type Props = {
+  lang: Lang;
+  photo?: Spec;
+  signature?: Spec;
+  /** file name prefix, e.g. "teletalk" */
+  prefix: string;
+  /** show editable width/height/KB inputs */
+  custom?: boolean;
+  initialKind?: Kind;
+  initialCustom?: { kind: Kind; width: number; height: number; maxKB: number };
+};
+
+export default function PhotoTool({ lang, photo, signature, prefix, custom, initialKind, initialCustom }: Props) {
+  const [customSpec, setCustomSpec] = useState(() => {
+    const s = { photo: { width: 300, height: 300, maxKB: 100 }, signature: { width: 300, height: 80, maxKB: 60 } };
+    if (initialCustom) s[initialCustom.kind] = { width: initialCustom.width, height: initialCustom.height, maxKB: initialCustom.maxKB };
+    return s;
+  });
+  const kinds: Kind[] = custom ? ["photo", "signature"] : ([photo && "photo", signature && "signature"].filter(Boolean) as Kind[]);
+  const [kind, setKind] = useState<Kind>(initialKind && kinds.includes(initialKind) ? initialKind : kinds[0]);
+  const [batch, setBatch] = useState(false);
+
+  const specFor = (k: Kind): Spec | undefined =>
+    custom ? { ...customSpec[k], format: "jpeg" } : k === "photo" ? photo : signature;
+
+  return (
+    <section className="rounded-3xl border border-slate-200 bg-slate-50 p-3 shadow-sm sm:p-5" aria-label="tool">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {kinds.length > 1 &&
+          kinds.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setKind(k)}
+              aria-pressed={kind === k}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ${kind === k ? "bg-emerald-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-300"}`}
+            >
+              {k === "photo" ? "🧑 " + ui.photo[lang] : "✍️ " + ui.signature[lang]}
+            </button>
+          ))}
+        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+          <input type="checkbox" checked={batch} onChange={(e) => setBatch(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+          {ui.batch[lang]}
+        </label>
+      </div>
+
+      {custom && (
+        <div className="mb-4 grid grid-cols-3 gap-2">
+          {(["width", "height", "maxKB"] as const).map((f) => (
+            <label key={f} className="text-xs text-slate-600">
+              {f === "width" ? ui.width[lang] + " (px)" : f === "height" ? ui.height[lang] + " (px)" : ui.maxSize[lang] + " (KB)"}
+              <input
+                type="number"
+                inputMode="numeric"
+                min={f === "maxKB" ? 5 : 16}
+                max={f === "maxKB" ? 5000 : 6000}
+                value={customSpec[kind][f]}
+                onChange={(e) => {
+                  const v = Math.max(1, Math.min(6000, Math.round(+e.target.value || 0)));
+                  setCustomSpec((s) => ({ ...s, [kind]: { ...s[kind], [f]: v } }));
+                }}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-base"
+              />
+            </label>
+          ))}
+        </div>
+      )}
+
+      {kinds.map((k) => {
+        const spec = specFor(k);
+        if (!spec) return null;
+        return (
+          <div key={k} hidden={k !== kind}>
+            {batch ? (
+              <BatchTool lang={lang} spec={spec} kind={k} prefix={prefix} />
+            ) : (
+              <Editor lang={lang} spec={spec} kind={k} prefix={prefix} />
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+type Result = { url: string; blob: Blob; bytes: number; quality: number; fits: boolean; tooSmall: boolean };
+
+function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Kind; prefix: string }) {
+  const [src, setSrc] = useState<HTMLCanvasElement | null>(null);
+  const [bgSrc, setBgSrc] = useState<HTMLCanvasElement | null>(null);
+  // crop rect is tied to the aspect it was made for; a new aspect (custom size) falls back to the default crop
+  const [crop, setCrop] = useState<{ r: Rect; a: number } | null>(null);
+  const [whiteBg, setWhiteBg] = useState(false);
+  const [bg, setBg] = useState<{ status: "idle" | "loading" | "running" | "error"; pct: number; msg?: string }>({ status: "idle", pct: 0 });
+  const [brightness, setBrightness] = useState(0);
+  const [contrast, setContrast] = useState(0);
+  const [clean, setClean] = useState(kind === "signature");
+  const [strength, setStrength] = useState(55);
+  const [inkBlack, setInkBlack] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const aspect = spec.width / spec.height;
+  const job = useRef(0);
+  const rect = src ? (crop && crop.a === aspect ? crop.r : defaultRect(src.width, src.height, aspect, kind === "photo")) : null;
+  const setRect = (r: Rect) => setCrop({ r, a: aspect });
+
+  async function onFiles(files: File[]) {
+    setErr("");
+    try {
+      setBusy(true);
+      const c = await loadImageFile(files[0]);
+      setBgSrc(null);
+      setWhiteBg(false);
+      setBg({ status: "idle", pct: 0 });
+      setSrc(c);
+      setCrop(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleWhite(on: boolean) {
+    setWhiteBg(on);
+    if (!on || bgSrc || !src) return;
+    setBg({ status: "loading", pct: 0 });
+    try {
+      const { whiteBackground } = await import("@/lib/bg");
+      const out = await whiteBackground(src, (pct, phase) => setBg({ status: phase === "run" ? "running" : "loading", pct }));
+      setBgSrc(out);
+      setBg({ status: "idle", pct: 100 });
+    } catch (e) {
+      setWhiteBg(false);
+      setBg({ status: "error", pct: 0, msg: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  function rotate() {
+    if (!src) return;
+    const r = rotate90(src);
+    setSrc(r);
+    if (bgSrc) setBgSrc(rotate90(bgSrc));
+    setCrop(null);
+  }
+
+  // render + compress (debounced)
+  useEffect(() => {
+    if (!src || !rect) return;
+    const id = ++job.current;
+    const timer = setTimeout(async () => {
+      try {
+        const base = whiteBg && bgSrc ? bgSrc : src;
+        let out: HTMLCanvasElement;
+        if (kind === "signature" && clean) {
+          // clean at 2x for smoother ink edges, then downscale
+          const big = renderCrop(base, rect, spec.width * 2, spec.height * 2);
+          adjust(big, brightness, contrast);
+          cleanPaper(big, strength, inkBlack);
+          out = renderCrop(big, { x: 0, y: 0, w: big.width, h: big.height }, spec.width, spec.height);
+        } else {
+          out = renderCrop(base, rect, spec.width, spec.height);
+          adjust(out, brightness, contrast);
+        }
+        const enc = spec.maxKB
+          ? await encodeUnder(out, { maxKB: spec.maxKB, minKB: spec.minKB })
+          : { ...(await encodeUnder(out, { maxKB: 100000 })), fits: true, tooSmall: false };
+        if (id !== job.current) return;
+        setResult((old) => {
+          if (old) URL.revokeObjectURL(old.url);
+          return { url: URL.createObjectURL(enc.blob), blob: enc.blob, bytes: enc.blob.size, quality: enc.quality, fits: enc.fits, tooSmall: enc.tooSmall };
+        });
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : String(e));
+      }
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [src, bgSrc, whiteBg, rect, brightness, contrast, clean, strength, inkBlack, spec.width, spec.height, spec.maxKB, spec.minKB, kind]);
+
+  const filename = useMemo(() => `${prefix}-${kind}-${spec.width}x${spec.height}.jpg`, [prefix, kind, spec.width, spec.height]);
+
+  if (!src || !rect) {
+    return (
+      <div>
+        <SpecLine lang={lang} spec={spec} kind={kind} />
+        <FilePick
+          lang={lang}
+          accept="image/*"
+          camera={kind === "photo" ? "user" : "environment"}
+          onFiles={onFiles}
+          label={ui.choosePhoto[lang]}
+          sub={kind === "signature" ? (lang === "bn" ? "সাদা কাগজে কালো কালিতে স্বাক্ষর করে ছবি তুলুন" : "Sign on white paper in black ink, then take a photo") : undefined}
+        />
+        {busy && <p className="mt-3 text-center text-sm">{ui.processing[lang]}</p>}
+        {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <div>
+        <SpecLine lang={lang} spec={spec} kind={kind} />
+        <Cropper
+          src={whiteBg && bgSrc ? bgSrc : src}
+          aspect={aspect}
+          guide={kind === "photo" ? (aspect > 1.6 ? "none" : "face") : "signature"}
+          rect={rect}
+          onChange={setRect}
+          zoomLabel={ui.zoom[lang]}
+          hint={ui.dragToMove[lang]}
+        />
+        <div className="mx-auto mt-3 flex max-w-[360px] flex-wrap gap-2">
+          <button type="button" onClick={rotate} className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-slate-300 hover:bg-slate-100">
+            ↻ {ui.rotate[lang]}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSrc(null);
+              setResult(null);
+            }}
+            className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-slate-300 hover:bg-slate-100"
+          >
+            ✕ {ui.startOver[lang]}
+          </button>
+        </div>
+
+        <div className="mx-auto mt-4 max-w-[360px] space-y-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+          {kind === "photo" && (
+            <div>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={whiteBg} onChange={(e) => toggleWhite(e.target.checked)} className="h-5 w-5 accent-emerald-600" disabled={bg.status === "loading" || bg.status === "running"} />
+                {ui.whiteBg[lang]}
+                {spec.bg && spec.bg !== "any" && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-800">{lang === "bn" ? "প্রয়োজন" : "required"}</span>}
+              </label>
+              <p className="mt-1 text-xs text-slate-500">{ui.whiteBgHint[lang]}</p>
+              {(bg.status === "loading" || bg.status === "running") && (
+                <div className="mt-2">
+                  <div className="h-2 overflow-hidden rounded bg-slate-200">
+                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${bg.status === "running" ? 100 : bg.pct}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600">{bg.status === "running" ? ui.processing[lang] : `${ui.loadingModel[lang]} ${n(Math.round(bg.pct), lang)}%`}</p>
+                </div>
+              )}
+              {bg.status === "error" && <p className="mt-1 text-xs text-red-600">{ui.error[lang]}: {bg.msg}</p>}
+            </div>
+          )}
+          {kind === "signature" && (
+            <div>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} className="h-5 w-5 accent-emerald-600" />
+                {ui.cleanPaper[lang]}
+              </label>
+              {clean && (
+                <>
+                  <Slider label={ui.strength[lang]} value={strength} min={0} max={100} onChange={setStrength} />
+                  <label className="mt-1 flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={inkBlack} onChange={(e) => setInkBlack(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+                    {ui.inkBlack[lang]}
+                  </label>
+                </>
+              )}
+            </div>
+          )}
+          <Slider label={ui.brightness[lang]} value={brightness} min={-60} max={60} onChange={setBrightness} />
+          <Slider label={ui.contrast[lang]} value={contrast} min={-60} max={60} onChange={setContrast} />
+        </div>
+      </div>
+
+      <div className="md:sticky md:top-4 md:self-start">
+        <h3 className="mb-2 text-sm font-semibold text-slate-700">{ui.result[lang]}</h3>
+        <div className="flex min-h-40 items-center justify-center rounded-xl bg-[repeating-conic-gradient(#e2e8f0_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-3 ring-1 ring-slate-200">
+          {result ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={result.url} alt={ui.result[lang]} width={spec.width} height={spec.height} className="h-auto max-w-full shadow" style={{ width: Math.min(spec.width, 320) }} />
+          ) : (
+            <span className="text-sm text-slate-500">{ui.processing[lang]}</span>
+          )}
+        </div>
+        {result && (
+          <>
+            <ul className="mt-3 space-y-1 text-sm">
+              <Check ok lang={lang} text={`${n(spec.width, lang)} × ${n(spec.height, lang)} ${ui.px[lang]}`} />
+              <Check
+                ok={result.fits}
+                lang={lang}
+                text={`${n(formatKB(result.bytes), lang)} KB${spec.maxKB ? ` (≤ ${n(spec.maxKB, lang)} KB)` : ""} · JPG · ${ui.quality[lang]} ${n(Math.round(result.quality * 100), lang)}%`}
+              />
+              {result.tooSmall && <Check ok={false} lang={lang} text={`${ui.minSize[lang]}: ${n(spec.minKB ?? 0, lang)} KB`} />}
+            </ul>
+            <button
+              type="button"
+              onClick={() => downloadBlob(result.blob, filename)}
+              className="mt-4 w-full rounded-xl bg-emerald-600 px-5 py-4 text-lg font-bold text-white shadow hover:bg-emerald-700"
+            >
+              ⬇ {ui.download[lang]} ({n(formatKB(result.bytes), lang)} KB)
+            </button>
+            {result.fits && <p className="mt-2 text-center text-sm font-medium text-emerald-700">✓ {ui.ready[lang]}</p>}
+          </>
+        )}
+        {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Check({ ok, text }: { ok: boolean; text: string; lang: Lang }) {
+  return (
+    <li className={`flex items-center gap-2 ${ok ? "text-emerald-700" : "text-red-700"}`}>
+      <span aria-hidden>{ok ? "✅" : "⚠️"}</span>
+      <span>{text}</span>
+    </li>
+  );
+}
+
+export function Slider({ label, value, min, max, onChange, step = 1 }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
+  return (
+    <label className="flex items-center gap-3 text-sm">
+      <span className="w-24 shrink-0 text-slate-600">{label}</span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="w-full accent-emerald-600" />
+    </label>
+  );
+}
+
+function SpecLine({ lang, spec, kind }: { lang: Lang; spec: Spec; kind: Kind }) {
+  return (
+    <p className="mb-3 flex flex-wrap items-center gap-1.5 text-sm">
+      <span className="font-semibold">{kind === "photo" ? ui.photo[lang] : ui.signature[lang]}:</span>
+      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-800">
+        {n(spec.width, lang)}×{n(spec.height, lang)} px
+      </span>
+      {spec.maxKB && <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-800">≤ {n(spec.maxKB, lang)} KB</span>}
+      <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-slate-700">JPG</span>
+      {spec.bg && spec.bg !== "any" && (
+        <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-sky-800">{lang === "bn" ? "সাদা ব্যাকগ্রাউন্ড" : "white background"}</span>
+      )}
+    </p>
+  );
+}
