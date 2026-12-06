@@ -30,9 +30,21 @@ npm run build      # static export → out/
 
 ## Deploy
 
-**GitHub Pages (included):** `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. One-time setup: *Settings → Pages → Source: GitHub Actions*. By default it serves at `https://<owner>.github.io/kagoj/`. For a custom domain set repository variables `SITE_URL=https://your-domain` (and leave `BASE_PATH` unset), add the domain in Pages settings.
+The build is a plain static export (`out/`), so it runs on any static host. **Hosting is not decided yet** — two ready options:
 
-**Vercel / Cloudflare Pages / Netlify:** framework "Next.js (static export)", build `npm run build`, output `out`, set `NEXT_PUBLIC_SITE_URL`.
+| | Cloudflare Pages (recommended) | GitHub Pages (workflow included) |
+| --- | --- | --- |
+| Bandwidth | Unlimited on free tier | ~100 GB/month soft limit |
+| Speed in BD | Edge PoPs in Dhaka/Chattogram | Global CDN, no BD PoP |
+| Commercial use (sponsors) | Allowed | Policy discourages commercial sites |
+| URL | `kagoj.pages.dev` or custom domain, no base path | `saikatnjm.github.io/kagoj/` (needs `BASE_PATH=/kagoj`) or custom domain |
+| Limits | 25 MiB per file (build guards this) | 100 MB per file, 1 GB site |
+
+(Avoid Vercel Hobby if sponsors/ads are planned — Hobby is non-commercial only.)
+
+**Cloudflare Pages:** Workers & Pages → Create → Pages → connect `saikatnjm/kagoj`. Framework preset: *None*. Build command `npm run build`, output directory `out`, environment variables `NEXT_PUBLIC_SITE_URL=https://kagoj.pages.dev` (or your domain) and `NODE_VERSION=22`. Leave `BASE_PATH` unset. `public/_headers` sets long-lived caching for hashed assets. If you go this way, delete or disable `.github/workflows/deploy.yml`.
+
+**GitHub Pages:** `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. One-time setup: *Settings → Pages → Source: GitHub Actions*. Defaults to `https://<owner>.github.io/kagoj/`. For a custom domain set repository variables `SITE_URL=https://your-domain` (and leave `BASE_PATH` unset), add the domain in Pages settings.
 
 ## How it's organised
 
@@ -83,7 +95,7 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 
 ## Licences and credits
 
-- Background removal: [Xenova/modnet](https://huggingface.co/Xenova/modnet) (Apache-2.0) via [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0). The model is fetched from Hugging Face on first use; the ONNX runtime WASM is bundled and self-hosted. Both are cached by the browser.
+- Background removal: [Xenova/modnet](https://huggingface.co/Xenova/modnet) (Apache-2.0) via [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0). The model is fetched from Hugging Face and the ONNX runtime WASM from jsDelivr on first use (transformers.js default); both are cached by the browser. `scripts/postbuild.mjs` deletes the unused ~26 MB local WASM copy the bundler emits and fails the build if any file exceeds 25 MiB.
 - PDF: [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT), [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0). ZIP: [fflate](https://github.com/101arrowz/fflate) (MIT).
 - Bijoy mapping re-derived with reference to Avro Keyboard (MPL-2.0), Mad-FOX/bijoy2unicode (MPL-2.0) and JehadurRE/Bijoy2Unicode (MIT); no code copied.
 - Kagoj is not affiliated with any government body. Specs can change per circular — always check the official instructions.

@@ -556,7 +556,7 @@ function AboutPage({ lang }: { lang: Lang }) {
         <h2>{bn ? "প্রাইভেসি" : "Privacy"}</h2>
         <ul className="list-disc space-y-1 pl-6">
           <li>{bn ? "সব প্রসেসিং আপনার ব্রাউজারে (Canvas, WebAssembly, Web Worker) হয়। আমাদের কোনো সার্ভার বা ডেটাবেস নেই।" : "All processing happens in your browser (Canvas, WebAssembly, Web Workers). We have no server or database."}</li>
-          <li>{bn ? "AI ব্যাকগ্রাউন্ড রিমুভার প্রথমবার Hugging Face থেকে একটি ওপেন মডেল (MODNet, ~৭ MB) এবং এই সাইট থেকে ONNX রানটাইম ডাউনলোড করে। আপনার ছবি কোথাও পাঠানো হয় না।" : "The first time, the AI background remover downloads an open model (MODNet, ~7 MB) from Hugging Face and the ONNX runtime from this site. Your photo is never sent anywhere."}</li>
+          <li>{bn ? "AI ব্যাকগ্রাউন্ড রিমুভার প্রথমবার Hugging Face থেকে একটি ওপেন মডেল (MODNet, ~৭ MB) এবং jsDelivr থেকে ONNX রানটাইম ডাউনলোড করে। আপনার ছবি কোথাও পাঠানো হয় না।" : "The first time, the AI background remover downloads an open model (MODNet, ~7 MB) from Hugging Face and the ONNX runtime from jsDelivr. Your photo is never sent anywhere."}</li>
           <li>{bn ? "আমরা কুকি বা ট্র্যাকিং ব্যবহার করি না।" : "We use no cookies or tracking."}</li>
         </ul>
         <h2>{bn ? "মাপ কোথা থেকে আসে" : "Where the specs come from"}</h2>
