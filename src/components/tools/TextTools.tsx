@@ -3,6 +3,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Lang } from "@/lib/site";
 import { n, toBnDigits, toEnDigits, ui } from "@/lib/i18n";
 import { amountInWords } from "@/lib/numwords";
+import { computeGpa, gradeOf, letterOfGpa } from "@/lib/gpa";
 import { addYears, BN_MONTHS, BN_MONTHS_EN, BN_SEASONS, BN_WEEKDAYS, diffYMD, fromBangla, parseISO, toBangla, toISO, totalDays } from "@/lib/dates";
 
 /** Today's date (UTC-normalised local date) on the client; "" during prerender so hydration matches. */
@@ -218,6 +219,64 @@ export function Digits({ lang }: { lang: Lang }) {
         <OutRow label="English digits" text={toEnDigits(v)} lang={lang} />
         <OutRow label="বাংলা সংখ্যা" text={toBnDigits(v)} lang={lang} />
       </div>
+    </section>
+  );
+}
+
+export function GpaCalc({ lang }: { lang: Lang }) {
+  const [rows, setRows] = useState<string[]>(["85", "78", "90", "72", "81", "66"]);
+  const [opt, setOpt] = useState("75");
+  const [useOpt, setUseOpt] = useState(true);
+  const toGp = (v: string) => (v.trim() === "" ? null : gradeOf(Math.max(0, Math.min(100, +toEnDigits(v) || 0))));
+  const main = rows.map(toGp).filter((g): g is { letter: string; gp: number } => g !== null);
+  const o = useOpt ? toGp(opt) : null;
+  const r = computeGpa(main.map((g) => g.gp), o?.gp ?? null);
+  const L = (x: number | string) => n(x, lang);
+  return (
+    <section className={box}>
+      <p className="mb-3 text-sm text-slate-600">{lang === "bn" ? "প্রতিটি বিষয়ের নম্বর (১০০-এর মধ্যে) লিখুন। গ্রেড ও জিপিএ স্বয়ংক্রিয়ভাবে হিসাব হবে।" : "Enter marks (out of 100) for each subject. Grades and GPA update automatically."}</p>
+      <ol className="space-y-2">
+        {rows.map((v, i) => {
+          const g = toGp(v);
+          return (
+            <li key={i} className="flex items-center gap-2">
+              <span className="w-24 text-sm text-slate-600">
+                {lang === "bn" ? "বিষয়" : "Subject"} {L(i + 1)}
+              </span>
+              <input inputMode="numeric" value={v} onChange={(e) => setRows((x) => x.map((y, k) => (k === i ? e.target.value : y)))} className="w-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-lg" aria-label={`subject ${i + 1}`} />
+              <span className={`w-20 text-sm font-semibold ${g?.gp === 0 ? "text-red-600" : "text-emerald-700"}`}>{g ? `${g.letter} (${L(g.gp)})` : ""}</span>
+              <button type="button" onClick={() => setRows((x) => x.filter((_, k) => k !== i))} className="ml-auto text-sm text-red-600" aria-label={ui.remove[lang]}>
+                ✕
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" onClick={() => setRows((x) => [...x, ""])} className="mt-2 rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-300">
+        + {lang === "bn" ? "বিষয় যোগ করুন" : "Add subject"}
+      </button>
+      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={useOpt} onChange={(e) => setUseOpt(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+          {lang === "bn" ? "৪র্থ / ঐচ্ছিক বিষয়" : "4th / optional subject"}
+        </label>
+        {useOpt && (
+          <>
+            <input inputMode="numeric" value={opt} onChange={(e) => setOpt(e.target.value)} className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-lg" aria-label="optional" />
+            <span className="text-sm text-slate-600">{o ? `${o.letter} (${L(o.gp)}) → +${L(Math.max(0, o.gp - 2))}` : ""}</span>
+          </>
+        )}
+      </div>
+      <div className={`mt-4 rounded-2xl p-4 text-center ${r.failed ? "bg-red-50" : "bg-emerald-50"}`}>
+        <p className="text-sm text-slate-600">GPA</p>
+        <p className={`text-4xl font-extrabold ${r.failed ? "text-red-600" : "text-emerald-700"}`}>{r.failed ? "F" : L(r.gpa.toFixed(2))}</p>
+        {!r.failed && <p className="text-sm font-semibold">{letterOfGpa(r.gpa)}</p>}
+      </div>
+      <p className="mt-3 text-xs text-slate-500">
+        {lang === "bn"
+          ? "নিয়ম: ৮০+ A+ (৫), ৭০–৭৯ A (৪), ৬০–৬৯ A- (৩.৫), ৫০–৫৯ B (৩), ৪০–৪৯ C (২), ৩৩–৩৯ D (১), ৩৩-এর নিচে F। ৪র্থ বিষয়ের জিপিএ থেকে ২ বাদ দিয়ে বাকিটা যোগ হয়; সর্বোচ্চ জিপিএ ৫। কোনো আবশ্যিক বিষয়ে F হলে ফল F। বিষয়ভিত্তিক তত্ত্বীয়/ব্যবহারিক পাস নম্বর বোর্ডের নিয়মে আলাদা হতে পারে।"
+          : "Rules: 80+ A+ (5), 70–79 A (4), 60–69 A- (3.5), 50–59 B (3), 40–49 C (2), 33–39 D (1), below 33 F. From the 4th subject, GP above 2 is added; GPA is capped at 5. An F in any compulsory subject makes the result F. Separate theory/practical pass marks follow board rules."}
+      </p>
     </section>
   );
 }

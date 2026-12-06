@@ -11,11 +11,13 @@ export type ToolId =
   | "pdf-to-image"
   | "scanner"
   | "print-sheet"
+  | "id-card"
   | "taka-words"
   | "age"
   | "bijoy"
   | "bangla-date"
-  | "digits";
+  | "digits"
+  | "gpa";
 
 export type ToolGroup = "image" | "pdf" | "text";
 
@@ -286,6 +288,24 @@ export const TOOLS: ToolPage[] = [
     keywords: ["passport size photo", "print", "পাসপোর্ট সাইজ ছবি", "stamp size", "4r", "a4"],
   },
   {
+    slug: "nid-card-print",
+    tool: "id-card",
+    group: "pdf",
+    icon: "🪪",
+    name: { bn: "এনআইডি দুই পাশ এক পাতায়", en: "NID both sides on one A4" },
+    title: { bn: "এনআইডি কার্ডের দুই পাশ এক পাতায় (A4) — আসল মাপে প্রিন্ট/পিডিএফ", en: "NID Card Front & Back on One A4 Page — actual size, print/PDF" },
+    h1: { bn: "এনআইডি কার্ডের সামনে-পেছনে এক A4 পাতায়", en: "Put an NID card's front and back on one A4 page" },
+    desc: {
+      bn: "জাতীয় পরিচয়পত্র (স্মার্ট কার্ড) বা যেকোনো আইডি কার্ডের দুই পাশের ছবি আসল মাপে (৮৫.৬×৫৪ মিমি) এক A4 পাতায় সাজিয়ে JPG/PDF নিন — ফটোকপি বা অনলাইন আবেদনের জন্য।",
+      en: "Place both sides of a national ID smart card (or any ID card) at actual size (85.6×54 mm) on one A4 page as JPG/PDF — for photocopies and online applications.",
+    },
+    howto: {
+      bn: ["কার্ডের সামনের দিকের ছবি তুলুন বা বাছাই করুন।", "টেনে ও জুম করে কার্ডটি ফ্রেমে বসান।", "পেছনের দিকের জন্য একই কাজ করুন।", "JPG বা PDF ডাউনলোড করুন; প্রিন্টে 100% স্কেল দিন।"],
+      en: ["Take or choose a photo of the card's front.", "Drag and zoom so the card fills the frame.", "Repeat for the back.", "Download JPG or PDF; print at 100% scale."],
+    },
+    keywords: ["nid", "এনআইডি", "id card", "আইডি কার্ড", "photocopy", "ফটোকপি", "a4", "smart card"],
+  },
+  {
     slug: "taka-in-words",
     tool: "taka-words",
     group: "text",
@@ -312,6 +332,20 @@ export const TOOLS: ToolPage[] = [
       en: "Enter your date of birth and the circular's cut-off date — see your exact age in years, months, days and whether you're within the age limit.",
     },
     keywords: ["age calculator", "বয়স ক্যালকুলেটর", "বয়স হিসাব", "job age", "age limit", "বয়সসীমা"],
+  },
+  {
+    slug: "gpa-calculator",
+    tool: "gpa",
+    group: "text",
+    icon: "🎓",
+    name: { bn: "এসএসসি/এইচএসসি জিপিএ ক্যালকুলেটর", en: "SSC/HSC GPA calculator" },
+    title: { bn: "জিপিএ ক্যালকুলেটর — এসএসসি ও এইচএসসি (৪র্থ বিষয়সহ)", en: "GPA Calculator — SSC & HSC (with 4th subject)" },
+    h1: { bn: "এসএসসি/এইচএসসি জিপিএ হিসাব করুন", en: "Calculate your SSC/HSC GPA" },
+    desc: {
+      bn: "বিষয়ভিত্তিক নম্বর দিন — গ্রেড, ৪র্থ বিষয়ের বোনাস ও মোট জিপিএ সাথে সাথে দেখুন। বাংলাদেশ শিক্ষা বোর্ডের গ্রেডিং অনুযায়ী।",
+      en: "Enter subject marks — see grades, the 4th-subject bonus and your overall GPA instantly, using Bangladesh education board grading.",
+    },
+    keywords: ["gpa", "জিপিএ", "ssc", "hsc", "এসএসসি", "এইচএসসি", "result", "ফলাফল", "cgpa"],
   },
   {
     slug: "bijoy-to-unicode",

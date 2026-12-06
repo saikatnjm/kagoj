@@ -471,7 +471,7 @@ function PresetPage({ p, lang }: { p: Preset; lang: Lang }) {
           {steps.length > 0 && <Steps lang={lang} steps={steps} />}
           {p.infoOnly && (
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {["passport-photo-print", "image-to-pdf", "document-scanner", "compress-pdf"].map((s) => {
+              {["nid-card-print", "passport-photo-print", "image-to-pdf", "document-scanner"].map((s) => {
                 const t = getTool(s)!;
                 return <Card key={s} lang={lang} slug={s} icon={t.icon} name={t.name[lang]} />;
               })}

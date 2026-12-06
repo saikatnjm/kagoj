@@ -14,9 +14,11 @@ const PdfCompress = dynamic(() => import("./tools/PdfTools").then((m) => m.PdfCo
 const PdfToImage = dynamic(() => import("./tools/PdfTools").then((m) => m.PdfToImage), { loading: Loading });
 const Scanner = dynamic(() => import("./tools/Scanner"), { loading: Loading });
 const PrintSheet = dynamic(() => import("./tools/PrintSheet"), { loading: Loading });
+const IdCardPrint = dynamic(() => import("./tools/IdCardPrint"), { loading: Loading });
 const TakaWords = dynamic(() => import("./tools/TextTools").then((m) => m.TakaWords), { loading: Loading });
 const AgeCalc = dynamic(() => import("./tools/TextTools").then((m) => m.AgeCalc), { loading: Loading });
 const BanglaDate = dynamic(() => import("./tools/TextTools").then((m) => m.BanglaDate), { loading: Loading });
+const GpaCalc = dynamic(() => import("./tools/TextTools").then((m) => m.GpaCalc), { loading: Loading });
 const Digits = dynamic(() => import("./tools/TextTools").then((m) => m.Digits), { loading: Loading });
 const BijoyTool = dynamic(() => import("./tools/BijoyTool"), { loading: Loading });
 
@@ -43,6 +45,8 @@ export function ToolRenderer({ tool, lang, params, slug }: { tool: ToolId; lang:
       return <Scanner lang={lang} />;
     case "print-sheet":
       return <PrintSheet lang={lang} />;
+    case "id-card":
+      return <IdCardPrint lang={lang} />;
     case "taka-words":
       return <TakaWords lang={lang} />;
     case "age":
@@ -53,6 +57,8 @@ export function ToolRenderer({ tool, lang, params, slug }: { tool: ToolId; lang:
       return <BanglaDate lang={lang} />;
     case "digits":
       return <Digits lang={lang} />;
+    case "gpa":
+      return <GpaCalc lang={lang} />;
   }
 }
 
