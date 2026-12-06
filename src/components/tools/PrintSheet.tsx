@@ -112,7 +112,14 @@ export default function PrintSheet({ lang }: { lang: Lang }) {
         </label>
       </div>
       {!src ? (
-        <FilePick lang={lang} accept="image/*" camera="user" onFiles={async (f) => { setCrop(null); setSrc(await loadImageFile(f[0])); }} label={ui.choosePhoto[lang]} />
+        <FilePick lang={lang} accept="image/*" camera="user" onFiles={async (f) => {
+            setCrop(null);
+            try {
+              setSrc(await loadImageFile(f[0]));
+            } catch (e) {
+              alert(e instanceof Error ? e.message : String(e));
+            }
+          }} label={ui.choosePhoto[lang]} />
       ) : (
         rect && (
           <div className="grid gap-5 md:grid-cols-2">

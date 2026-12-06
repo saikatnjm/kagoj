@@ -19,9 +19,17 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
   const [whiteBg, setWhiteBg] = useState(false);
 
   async function run(files: File[]) {
+    if (progress) return; // one batch at a time
+    items.forEach((it) => it.url && URL.revokeObjectURL(it.url));
+    setItems([]);
     setProgress({ done: 0, total: files.length });
     const out: Item[] = [];
-    const bgMod = whiteBg && kind === "photo" ? await import("@/lib/bg") : null;
+    let bgMod: typeof import("@/lib/bg") | null = null;
+    try {
+      bgMod = whiteBg && kind === "photo" ? await import("@/lib/bg") : null;
+    } catch {
+      bgMod = null;
+    }
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
       const base = f.name.replace(/\.[^.]+$/, "").replace(/[^\wঀ-৿-]+/g, "_").slice(0, 40) || `img${i + 1}`;
@@ -73,7 +81,9 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
           {ui.whiteBg[lang]}
         </label>
       )}
-      <FilePick lang={lang} accept="image/*" multiple camera={false} onFiles={run} />
+      <div className={progress ? "pointer-events-none opacity-50" : ""}>
+        <FilePick lang={lang} accept="image/*" multiple camera={false} onFiles={run} />
+      </div>
       {progress && (
         <p className="mt-3 text-sm">
           {ui.processing[lang]} {n(progress.done, lang)}/{n(progress.total, lang)}

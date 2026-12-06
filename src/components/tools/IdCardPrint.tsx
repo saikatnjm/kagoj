@@ -22,8 +22,13 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
 
   const rectOf = (s: Side) => s.crop?.r ?? defaultRect(s.src.width, s.src.height, ASPECT, false);
 
+  const [err, setErr] = useState("");
+
   useEffect(() => {
-    if (!front) return;
+    if (!front && !back) {
+      const t0 = setTimeout(() => setSheet((old) => (old && URL.revokeObjectURL(old.url), null)), 0);
+      return () => clearTimeout(t0);
+    }
     const t = setTimeout(async () => {
       const pw = mm(A4.w);
       const ph = mm(A4.h);
@@ -72,7 +77,18 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
     <div>
       <h3 className="mb-2 font-semibold">{label}</h3>
       {!side ? (
-        <FilePick lang={lang} accept="image/*" onFiles={async (f) => set({ src: await loadImageFile(f[0]), crop: null })} />
+        <FilePick
+          lang={lang}
+          accept="image/*"
+          onFiles={async (f) => {
+            setErr("");
+            try {
+              set({ src: await loadImageFile(f[0]), crop: null });
+            } catch (e) {
+              setErr(e instanceof Error ? e.message : String(e));
+            }
+          }}
+        />
       ) : (
         <>
           <Cropper src={side.src} aspect={ASPECT} guide="document" rect={rectOf(side)} onChange={(r) => set({ ...side, crop: { r } })} zoomLabel={ui.zoom[lang]} hint={lang === "bn" ? "টেনে ও জুম করে কার্ডটি ফ্রেমে বসান" : "Drag and zoom so the card fills the frame"} />
@@ -107,6 +123,7 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
           </p>
         </div>
       )}
+      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
     </section>
   );
 }

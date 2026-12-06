@@ -7,7 +7,7 @@ import { detectQuad, outputSize, warpPixels, type Pt } from "@/lib/warp";
 import FilePick from "../FilePick";
 
 type Filter = "original" | "clean" | "bw" | "gray";
-type Page = { canvas: HTMLCanvasElement; url: string };
+type Page = { blob: Blob; url: string }; // pages kept encoded, not as canvases (phone memory)
 
 export default function Scanner({ lang }: { lang: Lang }) {
   const [src, setSrc] = useState<HTMLCanvasElement | null>(null);
@@ -16,6 +16,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
   const [pages, setPages] = useState<Page[]>([]);
   const [limit, setLimit] = useState(1000);
   const [busy, setBusy] = useState("");
+  const [err, setErr] = useState("");
   const [pdf, setPdf] = useState<{ blob: Blob; fits: boolean } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -44,10 +45,15 @@ export default function Scanner({ lang }: { lang: Lang }) {
   }
 
   async function onFiles(f: File[]) {
-    const c = await loadImageFile(f[0]);
-    setSrc(c);
-    initCorners(c);
-    setPdf(null);
+    setErr("");
+    try {
+      const c = await loadImageFile(f[0]);
+      setSrc(c);
+      initCorners(c);
+      setPdf(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
   }
 
   useEffect(() => {
@@ -86,29 +92,41 @@ export default function Scanner({ lang }: { lang: Lang }) {
   async function addPage() {
     if (!src) return;
     setBusy(ui.processing[lang]);
-    await new Promise((r) => setTimeout(r, 20));
-    const g = src.getContext("2d")!;
-    const im = g.getImageData(0, 0, src.width, src.height);
-    const { w, h } = outputSize(pts, 2200);
-    const data = warpPixels(im.data, src.width, src.height, pts, w, h);
-    const out = makeCanvas(w, h);
-    out.getContext("2d")!.putImageData(new ImageData(data as unknown as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
-    if (filter === "clean") cleanPaper(out, 45, false);
-    else if (filter === "bw") cleanPaper(out, 70, true);
-    else if (filter === "gray") toGrayscale(out);
-    const blob = await canvasToBlob(out, "image/jpeg", 0.85);
-    setPages((p) => [...p, { canvas: out, url: URL.createObjectURL(blob) }]);
-    setSrc(null);
-    setBusy("");
-    setPdf(null);
+    setErr("");
+    try {
+      await new Promise((r) => setTimeout(r, 20));
+      const g = src.getContext("2d")!;
+      const im = g.getImageData(0, 0, src.width, src.height);
+      const { w, h } = outputSize(pts, 2200);
+      const data = warpPixels(im.data, src.width, src.height, pts, w, h);
+      const out = makeCanvas(w, h);
+      out.getContext("2d")!.putImageData(new ImageData(data as unknown as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
+      if (filter === "clean") cleanPaper(out, 45, false);
+      else if (filter === "bw") cleanPaper(out, 70, true);
+      else if (filter === "gray") toGrayscale(out);
+      const blob = await canvasToBlob(out, "image/jpeg", 0.88);
+      out.width = out.height = 0;
+      setPages((p) => [...p, { blob, url: URL.createObjectURL(blob) }]);
+      setSrc(null);
+      setPdf(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy("");
+    }
   }
 
   async function makePdf() {
     setBusy(ui.processing[lang]);
-    const { canvasesToPdfUnder } = await import("@/lib/pdf");
-    const r = await canvasesToPdfUnder(pages.map((p) => p.canvas), { pageSize: "a4", marginMm: 0 }, limit || undefined);
-    setPdf(r);
-    setBusy("");
+    setErr("");
+    try {
+      const { canvasesToPdfUnder } = await import("@/lib/pdf");
+      setPdf(await canvasesToPdfUnder(pages.map((p) => p.blob), { pageSize: "a4", marginMm: 0 }, limit || undefined));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy("");
+    }
   }
 
   return (
@@ -175,10 +193,13 @@ export default function Scanner({ lang }: { lang: Lang }) {
                 <img src={p.url} alt={`page ${i + 1}`} className="mx-auto max-h-36 w-auto" />
                 <div className="mt-1 flex justify-between text-xs">
                   <span>{n(i + 1, lang)}</span>
-                  <button type="button" className="text-emerald-700 underline" onClick={async () => downloadBlob(await canvasToBlob(p.canvas, "image/jpeg", 0.85), `scan-${i + 1}.jpg`)}>
+                  <button type="button" className="text-emerald-700 underline" onClick={() => downloadBlob(p.blob, `scan-${i + 1}.jpg`)}>
                     JPG
                   </button>
-                  <button type="button" className="text-red-600" onClick={() => setPages((ps) => ps.filter((_, k2) => k2 !== i))} aria-label={ui.remove[lang]}>
+                  <button type="button" className="text-red-600" onClick={() => {
+                      URL.revokeObjectURL(p.url);
+                      setPages((ps) => ps.filter((_, k2) => k2 !== i));
+                    }} aria-label={ui.remove[lang]}>
                     ✕
                   </button>
                 </div>
@@ -201,6 +222,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
           )}
         </div>
       )}
+      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
     </section>
   );
 }

@@ -1,10 +1,18 @@
 // Post-process the static export so it deploys on GitHub Pages and Cloudflare Pages alike.
-import { writeFileSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
+import { writeFileSync, existsSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 
 if (existsSync("out")) {
   // GitHub Pages: disable Jekyll so the _next folder is served.
   writeFileSync("out/.nojekyll", "");
+
+  // Give the service worker a per-build cache name so each deploy drops the previous cache.
+  const sw = "out/sw.js";
+  if (existsSync(sw)) {
+    const build = Date.now().toString(36);
+    writeFileSync(sw, readFileSync(sw, "utf8").replace('const VERSION = "kagoj-dev";', `const VERSION = "kagoj-${build}";`));
+    console.log(`sw.js cache version kagoj-${build}`);
+  }
 
   // transformers.js loads the ONNX runtime WASM from jsDelivr at runtime (it sets ort.env.wasm.wasmPaths
   // to the CDN), but the bundler still emits a ~26 MB local copy. Cloudflare Pages rejects files > 25 MiB,

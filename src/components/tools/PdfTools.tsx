@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { zipSync } from "fflate";
 import type { Lang } from "@/lib/site";
 import { n, ui } from "@/lib/i18n";
-import { canvasToBlob, downloadBlob, formatKB, loadImageFile } from "@/lib/image";
+import { downloadBlob, formatKB } from "@/lib/image";
 import FilePick from "../FilePick";
 import type { PageSize } from "@/lib/pdf";
 
@@ -16,7 +16,12 @@ let uid = 0;
 
 function useEntries() {
   const [list, setList] = useState<Entry[]>([]);
-  useEffect(() => () => list.forEach((e) => e.thumb && URL.revokeObjectURL(e.thumb)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // revoke thumbnails on unmount (ref holds the latest list)
+  const latest = useRef(list);
+  useEffect(() => {
+    latest.current = list;
+  }, [list]);
+  useEffect(() => () => latest.current.forEach((e) => e.thumb && URL.revokeObjectURL(e.thumb)), []);
   const add = (files: File[], thumbs = false) =>
     setList((l) => [...l, ...files.map((file) => ({ id: ++uid, file, thumb: thumbs ? URL.createObjectURL(file) : undefined }))]);
   const move = (i: number, d: -1 | 1) =>
@@ -27,7 +32,12 @@ function useEntries() {
       [c[i], c[j]] = [c[j], c[i]];
       return c;
     });
-  const remove = (i: number) => setList((l) => l.filter((_, k) => k !== i));
+  const remove = (i: number) =>
+    setList((l) => {
+      const t = l[i]?.thumb;
+      if (t) URL.revokeObjectURL(t);
+      return l.filter((_, k) => k !== i);
+    });
   return { list, add, move, remove, clear: () => setList([]) };
 }
 
@@ -105,10 +115,9 @@ export function ImageToPdf({ lang, kb = 0 }: { lang: Lang; kb?: number }) {
     setRes(null);
     try {
       setBusy(ui.processing[lang]);
-      const canvases: HTMLCanvasElement[] = [];
-      for (const it of e.list) canvases.push(await loadImageFile(it.file));
       const { canvasesToPdfUnder } = await import("@/lib/pdf");
-      const r = await canvasesToPdfUnder(canvases, { pageSize, marginMm: margin }, limit || undefined, (m) => setBusy(`${ui.processing[lang]} ${m}`));
+      // files are decoded one at a time inside (keeps phone memory low)
+      const r = await canvasesToPdfUnder(e.list.map((it) => it.file), { pageSize, marginMm: margin }, limit || undefined, (m) => setBusy(`${ui.processing[lang]} ${m}`));
       setRes(r);
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
@@ -162,7 +171,14 @@ export function PdfMerge({ lang }: { lang: Lang }) {
       const { mergePdfs } = await import("@/lib/pdf");
       setRes(await mergePdfs(e.list.map((x) => x.file)));
     } catch (x) {
-      setErr((lang === "bn" ? "পিডিএফ পড়া যায়নি (পাসওয়ার্ড বা নষ্ট ফাইল?): " : "Couldn't read a PDF (password-protected or damaged?): ") + (x instanceof Error ? x.message : String(x)));
+      const { EncryptedPdfError } = await import("@/lib/pdf");
+      setErr(
+        x instanceof EncryptedPdfError
+          ? lang === "bn"
+            ? "একটি পিডিএফ পাসওয়ার্ড/এনক্রিপশন দিয়ে সুরক্ষিত। ফাইলটি খুলে পাসওয়ার্ড ছাড়া নতুন পিডিএফ হিসেবে সেভ/প্রিন্ট করে আবার চেষ্টা করুন।"
+            : x.message
+          : (lang === "bn" ? "পিডিএফ পড়া যায়নি (নষ্ট ফাইল?): " : "Couldn't read a PDF (damaged file?): ") + (x instanceof Error ? x.message : String(x)),
+      );
     } finally {
       setBusy(false);
     }
@@ -198,18 +214,17 @@ export function PdfCompress({ lang, kb = 1000 }: { lang: Lang; kb?: number }) {
       // lossless first: maybe it already fits
       const lossless = await pdf.resavePdf(file);
       const smallest = lossless.size < file.size ? lossless : file;
-      if (smallest.size <= limit * 1000 && !gray) {
+      // already fits (or no limit asked): keep the original quality and selectable text
+      if ((!limit || smallest.size <= limit * 1000) && !gray) {
         setRes({ blob: smallest, fits: true });
         return;
       }
       setBusy(ui.processing[lang]);
-      const { canvases, sizes } = await pdf.renderPdf(file, 150, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`));
-      if (gray) {
-        const { toGrayscale } = await import("@/lib/image");
-        canvases.forEach(toGrayscale);
-      }
-      const r = await pdf.canvasesToPdfUnder(canvases, { pageSize: "a4", marginMm: 0, pageSizes: sizes }, limit, (m) => setBusy(`${ui.processing[lang]} ${m}`));
-      setRes(r);
+      const { pages, sizes } = await pdf.renderPdf(file, 150, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`), { gray });
+      const r = await pdf.canvasesToPdfUnder(pages, { pageSize: "a4", marginMm: 0, pageSizes: sizes }, limit || undefined, (m) => setBusy(`${ui.processing[lang]} ${m}`));
+      // never hand back something bigger than what we started with
+      if (r.blob.size >= smallest.size && !gray) setRes({ blob: smallest, fits: !limit || smallest.size <= limit * 1000 });
+      else setRes(r);
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
     } finally {
@@ -243,7 +258,7 @@ export function PdfCompress({ lang, kb = 1000 }: { lang: Lang; kb?: number }) {
           {busy || (lang === "bn" ? "📉 সাইজ কমান" : "📉 Compress")}
         </button>
       )}
-      {res && <Result lang={lang} blob={res.blob} name={(file?.name.replace(/\.pdf$/i, "") || "kagoj") + `-${limit}kb.pdf`} fits={res.fits} limitKB={limit || undefined} />}
+      {res && <Result lang={lang} blob={res.blob} name={(file?.name.replace(/\.pdf$/i, "") || "kagoj") + (limit ? `-${limit}kb.pdf` : "-compressed.pdf")} fits={res.fits} limitKB={limit || undefined} />}
       {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
     </section>
   );
@@ -263,13 +278,11 @@ export function PdfToImage({ lang }: { lang: Lang }) {
     try {
       const { renderPdf } = await import("@/lib/pdf");
       setBusy(ui.processing[lang]);
-      const { canvases } = await renderPdf(f, dpi, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`));
-      const out: { url: string; blob: Blob }[] = [];
-      for (const c of canvases) {
-        const b = await canvasToBlob(c, "image/jpeg", 0.88);
-        out.push({ url: URL.createObjectURL(b), blob: b });
-      }
-      setPages(out);
+      const { pages: blobs } = await renderPdf(f, dpi, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`), { quality: 0.88 });
+      setPages((old) => {
+        old.forEach((p) => URL.revokeObjectURL(p.url));
+        return blobs.map((b) => ({ url: URL.createObjectURL(b), blob: b }));
+      });
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
     } finally {

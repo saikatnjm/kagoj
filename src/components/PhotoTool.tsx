@@ -77,10 +77,10 @@ export default function PhotoTool({ lang, photo, signature, prefix, custom, init
                 type="number"
                 inputMode="numeric"
                 min={f === "maxKB" ? 5 : 16}
-                max={f === "maxKB" ? 5000 : 6000}
+                max={f === "maxKB" ? 20000 : 4000}
                 value={customSpec[kind][f]}
                 onChange={(e) => {
-                  const v = Math.max(1, Math.min(6000, Math.round(+e.target.value || 0)));
+                  const v = Math.max(1, Math.min(f === "maxKB" ? 20000 : 4000, Math.round(+e.target.value || 0)));
                   setCustomSpec((s) => ({ ...s, [kind]: { ...s[kind], [f]: v } }));
                 }}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-base"
@@ -111,7 +111,8 @@ type Result = { url: string; blob: Blob; bytes: number; quality: number; fits: b
 
 function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Kind; prefix: string }) {
   const [src, setSrc] = useState<HTMLCanvasElement | null>(null);
-  const [bgSrc, setBgSrc] = useState<HTMLCanvasElement | null>(null);
+  // white-background cutout, tagged with the exact source canvas it was made from (stale results are ignored)
+  const [bgPair, setBgPair] = useState<{ for: HTMLCanvasElement; canvas: HTMLCanvasElement } | null>(null);
   // crop rect is tied to the aspect it was made for; a new aspect (custom size) falls back to the default crop
   const [crop, setCrop] = useState<{ r: Rect; a: number } | null>(null);
   const [whiteBg, setWhiteBg] = useState(false);
@@ -133,13 +134,15 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
     [src, crop, aspect, kind],
   );
   const setRect = (r: Rect) => setCrop({ r, a: aspect });
+  const bgSrc = bgPair && bgPair.for === src ? bgPair.canvas : null;
+  const bgBusy = bg.status === "loading" || bg.status === "running";
 
   async function onFiles(files: File[]) {
     setErr("");
     try {
       setBusy(true);
       const c = await loadImageFile(files[0]);
-      setBgSrc(null);
+      setBgPair(null);
       setWhiteBg(false);
       setBg({ status: "idle", pct: 0 });
       setSrc(c);
@@ -154,11 +157,12 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
   async function toggleWhite(on: boolean) {
     setWhiteBg(on);
     if (!on || bgSrc || !src) return;
+    const forSrc = src;
     setBg({ status: "loading", pct: 0 });
     try {
       const { whiteBackground } = await import("@/lib/bg");
-      const out = await whiteBackground(src, (pct, phase) => setBg({ status: phase === "run" ? "running" : "loading", pct }));
-      setBgSrc(out);
+      const out = await whiteBackground(forSrc, (pct, phase) => setBg({ status: phase === "run" ? "running" : "loading", pct }));
+      setBgPair({ for: forSrc, canvas: out });
       setBg({ status: "idle", pct: 100 });
     } catch (e) {
       setWhiteBg(false);
@@ -167,10 +171,10 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
   }
 
   function rotate() {
-    if (!src) return;
+    if (!src || bgBusy) return;
     const r = rotate90(src);
     setSrc(r);
-    if (bgSrc) setBgSrc(rotate90(bgSrc));
+    setBgPair(bgSrc ? { for: r, canvas: rotate90(bgSrc) } : null);
     setCrop(null);
   }
 
@@ -183,8 +187,9 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
         const base = whiteBg && bgSrc ? bgSrc : src;
         let out: HTMLCanvasElement;
         if (kind === "signature" && clean) {
-          // clean at 2x for smoother ink edges, then downscale
-          const big = renderCrop(base, rect, spec.width * 2, spec.height * 2);
+          // clean at up to 2x for smoother ink edges, then downscale (capped to stay under phone canvas limits)
+          const k = Math.max(1, Math.min(2, Math.sqrt(12e6 / (spec.width * spec.height))));
+          const big = renderCrop(base, rect, spec.width * k, spec.height * k);
           adjust(big, brightness, contrast);
           cleanPaper(big, strength, inkBlack);
           out = renderCrop(big, { x: 0, y: 0, w: big.width, h: big.height }, spec.width, spec.height);
@@ -261,14 +266,20 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
           hint={ui.dragToMove[lang]}
         />
         <div className="mx-auto mt-3 flex max-w-[360px] flex-wrap gap-2">
-          <button type="button" onClick={rotate} className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-slate-300 hover:bg-slate-100">
+          <button type="button" onClick={rotate} disabled={bgBusy} className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-50">
             ↻ {ui.rotate[lang]}
           </button>
           <button
             type="button"
             onClick={() => {
+              job.current++; // drop any encode still in flight
               setSrc(null);
-              setResult(null);
+              setBgPair(null);
+              setWhiteBg(false);
+              setResult((old) => {
+                if (old) URL.revokeObjectURL(old.url);
+                return null;
+              });
             }}
             className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-slate-300 hover:bg-slate-100"
           >

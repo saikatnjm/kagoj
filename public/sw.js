@@ -1,5 +1,5 @@
 // Kagoj service worker: offline support. Only caches this site's own files (never user files).
-const VERSION = "kagoj-v1";
+const VERSION = "kagoj-dev"; // replaced with a per-build id by scripts/postbuild.mjs
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(

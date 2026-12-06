@@ -22,20 +22,36 @@ export async function whiteBackground(
   const w = getWorker();
   const id = ++seq;
   const mask = await new Promise<{ data: Uint8ClampedArray; width: number; height: number; channels: number }>((resolve, reject) => {
+    // no progress for 3 minutes = give up (blocked CDN, out of memory, crashed worker)
+    let timer = setTimeout(() => fail(new Error("Timed out loading the AI model. Check your internet and try again.")), 180000);
+    const cleanup = () => {
+      clearTimeout(timer);
+      w.removeEventListener("message", onMsg);
+      w.removeEventListener("error", onErr);
+      w.removeEventListener("messageerror", onErr);
+    };
+    const fail = (err: Error) => {
+      cleanup();
+      worker?.terminate();
+      worker = null; // next attempt starts a fresh worker
+      reject(err);
+    };
+    const onErr = (e: Event) => fail(new Error((e as ErrorEvent).message || "The AI worker failed to start"));
     const onMsg = (e: MessageEvent) => {
       const m = e.data;
       if (m.id !== id) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => fail(new Error("The AI model stopped responding.")), 180000);
       if (m.type === "progress") onProgress?.(m.progress, "download");
       else if (m.type === "running") onProgress?.(100, "run");
       else if (m.type === "done") {
-        w.removeEventListener("message", onMsg);
+        cleanup();
         resolve(m);
-      } else if (m.type === "error") {
-        w.removeEventListener("message", onMsg);
-        reject(new Error(m.message));
-      }
+      } else if (m.type === "error") fail(new Error(m.message));
     };
     w.addEventListener("message", onMsg);
+    w.addEventListener("error", onErr);
+    w.addEventListener("messageerror", onErr);
     w.postMessage({ id, blob });
   });
   return compositeOnWhite(src, mask, color);
