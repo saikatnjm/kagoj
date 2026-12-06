@@ -1,0 +1,25 @@
+name: Wrong or new form spec / ভুল বা নতুন মাপ
+description: Report a photo/signature size that changed, or request a new form preset.
+labels: [spec]
+body:
+  - type: input
+    id: form
+    attributes:
+      label: Form / ফর্মের নাম
+      placeholder: e.g. Teletalk – Ministry of X, 2027 circular
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source link / অফিসিয়াল লিংক (circular PDF or official page)
+      placeholder: https://…
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: What does the source say? / সার্কুলারে কী লেখা আছে?
+      description: Photo and signature width × height (px), max/min KB, format, background. Paste the exact sentence if you can.
+    validations:
+      required: true
