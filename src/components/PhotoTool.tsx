@@ -127,7 +127,11 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
   const [drawPad, setDrawPad] = useState(false);
   const aspect = spec.width / spec.height;
   const job = useRef(0);
-  const rect = src ? (crop && crop.a === aspect ? crop.r : defaultRect(src.width, src.height, aspect, kind === "photo")) : null;
+  // memoised: a fresh object every render would re-trigger the encode effect forever
+  const rect = useMemo(
+    () => (src ? (crop && crop.a === aspect ? crop.r : defaultRect(src.width, src.height, aspect, kind === "photo")) : null),
+    [src, crop, aspect, kind],
+  );
   const setRect = (r: Rect) => setCrop({ r, a: aspect });
 
   async function onFiles(files: File[]) {

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Lang } from "@/lib/site";
 import { n, ui } from "@/lib/i18n";
 import { canvasToBlob, defaultRect, downloadBlob, loadImageFile, makeCanvas, renderCrop, type Rect } from "@/lib/image";
@@ -31,7 +31,7 @@ export default function PrintSheet({ lang }: { lang: Lang }) {
   const [preview, setPreview] = useState<{ url: string; count: number; canvas: HTMLCanvasElement } | null>(null);
   const aspect = size.w / size.h;
 
-  const rect = src ? (crop && crop.a === aspect ? crop.r : defaultRect(src.width, src.height, aspect, true)) : null;
+  const rect = useMemo(() => (src ? (crop && crop.a === aspect ? crop.r : defaultRect(src.width, src.height, aspect, true)) : null), [src, crop, aspect]);
   const setRect = (r: Rect) => setCrop({ r, a: aspect });
 
   useEffect(() => {

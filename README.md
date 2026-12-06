@@ -13,7 +13,8 @@ Free, in-browser document preparation for Bangladeshi applicants. Pick a form (T
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # unit tests (amount in words, dates, Bijoy converter)
+npm test           # unit tests (presets data, amount in words, dates, GPA, Bijoy converter)
+npm run check-sources  # re-fetch official spec sources, report changes
 npm run build      # static export → out/
 ```
 
@@ -58,18 +59,25 @@ src/app/(bn)/…, src/app/(en)/en/… ← two root layouts so <html lang> is rig
 
 ## What's in v1
 
-**Form presets (verified 2026-12-07, sources on every page):** Teletalk govt jobs, BCS (BPSC), BPSC non-cadre, NTRCA, primary assistant teacher (DPE), Bangladesh Bank, Dhaka University, GST cluster, MBBS/BDS (DGME), National University honours, DV lottery, US visa DS-160, Indian visa (IVAC BD), UK visa, Canada IRCC; info pages for e-Passport and NID (no photo upload there).
+**Form presets — 29 pages, verified 2026-12-07, official source + quote + date on every page:**
+- Govt jobs: Teletalk (generic), BCS, BPSC non-cadre, NTRCA, primary assistant teacher (DPE), Bangladesh Bank, Police constable/SI
+- Admission: Dhaka University, GST cluster, MBBS/BDS (DGME), National University honours, Rajshahi, Jahangirnagar, Chittagong, BUET, RUET, agriculture cluster, SUST, BUP
+- Visa: DV lottery, US DS-160, Indian visa (IVAC BD), UK, Canada IRCC, China (Dhaka), Saudi eVisa, Singapore ICA
+- Info pages (no upload exists): e-Passport, NID
 
-**Tools:** photo/signature custom size · batch mode (many photos → ZIP, for shops/coaching centres) · compress image to N KB (+ 20/30/50/100/200/300/500 KB pages) · AI white background · signature paper whitening · image → PDF under a size limit · PDF merge · PDF compress to N KB/MB · PDF → JPG · phone document scanner (auto page detection, perspective fix, clean/B&W filters, multi-page PDF) · passport-size photo print sheet (4R/3R/A4, 300 DPI) · taka in words · job age calculator · Bijoy ↔ Unicode · Bangla date converter · Bangla ↔ English digits.
+Where a source doesn't state something (KB limit, format), the preset says so in its notes and explains the safe default used. DV/US numbers were read via search snippets because travel.state.gov blocks automated access — marked on the page.
+
+**Tools (all in-browser):** photo/signature custom size · batch mode (many photos → ZIP, for shops/coaching centres) · AI white background (+ standalone page) · signature paper whitening · draw-your-signature pad · low-resolution warning · compress image to N KB (+ 20/30/50/100/200/300/500 KB pages) · common sizes pages (300×300, 300×80, 600×600, 120×150, 450×550, 200×80) · image → PDF under a size limit · PDF merge · PDF compress to N KB/MB (+ 100 KB…2 MB pages) · PDF → JPG · phone document scanner (auto page detection, perspective fix, clean/B&W filters, multi-page PDF) · passport-size photo print sheet (4R/3R/A4, 300 DPI) · NID/ID card front+back on one A4 (actual size) · taka in words · job age calculator · SSC/HSC GPA calculator · Bijoy ↔ Unicode · Bangla date converter · Bangla ↔ English digits.
+
+**Growth & ops:** WhatsApp/Facebook/copy/native share bar on every tool page · PWA install button · offline service worker · monthly GitHub Action that re-fetches every official source and opens an issue when one changes (`npm run check-sources`, baseline in `scripts/source-hashes.json`).
 
 ## Roadmap
 
-- **More verified presets:** army/navy/air force, police, railway, BGB, education board (SSC/HSC), public universities (RU, JU, CU, KU, BUET, SUST, 7 colleges), BOESL/EPS Korea, Hajj, Schengen/Australia/Japan/Malaysia visas. Ongoing research notes in each preset's `notes`.
-- **Spec freshness:** a scheduled GitHub Action that re-fetches each source URL monthly and opens an issue when the page changes.
+- **More verified presets** (no official numbers found yet): army/navy/air force, railway, BGB, Ansar-VDP, fire service, post, education boards (SSC/HSC registration, eFF), KU, KUET/CUET, 7 colleges, BOESL/EPS Korea, Hajj, BRTA, Schengen/Australia/Japan/Malaysia/Thailand/Korea visas.
 - **Smarter photo:** face detection to auto-centre the crop and check head size/eye line; shadow/lighting fixes; blue/red background option for forms that ask for it.
 - **Documents:** PDF page reorder/rotate/delete, PDF split, password removal (with the password), JPG → PDF with OCR text layer, NID front+back on one A4 page.
 - **Text:** Avro-style phonetic Bangla typing, Bangla spell check, CV/biodata maker for govt job forms, application letter templates.
-- **Calculators:** SSC/HSC GPA, govt pay scale/grade lookup, job circular deadline countdowns.
+- **Calculators:** govt pay scale/grade lookup, job circular deadline countdowns, CGPA for universities.
 - **Monetisation (later):** a sponsor slot (`SPONSOR` in `src/lib/site.ts`, renders in the footer only when set) and a donate link (`DONATE_URL`). A paid "shop" tier could add white-label batch processing for computer shops/coaching centres — still fully client-side, licensed via a signed key, no server.
 - **Privacy-friendly analytics** (e.g. self-hosted Plausible/Umami) only if needed, behind an opt-in.
 
