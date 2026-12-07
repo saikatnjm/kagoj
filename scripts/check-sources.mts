@@ -4,11 +4,13 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { PRESETS } from "../src/data/presets.ts";
+import { GUIDES } from "../src/data/guides.ts";
 
 const HASH_FILE = "scripts/source-hashes.json";
 const update = process.argv.includes("--update");
 const old: Record<string, string> = existsSync(HASH_FILE) ? JSON.parse(readFileSync(HASH_FILE, "utf8")) : {};
-const urls = [...new Set(PRESETS.flatMap((p) => p.sources.map((s) => s.url)))];
+const PAGES = [...PRESETS, ...GUIDES];
+const urls = [...new Set(PAGES.flatMap((p) => p.sources.map((s) => s.url)))];
 // Sites that block automated fetches or have broken TLS: listed for a manual look, never alarm.
 const MANUAL = new Set([
   "https://gstadmission.ac.bd/site/photo-guideline",
@@ -30,7 +32,7 @@ function normalise(body: string): string {
 const rows: { url: string; status: string; note: string; slugs: string[] }[] = [];
 const next: Record<string, string> = {};
 for (const url of urls) {
-  const slugs = PRESETS.filter((p) => p.sources.some((s) => s.url === url)).map((p) => p.slug);
+  const slugs = PAGES.filter((p) => p.sources.some((s) => s.url === url)).map((p) => p.slug);
   if (MANUAL.has(url)) {
     rows.push({ url, status: "manual", note: "site blocks bots — check by hand", slugs });
     continue;

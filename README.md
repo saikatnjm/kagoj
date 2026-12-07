@@ -65,10 +65,10 @@ src/app/(bn)/…, src/app/(en)/en/… ← two root layouts so <html lang> is rig
 
 ## What's on the site
 
-**Form presets — 29 pages, verified 2026-12-07, official source + quote + date on every page:**
+**Form presets — 45 pages, verified 2026-12-07, official source + quote + date on every page:**
 - Govt jobs: Teletalk (generic), BCS, BPSC non-cadre, NTRCA, primary assistant teacher (DPE), Bangladesh Bank, Police constable/SI
-- Admission: Dhaka University, GST cluster, MBBS/BDS (DGME), National University honours, Rajshahi, Jahangirnagar, Chittagong, BUET, RUET, agriculture cluster, SUST, BUP
-- Visa: DV lottery, US DS-160, Indian visa (IVAC BD), UK, Canada IRCC, China (Dhaka), Saudi eVisa, Singapore ICA
+- Admission: Dhaka University, GST cluster, MBBS/BDS (DGME), National University honours, Rajshahi, Jahangirnagar, Chittagong, BUET, RUET, agriculture cluster, SUST, BUP, KUET, BUTEX, AFMC, Open University, Islamic Arabic University (Fazil), Maritime University, Marine cadet (signature)
+- Visa: DV lottery, US DS-160, Indian visa (IVAC BD), UK, Canada IRCC, China (Dhaka), Saudi eVisa, Singapore ICA, Japan, South Korea, TOPIK, Germany, Italy, Malaysia eVISA, Malaysia student (EMGS), Vietnam e-Visa. Specs given in mm are produced at 300 DPI with the DPI written into the JPEG.
 - Info pages (no upload exists): e-Passport, NID
 
 Where a source doesn't state something (KB limit, format), the preset says so in its notes and explains the safe default used. DV/US numbers were read via search snippets because travel.state.gov blocks automated access — marked on the page.
@@ -87,7 +87,7 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 
 ## Roadmap
 
-- **More verified presets** (no official numbers found yet): army/navy/air force, railway, BGB, Ansar-VDP, fire service, post, education boards (SSC/HSC registration, eFF), KU, KUET/CUET, 7 colleges, BOESL/EPS Korea, Hajj, BRTA, Schengen/Australia/Japan/Malaysia/Thailand/Korea visas.
+- **More verified presets** (no official numbers found yet): army/navy/air force, railway, BGB, Ansar-VDP, fire service, DGHS/nursing, cadet college, MIST, KU, EPS-TOPIK (BOESL), Hajj, Gulf visas (Qatar/Oman/Kuwait/Bahrain), France; AAUB on hold (its own pages conflict). Research notes: `specs-round3.md`.
 - **Smarter photo:** face detection to auto-centre the crop and check head size/eye line; shadow/lighting fixes; blue/red background option for forms that ask for it.
 - **Documents:** password removal (with the password), JPG → PDF with an OCR text layer, PDF sign/fill.
 - **Text:** Bangla spell check, Avro dictionary suggestions, more letter templates (অঙ্গীকারনামা, NOC).

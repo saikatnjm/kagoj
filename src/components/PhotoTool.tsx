@@ -9,6 +9,7 @@ import {
   defaultRect,
   downloadBlob,
   encodeUnder,
+  setJpegDpi,
   formatKB,
   loadImageFile,
   renderCrop,
@@ -200,6 +201,8 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
         const enc = spec.maxKB
           ? await encodeUnder(out, { maxKB: spec.maxKB, minKB: spec.minKB })
           : { ...(await encodeUnder(out, { maxKB: 100000 })), fits: true, tooSmall: false };
+        // mm-based specs: write the DPI so the file prints at the stated millimetres
+        if (spec.mm) enc.blob = await setJpegDpi(enc.blob, spec.mm.dpi);
         if (id !== job.current) return;
         setResult((old) => {
           if (old) URL.revokeObjectURL(old.url);
@@ -210,7 +213,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
       }
     }, 180);
     return () => clearTimeout(timer);
-  }, [src, bgSrc, whiteBg, rect, brightness, contrast, clean, strength, inkBlack, spec.width, spec.height, spec.maxKB, spec.minKB, kind]);
+  }, [src, bgSrc, whiteBg, rect, brightness, contrast, clean, strength, inkBlack, spec.width, spec.height, spec.maxKB, spec.minKB, spec.mm, kind]);
 
   const filename = useMemo(() => `${prefix}-${kind}-${spec.width}x${spec.height}.jpg`, [prefix, kind, spec.width, spec.height]);
 
