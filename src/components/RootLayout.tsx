@@ -4,6 +4,8 @@ import "@/app/globals.css";
 import { fontBn, fontLatin } from "@/lib/fonts";
 import { asset, GSC_VERIFICATION, SITE_NAME, SITE_URL, type Lang } from "@/lib/site";
 import { consoleSignatureScript } from "@/lib/console-signature";
+import Toaster from "./ui/toast";
+import InstallCard from "./ui/InstallCard";
 
 /** Shared <html> shell for the two root layouts (bn at /, en at /en/). */
 export default function RootLayout({ lang, children }: { lang: Lang; children: ReactNode }) {
@@ -11,6 +13,8 @@ export default function RootLayout({ lang, children }: { lang: Lang; children: R
     <html lang={lang} className={`${fontBn.variable} ${fontLatin.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         {children}
+        <Toaster lang={lang} />
+        <InstallCard lang={lang} />
         <Script id="sw" strategy="afterInteractive">
           {`if('serviceWorker' in navigator && location.hostname!=='localhost'){navigator.serviceWorker.register('${asset("/sw.js")}').catch(function(){})}`}
         </Script>

@@ -6,6 +6,8 @@ import { n, ui } from "@/lib/i18n";
 import { downloadBlob, formatKB } from "@/lib/image";
 import { parseRanges } from "@/lib/ranges";
 import FilePick from "../FilePick";
+import { BusyBar, BusyButton, ErrorBox, Skeleton } from "../ui/feedback";
+import { toast } from "../ui/toast";
 
 const box = "rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5";
 const inp = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base";
@@ -21,6 +23,7 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<Pg[]>([]);
   const [busy, setBusy] = useState("");
+  const [action, setAction] = useState<"" | "load" | "save" | "extract" | "split">(""); // which button started the work
   const [err, setErr] = useState("");
   const [ranges, setRanges] = useState("");
   const [splitEvery, setSplitEvery] = useState(mode === "split");
@@ -39,14 +42,15 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
     setErr("");
     setFile(f);
     setPages([]);
-    setBusy(ui.processing[lang]);
+    setAction("load");
+    setBusy(bn ? "পিডিএফ খোলা হচ্ছে…" : "Opening the PDF…");
     try {
       const { pdfPageCount, renderPdf } = await import("@/lib/pdf");
       const total = await pdfPageCount(f);
       if (my !== job.current) return;
       setPages(Array.from({ length: total }, (_, i) => ({ key: i, i, rot: 0 })));
       // small thumbnails, one page at a time
-      await renderPdf(f, 28, (i, t) => my === job.current && setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`), { quality: 0.7 }).then(({ pages: blobs }) => {
+      await renderPdf(f, 28, (i, t) => my === job.current && setBusy(`${bn ? "পাতার ছোট ছবি তৈরি হচ্ছে…" : "Making page previews…"} ${n(i, lang)}/${n(t, lang)}`), { quality: 0.7 }).then(({ pages: blobs }) => {
         if (my !== job.current) return;
         const urls = blobs.map((b) => URL.createObjectURL(b));
         thumbs.current = urls;
@@ -55,7 +59,10 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
     } catch (x) {
       if (my === job.current) setErr(x instanceof Error ? x.message : String(x));
     } finally {
-      if (my === job.current) setBusy("");
+      if (my === job.current) {
+        setBusy("");
+        setAction("");
+      }
     }
   }
 
@@ -73,20 +80,23 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
 
   const base = file?.name.replace(/\.pdf$/i, "") || "document";
 
-  async function run(fn: () => Promise<void>) {
+  async function run(which: "save" | "extract" | "split", fn: () => Promise<void>) {
     setErr("");
-    setBusy(ui.processing[lang]);
+    setAction(which);
+    setBusy(which === "split" ? (bn ? "পিডিএফ ভাগ করা হচ্ছে…" : "Splitting the PDF…") : bn ? "নতুন পিডিএফ তৈরি হচ্ছে…" : "Building the new PDF…");
     try {
+      await new Promise((r) => setTimeout(r, 30)); // let the busy state paint first
       await fn();
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
     } finally {
       setBusy("");
+      setAction("");
     }
   }
 
   const saveAll = () =>
-    run(async () => {
+    run("save", async () => {
       const { organizePdf } = await import("@/lib/pdf");
       const b = await organizePdf(file!, pages.map((p) => ({ i: p.i, rot: p.rot })));
       downloadBlob(b, `${base}-edited.pdf`);
@@ -94,7 +104,7 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
 
   // ranges refer to the CURRENT order shown on screen (numbers under the thumbnails)
   const extract = () =>
-    run(async () => {
+    run("extract", async () => {
       const groups = parseRanges(ranges, pages.length);
       if (!groups.length) throw new Error(bn ? "পাতার নম্বর লিখুন, যেমন ১-৩, ৫" : "Enter page numbers, e.g. 1-3, 5");
       const { organizePdf } = await import("@/lib/pdf");
@@ -103,7 +113,7 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
     });
 
   const split = () =>
-    run(async () => {
+    run("split", async () => {
       const groups = splitEvery ? pages.map((_, k) => [k]) : parseRanges(ranges, pages.length);
       if (!groups.length) throw new Error(bn ? "পাতার নম্বর লিখুন, যেমন ১-৩, ৪-৬" : "Enter ranges, e.g. 1-3, 4-6");
       const { organizePdf } = await import("@/lib/pdf");
@@ -113,9 +123,10 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
         const b = await organizePdf(file!, picks);
         const label = groups[g].length === 1 ? `${groups[g][0] + 1}` : `${groups[g][0] + 1}-${groups[g][groups[g].length - 1] + 1}`;
         files[`${base}-${String(g + 1).padStart(2, "0")}-p${label}.pdf`] = new Uint8Array(await b.arrayBuffer());
-        setBusy(`${ui.processing[lang]} ${n(g + 1, lang)}/${n(groups.length, lang)}`);
+        setBusy(`${bn ? "পিডিএফ ভাগ করা হচ্ছে…" : "Splitting the PDF…"} ${n(g + 1, lang)}/${n(groups.length, lang)}`);
       }
       downloadBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" }), `${base}-split.zip`);
+      toast(bn ? `✓ ${n(groups.length, lang)}টি পিডিএফ ZIP-এ — ডাউনলোড হচ্ছে` : `✓ ${groups.length} PDFs zipped — downloading`, { vibrate: true });
     });
 
   return (
@@ -128,10 +139,11 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
             <p className="min-w-0 truncate text-sm">
               📕 {file.name} · {n(formatKB(file.size), lang)} KB · {n(pages.length, lang)} {bn ? "পাতা" : "pages"}
             </p>
-            <button type="button" className={smBtn} onClick={() => (job.current++, freeThumbs(), setFile(null), setPages([]), setErr(""))}>
+            <button type="button" className={smBtn} onClick={() => (job.current++, freeThumbs(), setFile(null), setPages([]), setErr(""), setBusy(""), setAction(""))}>
               {bn ? "অন্য ফাইল" : "Other file"}
             </button>
           </div>
+          <BusyBar text={action === "load" && busy} hint={bn ? "ছবি আসার আগেই পাতা সাজানো, ঘোরানো বা মোছা শুরু করতে পারেন।" : "You can already reorder, rotate or delete pages while the previews load."} />
           <div className="mt-3 flex gap-2">
             <button type="button" className={smBtn} onClick={() => rotAll(-90)}>
               ↺ {bn ? "সব বামে" : "All left"}
@@ -148,7 +160,7 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.thumb} alt={`${bn ? "পাতা" : "Page"} ${p.i + 1}`} style={{ transform: `rotate(${p.rot}deg)` }} className="max-h-24 max-w-full shadow transition-transform" />
                   ) : (
-                    <span className="text-3xl text-slate-300">📄</span>
+                    <Skeleton className="h-24 w-[4.25rem] rounded-md" />
                   )}
                 </div>
                 <p className="text-center text-xs font-bold text-slate-600">{n(k + 1, lang)}</p>
@@ -174,9 +186,9 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
           </ol>
 
           <div className="mt-4 space-y-4">
-            <button type="button" className={bigBtn} disabled={!!busy || !pages.length} onClick={saveAll}>
+            <BusyButton lang={lang} busy={action === "save"} busyLabel={bn ? "পিডিএফ তৈরি হচ্ছে…" : "Building the PDF…"} className={bigBtn} disabled={!!busy || !pages.length} onClick={saveAll}>
               ⬇ {bn ? `পিডিএফ সেভ করুন (${n(pages.length, lang)} পাতা)` : `Save PDF (${pages.length} pages)`}
-            </button>
+            </BusyButton>
             <div className="rounded-2xl bg-white p-3 ring-1 ring-slate-200">
               <label className="text-sm text-slate-700">
                 {bn ? "পাতার নম্বর (উপরের ক্রম অনুযায়ী), যেমন ১-৩, ৫" : "Page numbers (as numbered above), e.g. 1-3, 5"}
@@ -187,12 +199,12 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
                 {bn ? "ভাগ করার সময় প্রতিটি পাতা আলাদা ফাইল" : "When splitting, every page as its own file"}
               </label>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" disabled={!!busy || !ranges.trim()} onClick={extract} className="rounded-xl bg-slate-800 px-3 py-3 font-semibold text-white disabled:opacity-40">
+                <BusyButton lang={lang} busy={action === "extract"} busyLabel="" disabled={!!busy || !ranges.trim()} onClick={extract} className="rounded-xl bg-slate-800 px-3 py-3 font-semibold text-white disabled:opacity-40">
                   {bn ? "এই পাতাগুলো আলাদা করুন" : "Extract these pages"}
-                </button>
-                <button type="button" disabled={!!busy || (!splitEvery && !ranges.trim())} onClick={split} className="rounded-xl bg-slate-800 px-3 py-3 font-semibold text-white disabled:opacity-40">
+                </BusyButton>
+                <BusyButton lang={lang} busy={action === "split"} busyLabel="" disabled={!!busy || (!splitEvery && !ranges.trim())} onClick={split} className="rounded-xl bg-slate-800 px-3 py-3 font-semibold text-white disabled:opacity-40">
                   {bn ? "ভাগ করুন (ZIP)" : "Split (ZIP)"}
-                </button>
+                </BusyButton>
               </div>
               <p className="mt-2 text-xs text-slate-500">
                 {bn ? "ভাগ করুন: প্রতিটি কমা-অংশ একটি করে আলাদা পিডিএফ হবে (যেমন ১-৩, ৪-৬ → ২টি ফাইল)।" : "Split: each comma part becomes its own PDF (e.g. 1-3, 4-6 → 2 files)."}
@@ -201,8 +213,8 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
           </div>
         </>
       )}
-      {busy && <p className="mt-3 text-sm text-slate-600">{busy}</p>}
-      {err && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <BusyBar text={action !== "load" && busy} hint={bn ? "শেষ হলে ফাইল নিজে থেকেই ডাউনলোড হবে।" : "The file downloads by itself when done."} />
+      <ErrorBox lang={lang} msg={err} hint={bn ? "পাতার নম্বর ঠিক আছে কিনা দেখুন; পিডিএফ পাসওয়ার্ড-সুরক্ষিত হলে আগে পাসওয়ার্ড ছাড়া সেভ করে নিন।" : "Check the page numbers; if the PDF is password-protected, save a copy without the password first."} />
     </section>
   );
 }

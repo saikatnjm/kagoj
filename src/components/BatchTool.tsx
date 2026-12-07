@@ -6,6 +6,8 @@ import type { Lang } from "@/lib/site";
 import { n, ui } from "@/lib/i18n";
 import { cleanPaper, defaultRect, downloadBlob, encodeUnder, formatKB, loadImageFile, renderCrop } from "@/lib/image";
 import FilePick from "./FilePick";
+import { BusyButton, ProgressBar, Reveal } from "./ui/feedback";
+import { toast, toastReady } from "./ui/toast";
 
 type Item = { name: string; url: string; blob: Blob; ok: boolean; error?: string };
 
@@ -17,6 +19,9 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
   const [items, setItems] = useState<Item[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [whiteBg, setWhiteBg] = useState(false);
+  const [note, setNote] = useState(""); // what is happening to the current file
+  const [zipping, setZipping] = useState(false);
+  const bn = lang === "bn";
 
   async function run(files: File[]) {
     if (progress) return; // one batch at a time
@@ -34,8 +39,16 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
       const f = files[i];
       const base = f.name.replace(/\.[^.]+$/, "").replace(/[^\wঀ-৿-]+/g, "_").slice(0, 40) || `img${i + 1}`;
       try {
+        setNote(f.name);
         let src = await loadImageFile(f);
-        if (bgMod) src = await bgMod.whiteBackground(src);
+        if (bgMod)
+          src = await bgMod.whiteBackground(src, (pct, phase) =>
+            setNote(
+              phase === "run"
+                ? `${f.name} · ${bn ? "AI ব্যাকগ্রাউন্ড সাদা করছে…" : "AI is whitening the background…"}`
+                : `${bn ? "AI মডেল নামানো হচ্ছে…" : "Downloading the AI model…"} ${n(Math.round(pct), lang)}% ${bn ? "(শুধু প্রথমবার)" : "(first time only)"}`,
+            ),
+          );
         const rect = defaultRect(src.width, src.height, spec.width / spec.height, kind === "photo");
         let c: HTMLCanvasElement;
         if (kind === "signature") {
@@ -52,9 +65,23 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
       setItems([...out]);
     }
     setProgress(null);
+    setNote("");
+    const good = out.filter((o) => o.url).length;
+    if (good) toastReady(lang, bn ? `${n(good, lang)}টি ছবি তৈরি` : `${good} image${good > 1 ? "s" : ""} ready`);
   }
 
   async function zipAll() {
+    setZipping(true);
+    try {
+      await new Promise((r) => setTimeout(r, 30)); // let the spinner paint before the ZIP is built
+      await buildZip();
+      toast(bn ? "✓ ZIP তৈরি — ডাউনলোড হচ্ছে" : "✓ ZIP ready — downloading", { vibrate: true });
+    } finally {
+      setZipping(false);
+    }
+  }
+
+  async function buildZip() {
     const files: Record<string, Uint8Array> = {};
     const used = new Set<string>();
     for (const it of items) {
@@ -85,15 +112,18 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
         <FilePick lang={lang} accept="image/*" multiple camera={false} onFiles={run} />
       </div>
       {progress && (
-        <p className="mt-3 text-sm">
-          {ui.processing[lang]} {n(progress.done, lang)}/{n(progress.total, lang)}
-        </p>
+        <ProgressBar
+          className="mt-3"
+          value={progress.total ? (progress.done / progress.total) * 100 : null}
+          label={`${bn ? "ছবি প্রসেস হচ্ছে…" : "Processing images…"} ${n(Math.min(progress.done + 1, progress.total), lang)}/${n(progress.total, lang)}`}
+          hint={note ? `${note} — ${bn ? "শেষ হলে নিচে ZIP ডাউনলোড বাটন আসবে।" : "the ZIP download button appears below when done."}` : undefined}
+        />
       )}
       {items.length > 0 && (
-        <>
+        <Reveal glow={false}>
           <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
             {items.map((it, i) => (
-              <li key={i} className="rounded-lg bg-white p-1.5 text-center text-[11px] ring-1 ring-slate-200">
+              <li key={i} className="kg-in rounded-lg bg-white p-1.5 text-center text-[11px] ring-1 ring-slate-200">
                 {it.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={it.url} alt={it.name} className="mx-auto h-auto max-h-24 w-auto" />
@@ -104,10 +134,10 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
               </li>
             ))}
           </ul>
-          <button type="button" onClick={zipAll} disabled={!!progress} className="mt-4 w-full rounded-xl bg-emerald-600 px-5 py-3.5 font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+          <BusyButton lang={lang} busy={zipping} busyLabel={bn ? "ZIP তৈরি হচ্ছে…" : "Building the ZIP…"} onClick={zipAll} disabled={!!progress} className="mt-4 w-full rounded-xl bg-emerald-600 px-5 py-3.5 font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
             ⬇ {ui.downloadAll[lang]} · {n(items.filter((i) => i.url).length, lang)}
-          </button>
-        </>
+          </BusyButton>
+        </Reveal>
       )}
     </div>
   );

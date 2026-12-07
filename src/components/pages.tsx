@@ -575,8 +575,8 @@ function PresetPage({ p, lang }: { p: Preset; lang: Lang }) {
       {!p.infoOnly && <PresetTool lang={lang} photo={p.photo} signature={p.signature} slug={p.slug} />}
       <ShareBar lang={lang} title={p.h1[lang]} url={absUrl(lang, p.slug)} />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
           {!p.infoOnly && (
             <section className="prose-kagoj">
               <h2>{ui.specs[lang]}</h2>
@@ -638,8 +638,8 @@ function ToolPageView({ t, lang }: { t: ToolPage; lang: Lang }) {
       <TrustBar lang={lang} />
       <ToolRenderer tool={t.tool} lang={lang} params={t.params} slug={t.slug} />
       <ShareBar lang={lang} title={t.h1[lang]} url={absUrl(lang, t.slug)} />
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
           {t.howto && <Steps lang={lang} steps={t.howto[lang]} />}
           {presets.length > 0 && (
             <section className="prose-kagoj">
@@ -766,7 +766,7 @@ function HubPage({ h, lang }: { h: Hub; lang: Lang }) {
       <p className="mt-2 text-xs text-slate-500">
         {bn ? "— = সূত্রে উল্লেখ নেই। প্রতিটি সারির সূত্র ফর্মের পাতায় দেওয়া আছে। আবেদনের আগে নিজের সার্কুলার মিলিয়ে নিন।" : "— = not stated by the source. Each row's source is on the form's page. Always check your own circular before applying."}
       </p>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Faq lang={lang} faq={faq} />
         <aside>
           <h2 className="mb-3 text-lg font-bold">{ui.related[lang]}</h2>
@@ -815,8 +815,8 @@ function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           🔗 {bn ? "অফিসিয়াল পোর্টাল" : "Official portal"}: {g.portal.label}
         </a>
       )}
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
           {g.uploads && (
             <section className="mb-6 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
               <h2 className="mb-2 font-bold text-emerald-900">📤 {bn ? "আপলোডের মাপ ও কাগজের টুল" : "Upload limits & the right tool"}</h2>
@@ -998,8 +998,8 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
 
       <ShareBar lang={lang} title={h1} url={absUrl(lang, k.slug)} />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
           <section className="prose-kagoj">
             <h2>{bn ? "আবেদনের ধাপ" : "How to apply"}</h2>
             <ol className="list-decimal space-y-1.5 pl-6">

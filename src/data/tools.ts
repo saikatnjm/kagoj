@@ -27,7 +27,8 @@ export type ToolId =
   | "letter"
   | "biodata"
   | "phonetic"
-  | "ocr";
+  | "ocr"
+  | "pdf-edit";
 
 export type ToolGroup = "image" | "pdf" | "write" | "text";
 

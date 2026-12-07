@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/site";
 import { n, toBnDigits, toEnDigits, ui } from "@/lib/i18n";
 import { amountInWords } from "@/lib/numwords";
 import { computeGpa, gradeOf, letterOfGpa } from "@/lib/gpa";
+import { buzz } from "../ui/toast";
 import { addYears, BN_MONTHS, BN_MONTHS_EN, BN_SEASONS, BN_WEEKDAYS, diffYMD, fromBangla, parseISO, toBangla, toISO, totalDays } from "@/lib/dates";
 
 /** Today's date (UTC-normalised local date) on the client; "" during prerender so hydration matches. */
@@ -30,6 +31,7 @@ export function CopyBtn({ text, lang, big }: { text: string; lang: Lang; big?: b
         try {
           await navigator.clipboard.writeText(text);
           setOk(true);
+          buzz();
           setTimeout(() => setOk(false), 1500);
         } catch {
           /* clipboard blocked */

@@ -6,6 +6,8 @@ import { n, toBnDigits, ui } from "@/lib/i18n";
 import { canvasToBlob, downloadBlob, fitInside, formatKB, loadImageFile } from "@/lib/image";
 import { drawWatermark, type WatermarkOpts } from "@/lib/watermark";
 import FilePick from "../FilePick";
+import { BusyBar, BusyButton, ErrorBox } from "../ui/feedback";
+import { toast } from "../ui/toast";
 
 const box = "rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5";
 const inp = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base";
@@ -38,6 +40,7 @@ export default function Watermark({ lang }: { lang: Lang }) {
   const [tiled, setTiled] = useState(true);
   const [asPdf, setAsPdf] = useState(false);
   const [busy, setBusy] = useState("");
+  const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
   const [first, setFirst] = useState<HTMLCanvasElement | null>(null);
   const prevRef = useRef<HTMLCanvasElement>(null);
@@ -50,13 +53,13 @@ export default function Watermark({ lang }: { lang: Lang }) {
   async function pick(files: File[]) {
     setErr("");
     setFirst(null);
-    setBusy(ui.processing[lang]);
+    setBusy(bn ? "ফাইল খোলা হচ্ছে…" : "Opening the file…");
     try {
       const pdfs = files.filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
       let s: Src;
       if (pdfs.length) {
         const { renderPdf } = await import("@/lib/pdf");
-        const r = await renderPdf(pdfs[0], 150, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`));
+        const r = await renderPdf(pdfs[0], 150, (i, t) => setBusy(`${bn ? "পিডিএফের পাতা খোলা হচ্ছে…" : "Opening PDF pages…"} ${n(i, lang)}/${n(t, lang)}`));
         s = { blobs: r.pages, sizes: r.sizes, name: pdfs[0].name, pdf: true };
         setAsPdf(true);
       } else {
@@ -87,10 +90,11 @@ export default function Watermark({ lang }: { lang: Lang }) {
   async function save() {
     if (!src) return;
     setErr("");
+    setSaving(true);
     try {
       const outs: Blob[] = [];
       for (let i = 0; i < src.blobs.length; i++) {
-        setBusy(`${ui.processing[lang]} ${n(i + 1, lang)}/${n(src.blobs.length, lang)}`);
+        setBusy(`${bn ? "জলছাপ বসানো হচ্ছে…" : "Stamping the watermark…"} ${n(i + 1, lang)}/${n(src.blobs.length, lang)}`);
         const c = await loadImageFile(src.blobs[i]);
         drawWatermark(c, opts);
         outs.push(await canvasToBlob(c, "image/jpeg", 0.9));
@@ -106,18 +110,22 @@ export default function Watermark({ lang }: { lang: Lang }) {
         const files: Record<string, Uint8Array> = {};
         for (let i = 0; i < outs.length; i++) files[`${base}-${i + 1}.jpg`] = new Uint8Array(await outs[i].arrayBuffer());
         downloadBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" }), `${base}.zip`);
+        toast(bn ? "✓ ZIP তৈরি — ডাউনলোড হচ্ছে" : "✓ ZIP ready — downloading", { vibrate: true });
       }
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
     } finally {
       setBusy("");
+      setSaving(false);
     }
   }
 
   return (
     <section className={box}>
       {!src ? (
-        <FilePick lang={lang} accept="image/*,application/pdf,.pdf" multiple label={bn ? "এনআইডি/সার্টিফিকেটের ছবি বা পিডিএফ দিন" : "Choose NID/certificate image or PDF"} onFiles={pick} />
+        <div className={busy ? "pointer-events-none opacity-50" : ""} aria-busy={!!busy}>
+          <FilePick lang={lang} accept="image/*,application/pdf,.pdf" multiple label={bn ? "এনআইডি/সার্টিফিকেটের ছবি বা পিডিএফ দিন" : "Choose NID/certificate image or PDF"} onFiles={pick} />
+        </div>
       ) : (
         <>
           <div className="flex items-center justify-between gap-2 text-sm">
@@ -165,20 +173,20 @@ export default function Watermark({ lang }: { lang: Lang }) {
               {bn ? "পিডিএফ হিসেবে" : "Save as PDF"}
             </label>
           </div>
-          <div className="mt-3 flex justify-center rounded-2xl bg-white p-2 ring-1 ring-slate-200">
+          <div className="kg-in mt-3 flex justify-center rounded-2xl bg-white p-2 ring-1 ring-slate-200">
             <canvas ref={prevRef} className="h-auto max-h-[60vh] w-auto max-w-full" />
           </div>
-          <button type="button" disabled={!text || !!busy} onClick={save} className={`${bigBtn} mt-4`}>
+          <BusyButton lang={lang} busy={saving} busyLabel={bn ? "ফাইল তৈরি হচ্ছে…" : "Making the file…"} disabled={!text || !!busy} onClick={save} className={`${bigBtn} mt-4`}>
             ⬇ {ui.download[lang]} {asPdf ? "PDF" : src.blobs.length > 1 ? "ZIP" : "JPG"}
-          </button>
+          </BusyButton>
           {!text && <p className="mt-2 text-center text-xs text-slate-500">{bn ? "আগে উদ্দেশ্য লিখুন" : "Type the purpose first"}</p>}
           <p className="mt-2 text-xs text-slate-500">
             {bn ? `ফাইলের সাইজ ${n(formatKB(src.blobs.reduce((a, b) => a + b.size, 0)), lang)} KB (আসল)। সাইজ কমাতে পরে "পিডিএফ ছোট করুন" ব্যবহার করুন।` : `Original size ${formatKB(src.blobs.reduce((a, b) => a + b.size, 0))} KB. Use "Compress PDF" afterwards if you need it smaller.`}
           </p>
         </>
       )}
-      {busy && <p className="mt-3 text-sm text-slate-600">{busy}</p>}
-      {err && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <BusyBar text={busy} hint={saving ? (bn ? "শেষ হলে ফাইল নিজে থেকেই ডাউনলোড হবে।" : "The file downloads by itself when done.") : bn ? "এরপর উদ্দেশ্য লিখে জলছাপ দেখে নিন।" : "Next: type the purpose and check the watermark preview."} />
+      <ErrorBox lang={lang} msg={err} hint={bn ? "JPG/PNG ছবি বা পাসওয়ার্ড ছাড়া পিডিএফ দিন, তারপর আবার চেষ্টা করুন।" : "Use a JPG/PNG image or a PDF without a password, then try again."} />
     </section>
   );
 }

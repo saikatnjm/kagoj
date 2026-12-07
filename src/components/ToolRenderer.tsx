@@ -4,8 +4,9 @@ import type { Lang } from "@/lib/site";
 import type { ToolId } from "@/data/tools";
 import type { Spec } from "@/data/presets";
 import type { LandUnit } from "@/lib/land";
+import { ToolSkeleton } from "./ui/feedback";
 
-const Loading = () => <div className="h-64 animate-pulse rounded-3xl bg-slate-100" />;
+const Loading = () => <ToolSkeleton />;
 
 const PhotoTool = dynamic(() => import("./PhotoTool"), { loading: Loading });
 const CompressTool = dynamic(() => import("./tools/CompressTool"), { loading: Loading });
@@ -31,6 +32,7 @@ const LetterMaker = dynamic(() => import("./tools/Writing").then((m) => m.Letter
 const BiodataMaker = dynamic(() => import("./tools/Writing").then((m) => m.BiodataMaker), { loading: Loading });
 const PhoneticPad = dynamic(() => import("./tools/Writing").then((m) => m.PhoneticPad), { loading: Loading });
 const OcrTool = dynamic(() => import("./tools/OcrTool"), { loading: Loading });
+const PdfEditor = dynamic(() => import("./tools/PdfEditor"), { loading: Loading });
 
 type P = Record<string, string | number | boolean> | undefined;
 
@@ -85,6 +87,8 @@ export function ToolRenderer({ tool, lang, params, slug }: { tool: ToolId; lang:
       return <BiodataMaker lang={lang} kind={params?.kind === "marriage" ? "marriage" : "job"} />;
     case "phonetic":
       return <PhoneticPad lang={lang} />;
+    case "pdf-edit":
+      return <PdfEditor lang={lang} mode={params?.mode === "sign" ? "sign" : params?.mode === "text" ? "text" : "edit"} />;
     case "ocr":
       return <OcrTool lang={lang} />;
   }

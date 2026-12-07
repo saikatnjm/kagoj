@@ -6,6 +6,8 @@ import { n, ui } from "@/lib/i18n";
 import { downloadBlob, formatKB } from "@/lib/image";
 import FilePick from "../FilePick";
 import type { PageSize } from "@/lib/pdf";
+import { BusyBar, BusyButton, ErrorBox, Reveal } from "../ui/feedback";
+import { toast, toastReady } from "../ui/toast";
 
 const box = "rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5";
 const sel = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base";
@@ -75,7 +77,7 @@ function EntryList({ lang, e }: { lang: Lang; e: ReturnType<typeof useEntries> }
 
 function Result({ lang, blob, name, fits, limitKB }: { lang: Lang; blob: Blob; name: string; fits: boolean; limitKB?: number }) {
   return (
-    <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-emerald-200">
+    <Reveal className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-emerald-200">
       <p className={`text-sm font-medium ${fits ? "text-emerald-700" : "text-amber-700"}`}>
         {fits ? "✅" : "⚠️"} {name} · {n(formatKB(blob.size), lang)} KB
         {limitKB ? ` (≤ ${n(limitKB, lang)} KB)` : ""}
@@ -88,7 +90,7 @@ function Result({ lang, blob, name, fits, limitKB }: { lang: Lang; blob: Blob; n
       <button type="button" onClick={() => downloadBlob(blob, name)} className={bigBtn}>
         ⬇ {ui.download[lang]}
       </button>
-    </div>
+    </Reveal>
   );
 }
 
@@ -117,8 +119,9 @@ export function ImageToPdf({ lang, kb = 0 }: { lang: Lang; kb?: number }) {
       setBusy(ui.processing[lang]);
       const { canvasesToPdfUnder } = await import("@/lib/pdf");
       // files are decoded one at a time inside (keeps phone memory low)
-      const r = await canvasesToPdfUnder(e.list.map((it) => it.file), { pageSize, marginMm: margin }, limit || undefined, (m) => setBusy(`${ui.processing[lang]} ${m}`));
+      const r = await canvasesToPdfUnder(e.list.map((it) => it.file), { pageSize, marginMm: margin }, limit || undefined, (m) => setBusy(`${lang === "bn" ? "সাইজ মেলানো হচ্ছে…" : "Fitting the size…"} ${m}`));
       setRes(r);
+      toastReady(lang, lang === "bn" ? "পিডিএফ তৈরি" : "PDF ready");
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
     } finally {
@@ -148,13 +151,14 @@ export function ImageToPdf({ lang, kb = 0 }: { lang: Lang; kb?: number }) {
             </label>
             <LimitInput lang={lang} value={limit} onChange={setLimit} />
           </div>
-          <button type="button" onClick={make} disabled={!!busy} className={bigBtn}>
-            {busy || (lang === "bn" ? `📄 পিডিএফ তৈরি করুন (${n(e.list.length, lang)} পাতা)` : `📄 Create PDF (${e.list.length} pages)`)}
-          </button>
+          <BusyButton lang={lang} busy={!!busy} busyLabel={lang === "bn" ? "পিডিএফ তৈরি হচ্ছে…" : "Creating the PDF…"} onClick={make} className={bigBtn}>
+            {lang === "bn" ? `📄 পিডিএফ তৈরি করুন (${n(e.list.length, lang)} পাতা)` : `📄 Create PDF (${e.list.length} pages)`}
+          </BusyButton>
+          <BusyBar text={busy} hint={lang === "bn" ? `${n(e.list.length, lang)}টি ছবি এক পিডিএফে বসানো হচ্ছে। শেষ হলে নিচে ডাউনলোড বাটন আসবে।` : `Putting ${e.list.length} image${e.list.length > 1 ? "s" : ""} into one PDF. The download button appears below when done.`} />
         </>
       )}
       {res && <Result lang={lang} blob={res.blob} name="kagoj-images.pdf" fits={res.fits} limitKB={limit || undefined} />}
-      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <ErrorBox lang={lang} msg={err} hint={lang === "bn" ? "ছবিগুলো JPG/PNG কিনা দেখুন, বা কম ছবি দিয়ে আবার চেষ্টা করুন।" : "Check the images are JPG/PNG, or try again with fewer images."} />
     </section>
   );
 }
@@ -170,6 +174,7 @@ export function PdfMerge({ lang }: { lang: Lang }) {
     try {
       const { mergePdfs } = await import("@/lib/pdf");
       setRes(await mergePdfs(e.list.map((x) => x.file)));
+      toastReady(lang, lang === "bn" ? "পিডিএফ যুক্ত হয়েছে" : "PDFs merged");
     } catch (x) {
       const { EncryptedPdfError } = await import("@/lib/pdf");
       setErr(
@@ -188,12 +193,15 @@ export function PdfMerge({ lang }: { lang: Lang }) {
       <FilePick lang={lang} accept="application/pdf,.pdf" multiple camera={false} onFiles={(f) => (e.add(f), setRes(null))} />
       <EntryList lang={lang} e={e} />
       {e.list.length > 1 && (
-        <button type="button" onClick={make} disabled={busy} className={bigBtn}>
-          {busy ? ui.processing[lang] : lang === "bn" ? `🧩 ${n(e.list.length, lang)}টি পিডিএফ যুক্ত করুন` : `🧩 Merge ${e.list.length} PDFs`}
-        </button>
+        <>
+          <BusyButton lang={lang} busy={busy} busyLabel={lang === "bn" ? "যুক্ত করা হচ্ছে…" : "Merging…"} onClick={make} className={bigBtn}>
+            {lang === "bn" ? `🧩 ${n(e.list.length, lang)}টি পিডিএফ যুক্ত করুন` : `🧩 Merge ${e.list.length} PDFs`}
+          </BusyButton>
+          <BusyBar text={busy && (lang === "bn" ? `${n(e.list.length, lang)}টি পিডিএফ উপরের ক্রমে জোড়া লাগানো হচ্ছে…` : `Joining ${e.list.length} PDFs in the order above…`)} hint={lang === "bn" ? "শেষ হলে নিচে ডাউনলোড বাটন আসবে।" : "The download button appears below when done."} />
+        </>
       )}
       {res && <Result lang={lang} blob={res} name="kagoj-merged.pdf" fits />}
-      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <ErrorBox lang={lang} msg={err} hint={lang === "bn" ? "সমস্যার ফাইলটি তালিকা থেকে সরিয়ে আবার চেষ্টা করুন।" : "Remove the problem file from the list and try again."} />
     </section>
   );
 }
@@ -210,6 +218,7 @@ export function PdfCompress({ lang, kb = 1000 }: { lang: Lang; kb?: number }) {
     setErr("");
     setRes(null);
     try {
+      setBusy(lang === "bn" ? "পিডিএফ পরীক্ষা করা হচ্ছে…" : "Checking the PDF…");
       const pdf = await import("@/lib/pdf");
       // lossless first: maybe it already fits
       const lossless = await pdf.resavePdf(file);
@@ -217,11 +226,12 @@ export function PdfCompress({ lang, kb = 1000 }: { lang: Lang; kb?: number }) {
       // already fits (or no limit asked): keep the original quality and selectable text
       if ((!limit || smallest.size <= limit * 1000) && !gray) {
         setRes({ blob: smallest, fits: true });
+        toastReady(lang, lang === "bn" ? "পিডিএফ তৈরি" : "PDF ready");
         return;
       }
-      setBusy(ui.processing[lang]);
-      const { pages, sizes } = await pdf.renderPdf(file, 150, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`), { gray });
-      const r = await pdf.canvasesToPdfUnder(pages, { pageSize: "a4", marginMm: 0, pageSizes: sizes }, limit || undefined, (m) => setBusy(`${ui.processing[lang]} ${m}`));
+      const { pages, sizes } = await pdf.renderPdf(file, 150, (i, t) => setBusy(`${lang === "bn" ? "পাতা ছোট করা হচ্ছে…" : "Shrinking pages…"} ${n(i, lang)}/${n(t, lang)}`), { gray });
+      const r = await pdf.canvasesToPdfUnder(pages, { pageSize: "a4", marginMm: 0, pageSizes: sizes }, limit || undefined, (m) => setBusy(`${lang === "bn" ? "সাইজ মেলানো হচ্ছে…" : "Fitting the size…"} ${m}`));
+      toastReady(lang, lang === "bn" ? "পিডিএফ তৈরি" : "PDF ready");
       // never hand back something bigger than what we started with
       if (r.blob.size >= smallest.size && !gray) setRes({ blob: smallest, fits: !limit || smallest.size <= limit * 1000 });
       else setRes(r);
@@ -254,12 +264,15 @@ export function PdfCompress({ lang, kb = 1000 }: { lang: Lang; kb?: number }) {
         </p>
       )}
       {file && (
-        <button type="button" onClick={make} disabled={!!busy} className={bigBtn}>
-          {busy || (lang === "bn" ? "📉 সাইজ কমান" : "📉 Compress")}
-        </button>
+        <>
+          <BusyButton lang={lang} busy={!!busy} busyLabel={lang === "bn" ? "সাইজ কমানো হচ্ছে…" : "Compressing…"} onClick={make} className={bigBtn}>
+            {lang === "bn" ? "📉 সাইজ কমান" : "📉 Compress"}
+          </BusyButton>
+          <BusyBar text={busy} hint={lang === "bn" ? "বড় পিডিএফে একটু সময় লাগে। শেষ হলে নিচে ডাউনলোড বাটন আসবে।" : "Big PDFs take a moment. The download button appears below when done."} />
+        </>
       )}
       {res && <Result lang={lang} blob={res.blob} name={(file?.name.replace(/\.pdf$/i, "") || "kagoj") + (limit ? `-${limit}kb.pdf` : "-compressed.pdf")} fits={res.fits} limitKB={limit || undefined} />}
-      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <ErrorBox lang={lang} msg={err} hint={lang === "bn" ? "পিডিএফটি পাসওয়ার্ড-সুরক্ষিত বা নষ্ট কিনা দেখুন, তারপর আবার চেষ্টা করুন।" : "Check the PDF isn't password-protected or damaged, then try again."} />
     </section>
   );
 }
@@ -270,15 +283,17 @@ export function PdfToImage({ lang }: { lang: Lang }) {
   const [dpi, setDpi] = useState(150);
   const [name, setName] = useState("page");
   const [err, setErr] = useState("");
+  const [zipping, setZipping] = useState(false);
   async function run(files: File[]) {
     setErr("");
     setPages([]);
     const f = files[0];
     setName(f.name.replace(/\.pdf$/i, ""));
     try {
+      setBusy(lang === "bn" ? "পিডিএফ খোলা হচ্ছে…" : "Opening the PDF…");
       const { renderPdf } = await import("@/lib/pdf");
-      setBusy(ui.processing[lang]);
-      const { pages: blobs } = await renderPdf(f, dpi, (i, t) => setBusy(`${ui.processing[lang]} ${n(i, lang)}/${n(t, lang)}`), { quality: 0.88 });
+      const { pages: blobs } = await renderPdf(f, dpi, (i, t) => setBusy(`${lang === "bn" ? "পাতা ছবি হচ্ছে…" : "Turning pages into images…"} ${n(i, lang)}/${n(t, lang)}`), { quality: 0.88 });
+      toastReady(lang, lang === "bn" ? `${n(blobs.length, lang)}টি পাতা ছবি হয়েছে` : `${blobs.length} page${blobs.length > 1 ? "s" : ""} converted`);
       setPages((old) => {
         old.forEach((p) => URL.revokeObjectURL(p.url));
         return blobs.map((b) => ({ url: URL.createObjectURL(b), blob: b }));
@@ -300,10 +315,12 @@ export function PdfToImage({ lang }: { lang: Lang }) {
           <option value={300}>300 DPI ({lang === "bn" ? "প্রিন্ট" : "print"})</option>
         </select>
       </label>
-      <FilePick lang={lang} accept="application/pdf,.pdf" camera={false} onFiles={run} />
-      {busy && <p className="mt-3 text-sm">{busy}</p>}
+      <div className={busy ? "pointer-events-none opacity-50" : ""} aria-busy={!!busy}>
+        <FilePick lang={lang} accept="application/pdf,.pdf" camera={false} onFiles={run} />
+      </div>
+      <BusyBar text={busy} hint={lang === "bn" ? "শেষ হলে নিচে প্রতিটি পাতার ছবি ও ডাউনলোড বাটন আসবে।" : "When done, every page appears below with its download button."} />
       {pages.length > 0 && (
-        <>
+        <Reveal glow={false}>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {pages.map((p, i) => (
               <li key={i} className="rounded-xl bg-white p-2 text-center ring-1 ring-slate-200">
@@ -316,21 +333,30 @@ export function PdfToImage({ lang }: { lang: Lang }) {
             ))}
           </ul>
           {pages.length > 1 && (
-            <button
-              type="button"
+            <BusyButton
+              lang={lang}
+              busy={zipping}
+              busyLabel={lang === "bn" ? "ZIP তৈরি হচ্ছে…" : "Building the ZIP…"}
               className={bigBtn}
               onClick={async () => {
-                const files: Record<string, Uint8Array> = {};
-                for (let i = 0; i < pages.length; i++) files[`${name}-${i + 1}.jpg`] = new Uint8Array(await pages[i].blob.arrayBuffer());
-                downloadBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" }), `${name}-pages.zip`);
+                setZipping(true);
+                try {
+                  await new Promise((r) => setTimeout(r, 30)); // let the spinner paint before the ZIP is built
+                  const files: Record<string, Uint8Array> = {};
+                  for (let i = 0; i < pages.length; i++) files[`${name}-${i + 1}.jpg`] = new Uint8Array(await pages[i].blob.arrayBuffer());
+                  downloadBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" }), `${name}-pages.zip`);
+                  toast(lang === "bn" ? "✓ ZIP তৈরি — ডাউনলোড হচ্ছে" : "✓ ZIP ready — downloading", { vibrate: true });
+                } finally {
+                  setZipping(false);
+                }
               }}
             >
               ⬇ {ui.downloadAll[lang]}
-            </button>
+            </BusyButton>
           )}
-        </>
+        </Reveal>
       )}
-      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <ErrorBox lang={lang} msg={err} hint={lang === "bn" ? "পিডিএফটি পাসওয়ার্ড-সুরক্ষিত বা নষ্ট কিনা দেখুন, বা কম রেজোলিউশন বেছে আবার চেষ্টা করুন।" : "Check the PDF isn't password-protected or damaged, or try a lower resolution."} />
     </section>
   );
 }

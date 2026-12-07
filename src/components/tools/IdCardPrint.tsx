@@ -5,6 +5,7 @@ import { ui } from "@/lib/i18n";
 import { canvasToBlob, defaultRect, downloadBlob, loadImageFile, makeCanvas, renderCrop, type Rect } from "@/lib/image";
 import Cropper from "../Cropper";
 import FilePick from "../FilePick";
+import { BusyBar, BusyButton, ErrorBox, Reveal } from "../ui/feedback";
 
 const DPI = 300;
 const mm = (v: number) => Math.round((v / 25.4) * DPI);
@@ -23,6 +24,23 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
   const rectOf = (s: Side) => s.crop?.r ?? defaultRect(s.src.width, s.src.height, ASPECT, false);
 
   const [err, setErr] = useState("");
+  const bn = lang === "bn";
+  const [opening, setOpening] = useState(""); // label of the side being opened
+  const [saving, setSaving] = useState<"" | "jpg" | "pdf">("");
+  async function save(which: "jpg" | "pdf") {
+    if (!sheet) return;
+    setErr("");
+    setSaving(which);
+    try {
+      await new Promise((r) => setTimeout(r, 30)); // let the busy state paint first
+      if (which === "jpg") downloadBlob(await canvasToBlob(sheet.canvas, "image/jpeg", 0.92), "id-card-a4.jpg");
+      else await pdf();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving("");
+    }
+  }
 
   useEffect(() => {
     if (!front && !back) {
@@ -77,18 +95,26 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
     <div>
       <h3 className="mb-2 font-semibold">{label}</h3>
       {!side ? (
-        <FilePick
-          lang={lang}
-          accept="image/*"
-          onFiles={async (f) => {
-            setErr("");
-            try {
-              set({ src: await loadImageFile(f[0]), crop: null });
-            } catch (e) {
-              setErr(e instanceof Error ? e.message : String(e));
-            }
-          }}
-        />
+        <>
+          <div className={opening ? "pointer-events-none opacity-50" : ""} aria-busy={opening === label}>
+            <FilePick
+              lang={lang}
+              accept="image/*"
+              onFiles={async (f) => {
+                setErr("");
+                setOpening(label);
+                try {
+                  set({ src: await loadImageFile(f[0]), crop: null });
+                } catch (e) {
+                  setErr(e instanceof Error ? e.message : String(e));
+                } finally {
+                  setOpening("");
+                }
+              }}
+            />
+          </div>
+          <BusyBar text={opening === label && (bn ? "কার্ডের ছবি খোলা হচ্ছে…" : "Opening the card photo…")} />
+        </>
       ) : (
         <>
           <Cropper src={side.src} aspect={ASPECT} guide="document" rect={rectOf(side)} onChange={(r) => set({ ...side, crop: { r } })} zoomLabel={ui.zoom[lang]} hint={lang === "bn" ? "টেনে ও জুম করে কার্ডটি ফ্রেমে বসান" : "Drag and zoom so the card fills the frame"} />
@@ -107,23 +133,23 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
         {sideUI(lang === "bn" ? "২. পেছনের দিক" : "2. Back side", back, setBack)}
       </div>
       {sheet && (
-        <div className="mt-6">
+        <Reveal className="mt-6" glow={false} scroll={false}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={sheet.url} alt="A4" className="mx-auto max-h-[60vh] w-auto shadow ring-1 ring-slate-200" />
           <div className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-2">
-            <button type="button" onClick={async () => downloadBlob(await canvasToBlob(sheet.canvas, "image/jpeg", 0.92), "id-card-a4.jpg")} className="rounded-xl bg-emerald-600 py-3 font-bold text-white">
+            <BusyButton lang={lang} busy={saving === "jpg"} busyLabel={bn ? "JPG হচ্ছে…" : "Making JPG…"} disabled={!!saving} onClick={() => save("jpg")} className="rounded-xl bg-emerald-600 py-3 font-bold text-white disabled:opacity-50">
               ⬇ JPG
-            </button>
-            <button type="button" onClick={pdf} className="rounded-xl bg-slate-800 py-3 font-bold text-white">
+            </BusyButton>
+            <BusyButton lang={lang} busy={saving === "pdf"} busyLabel={bn ? "PDF হচ্ছে…" : "Making PDF…"} disabled={!!saving} onClick={() => save("pdf")} className="rounded-xl bg-slate-800 py-3 font-bold text-white disabled:opacity-50">
               ⬇ PDF
-            </button>
+            </BusyButton>
           </div>
           <p className="mt-2 text-center text-xs text-slate-500">
             {lang === "bn" ? "আসল মাপে (৮৫.৬×৫৪ মিমি) A4-এ। প্রিন্টে 'Actual size / 100%' বাছুন।" : "Actual card size (85.6×54 mm) on A4. Print at 'Actual size / 100%'."}
           </p>
-        </div>
+        </Reveal>
       )}
-      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <ErrorBox lang={lang} msg={err} hint={bn ? "JPG বা PNG ছবি দিন, তারপর আবার চেষ্টা করুন।" : "Use a JPG or PNG photo, then try again."} />
     </section>
   );
 }

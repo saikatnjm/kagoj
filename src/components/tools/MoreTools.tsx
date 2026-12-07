@@ -7,6 +7,8 @@ import { n, toEnDigits, ui } from "@/lib/i18n";
 import { convertLand, type LandUnit } from "@/lib/land";
 import { canvasToBlob, defaultRect, downloadBlob, formatKB, loadImageFile, makeCanvas, mmToPx, renderCrop, setJpegDpi } from "@/lib/image";
 import FilePick from "../FilePick";
+import { BusyBar, BusyButton, ErrorBox, Reveal } from "../ui/feedback";
+import { toast, toastReady } from "../ui/toast";
 
 const box = "rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5";
 const inp = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base";
@@ -197,6 +199,7 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
   const [crop, setCrop] = useState(true);
   const [quality, setQuality] = useState(0.92);
   const [busy, setBusy] = useState("");
+  const [zipping, setZipping] = useState(false);
   const [err, setErr] = useState("");
   const [out, setOut] = useState<{ name: string; blob: Blob; w: number; h: number }[]>([]);
 
@@ -209,7 +212,7 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
     const res: typeof out = [];
     try {
       for (let i = 0; i < files.length; i++) {
-        setBusy(`${ui.processing[lang]} ${n(i + 1, lang)}/${n(files.length, lang)}`);
+        setBusy(`${bn ? "ছবি রূপান্তর হচ্ছে…" : "Converting…"} ${n(i + 1, lang)}/${n(files.length, lang)}`);
         let src: HTMLCanvasElement;
         try {
           src = await loadImageFile(files[i]);
@@ -249,6 +252,7 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
         res.push({ name: files[i].name.replace(/\.[^.]+$/, "") + (targetPx ? `-${c.width}x${c.height}` : "") + "." + ext, blob, w: c.width, h: c.height });
       }
       setOut(res);
+      toastReady(lang, bn ? (res.length > 1 ? `${n(res.length, lang)}টি ছবি তৈরি` : "ছবি তৈরি") : res.length > 1 ? `${res.length} images ready` : "Image ready");
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x));
     } finally {
@@ -258,9 +262,16 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
 
   async function saveAll() {
     if (out.length === 1) return downloadBlob(out[0].blob, out[0].name);
-    const z: Record<string, Uint8Array> = {};
-    for (const o of out) z[o.name] = new Uint8Array(await o.blob.arrayBuffer());
-    downloadBlob(new Blob([zipSync(z, { level: 0 }) as BlobPart], { type: "application/zip" }), `kagoj-converted.zip`);
+    setZipping(true);
+    try {
+      await new Promise((r) => setTimeout(r, 30)); // let the spinner paint before the ZIP is built
+      const z: Record<string, Uint8Array> = {};
+      for (const o of out) z[o.name] = new Uint8Array(await o.blob.arrayBuffer());
+      downloadBlob(new Blob([zipSync(z, { level: 0 }) as BlobPart], { type: "application/zip" }), `kagoj-converted.zip`);
+      toast(bn ? "✓ ZIP তৈরি — ডাউনলোড হচ্ছে" : "✓ ZIP ready — downloading", { vibrate: true });
+    } finally {
+      setZipping(false);
+    }
   }
 
   return (
@@ -343,15 +354,15 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
               <input type="range" min={0.4} max={1} step={0.02} value={quality} onChange={(e) => setQuality(+e.target.value)} className="w-full accent-emerald-600" />
             </label>
           )}
-          <button type="button" disabled={!!busy} onClick={convert} className={`${bigBtn} mt-4`}>
+          <BusyButton lang={lang} busy={!!busy} busyLabel={bn ? "রূপান্তর হচ্ছে…" : "Converting…"} onClick={convert} className={`${bigBtn} mt-4`}>
             {bn ? `${ext.toUpperCase()}-এ রূপান্তর করুন` : `Convert to ${ext.toUpperCase()}`}
-          </button>
+          </BusyButton>
         </>
       )}
-      {busy && <p className="mt-3 text-sm text-slate-600">{busy}</p>}
-      {err && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <BusyBar text={busy} hint={bn ? "শেষ হলে নিচে ডাউনলোড বাটন আসবে।" : "The download button appears below when done."} />
+      <ErrorBox lang={lang} msg={err} hint={false} />
       {out.length > 0 && (
-        <div className="mt-4 rounded-2xl bg-white p-3 ring-1 ring-emerald-200">
+        <Reveal className="mt-4 rounded-2xl bg-white p-3 ring-1 ring-emerald-200">
           <ul className="space-y-1 text-sm">
             {out.map((o) => (
               <li key={o.name} className="flex justify-between gap-2">
@@ -362,10 +373,10 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
               </li>
             ))}
           </ul>
-          <button type="button" onClick={saveAll} className={`${bigBtn} mt-3`}>
+          <BusyButton lang={lang} busy={zipping} busyLabel={bn ? "ZIP তৈরি হচ্ছে…" : "Building the ZIP…"} onClick={saveAll} className={`${bigBtn} mt-3`}>
             ⬇ {out.length > 1 ? ui.downloadAll[lang] : ui.download[lang]}
-          </button>
-        </div>
+          </BusyButton>
+        </Reveal>
       )}
     </section>
   );

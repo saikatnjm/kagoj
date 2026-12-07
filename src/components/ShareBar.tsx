@@ -2,26 +2,17 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/site";
 import { ui } from "@/lib/i18n";
-
-type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+import { useInstallPrompt } from "./ui/useInstallPrompt";
 
 /** Word-of-mouth is the main growth channel: make sharing to WhatsApp/Facebook one tap. */
 export default function ShareBar({ lang, title, url }: { lang: Lang; title: string; url: string }) {
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
-  const [install, setInstall] = useState<BIPEvent | null>(null);
+  const { canInstall, promptInstall } = useInstallPrompt();
 
   useEffect(() => {
     const t = setTimeout(() => setCanShare(typeof navigator !== "undefined" && "share" in navigator), 0);
-    const onBIP = (e: Event) => {
-      e.preventDefault();
-      setInstall(e as BIPEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onBIP);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("beforeinstallprompt", onBIP);
-    };
+    return () => clearTimeout(t);
   }, []);
 
   const text = lang === "bn" ? `${title} — ফ্রি, ফোনেই, ছবি আপলোড ছাড়া:` : `${title} — free, on your phone, nothing uploaded:`;
@@ -56,15 +47,8 @@ export default function ShareBar({ lang, title, url }: { lang: Lang; title: stri
           📤 {lang === "bn" ? "শেয়ার" : "Share"}
         </button>
       )}
-      {install && (
-        <button
-          type="button"
-          className={`${btn} ml-auto bg-emerald-600 text-white`}
-          onClick={async () => {
-            await install.prompt();
-            setInstall(null);
-          }}
-        >
+      {canInstall && (
+        <button type="button" className={`${btn} ml-auto bg-emerald-600 text-white`} onClick={() => promptInstall()}>
           📲 {ui.install[lang]}
         </button>
       )}

@@ -20,6 +20,8 @@ import Cropper from "./Cropper";
 import FilePick from "./FilePick";
 import BatchTool from "./BatchTool";
 import SignaturePad from "./SignaturePad";
+import { BusyBar, ErrorBox, ProgressBar, Reveal, Spinner, StepIndicator } from "./ui/feedback";
+import { toast } from "./ui/toast";
 
 type Kind = "photo" | "signature";
 
@@ -127,6 +129,11 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [drawPad, setDrawPad] = useState(false);
+  const [encoding, setEncoding] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const bn = lang === "bn";
+  const steps = bn ? [kind === "photo" ? "ছবি বাছুন" : "সই দিন", "ঠিক করুন", "ডাউনলোড"] : [kind === "photo" ? "Choose photo" : "Add signature", "Adjust", "Download"];
   const aspect = spec.width / spec.height;
   const job = useRef(0);
   // memoised: a fresh object every render would re-trigger the encode effect forever
@@ -143,6 +150,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
     try {
       setBusy(true);
       const c = await loadImageFile(files[0]);
+      setDownloaded(false);
       setBgPair(null);
       setWhiteBg(false);
       setBg({ status: "idle", pct: 0 });
@@ -165,6 +173,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
       const out = await whiteBackground(forSrc, (pct, phase) => setBg({ status: phase === "run" ? "running" : "loading", pct }));
       setBgPair({ for: forSrc, canvas: out });
       setBg({ status: "idle", pct: 100 });
+      toast(bn ? "✓ ব্যাকগ্রাউন্ড সাদা হয়েছে — ফলাফল দেখে ডাউনলোড করুন" : "✓ Background is white — check the result and download", { vibrate: true });
     } catch (e) {
       setWhiteBg(false);
       setBg({ status: "error", pct: 0, msg: e instanceof Error ? e.message : String(e) });
@@ -184,6 +193,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
     if (!src || !rect) return;
     const id = ++job.current;
     const timer = setTimeout(async () => {
+      setEncoding(true);
       try {
         const base = whiteBg && bgSrc ? bgSrc : src;
         let out: HTMLCanvasElement;
@@ -210,6 +220,8 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
         });
       } catch (e) {
         setErr(e instanceof Error ? e.message : String(e));
+      } finally {
+        if (id === job.current) setEncoding(false);
       }
     }, 180);
     return () => clearTimeout(timer);
@@ -221,6 +233,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
     if (drawPad)
       return (
         <div>
+          <StepIndicator lang={lang} steps={steps} current={0} className="mb-3" />
           <SpecLine lang={lang} spec={spec} kind={kind} />
           <SignaturePad
             lang={lang}
@@ -235,6 +248,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
       );
     return (
       <div>
+        <StepIndicator lang={lang} steps={steps} current={0} className="mb-3" />
         <SpecLine lang={lang} spec={spec} kind={kind} />
         <FilePick
           lang={lang}
@@ -249,25 +263,40 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
             ✍️ {lang === "bn" ? "কাগজ নেই? স্ক্রিনে সই করুন" : "No paper? Sign on screen"}
           </button>
         )}
-        {busy && <p className="mt-3 text-center text-sm">{ui.processing[lang]}</p>}
-        {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+        <BusyBar text={busy && (bn ? "ছবি খোলা হচ্ছে… একটু অপেক্ষা করুন" : "Opening the image… one moment")} />
+        <ErrorBox lang={lang} msg={err} hint={bn ? "JPG বা PNG ছবি দিন। iPhone-এর HEIC ছবি হলে আগে JPG হিসেবে সেভ করে নিন।" : "Use a JPG or PNG. For an iPhone HEIC photo, save it as JPG first."} />
       </div>
     );
   }
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
+    <div className="kg-in grid gap-5 md:grid-cols-2">
       <div>
-        <SpecLine lang={lang} spec={spec} kind={kind} />
-        <Cropper
-          src={whiteBg && bgSrc ? bgSrc : src}
-          aspect={aspect}
-          guide={kind === "photo" ? (aspect > 1.6 ? "none" : "face") : "signature"}
-          rect={rect}
-          onChange={setRect}
-          zoomLabel={ui.zoom[lang]}
-          hint={ui.dragToMove[lang]}
+        <StepIndicator
+          lang={lang}
+          steps={steps}
+          current={downloaded ? 3 : 1}
+          className="mb-3"
+          onNext={() => resultRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}
         />
+        <SpecLine lang={lang} spec={spec} kind={kind} />
+        <div className="relative">
+          <Cropper
+            src={whiteBg && bgSrc ? bgSrc : src}
+            aspect={aspect}
+            guide={kind === "photo" ? (aspect > 1.6 ? "none" : "face") : "signature"}
+            rect={rect}
+            onChange={setRect}
+            zoomLabel={ui.zoom[lang]}
+            hint={ui.dragToMove[lang]}
+          />
+          {bgBusy && (
+            <p className="kg-in pointer-events-none absolute inset-x-0 top-2 z-10 mx-auto flex w-fit max-w-[92%] items-center gap-2 rounded-full bg-slate-900/85 px-3 py-1.5 text-xs font-medium text-white shadow">
+              <Spinner className="h-3.5 w-3.5" />
+              {bg.status === "running" ? (bn ? "AI এই ছবির ব্যাকগ্রাউন্ড সাদা করছে…" : "AI is whitening this photo's background…") : bn ? "AI মডেল নামছে…" : "AI model downloading…"}
+            </p>
+          )}
+        </div>
         <div className="mx-auto mt-3 flex max-w-[360px] flex-wrap gap-2">
           <button type="button" onClick={rotate} disabled={bgBusy} className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-50">
             ↻ {ui.rotate[lang]}
@@ -276,6 +305,8 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
             type="button"
             onClick={() => {
               job.current++; // drop any encode still in flight
+              setEncoding(false);
+              setDownloaded(false);
               setSrc(null);
               setBgPair(null);
               setWhiteBg(false);
@@ -299,15 +330,29 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
                 {spec.bg && spec.bg !== "any" && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-800">{lang === "bn" ? "প্রয়োজন" : "required"}</span>}
               </label>
               <p className="mt-1 text-xs text-slate-500">{ui.whiteBgHint[lang]}</p>
-              {(bg.status === "loading" || bg.status === "running") && (
-                <div className="mt-2">
-                  <div className="h-2 overflow-hidden rounded bg-slate-200">
-                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${bg.status === "running" ? 100 : bg.pct}%` }} />
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">{bg.status === "running" ? ui.processing[lang] : `${ui.loadingModel[lang]} ${n(Math.round(bg.pct), lang)}%`}</p>
-                </div>
+              {bg.status === "loading" && (
+                <ProgressBar
+                  className="mt-2"
+                  value={bg.pct > 0 ? bg.pct : null}
+                  label={bg.pct > 0 ? `${bn ? "AI মডেল নামানো হচ্ছে…" : "Downloading the AI model…"} ${n(Math.round(bg.pct), lang)}%` : bn ? "AI প্রস্তুত হচ্ছে…" : "Getting the AI ready…"}
+                  hint={bn ? "শুধু প্রথমবার নামে। ততক্ষণ পাতা খোলা রাখুন; শেষ হলে ছবি নিজে থেকেই বদলে যাবে।" : "Only the first time. Keep this page open; the photo updates by itself when it is done."}
+                />
               )}
-              {bg.status === "error" && <p className="mt-1 text-xs text-red-600">{ui.error[lang]}: {bg.msg}</p>}
+              {bg.status === "running" && (
+                <ProgressBar
+                  className="mt-2"
+                  label={bn ? "AI ব্যাকগ্রাউন্ড সাদা করছে…" : "AI is making the background white…"}
+                  hint={bn ? "কয়েক সেকেন্ড লাগবে। শেষ হলে উপরের ছবি ও নিচের ফলাফল বদলে যাবে।" : "A few seconds. The photo above and the result below will update when it is done."}
+                />
+              )}
+              {bg.status === "error" && (
+                <ErrorBox
+                  lang={lang}
+                  msg={bg.msg}
+                  className="mt-2"
+                  hint={bn ? "ইন্টারনেট সংযোগ দেখে আবার টিক দিন। প্রথমবার AI ফাইল নামাতে নেট লাগে।" : "Check your internet and tick the box again. The first use needs to download the AI files."}
+                />
+              )}
             </div>
           )}
           {kind === "signature" && (
@@ -332,18 +377,29 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
         </div>
       </div>
 
-      <div className="md:sticky md:top-4 md:self-start">
-        <h3 className="mb-2 text-sm font-semibold text-slate-700">{ui.result[lang]}</h3>
+      <div ref={resultRef} className="scroll-mt-20 md:sticky md:top-4 md:self-start">
+        <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+          {ui.result[lang]}
+          {result && (encoding || bgBusy) && (
+            <span className="kg-in inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+              <Spinner className="h-3 w-3" />
+              {bgBusy ? (bn ? "AI শেষ হলে বদলাবে" : "updates when AI is done") : bn ? "আপডেট হচ্ছে…" : "updating…"}
+            </span>
+          )}
+        </h3>
         <div className="flex min-h-40 items-center justify-center rounded-xl bg-[repeating-conic-gradient(#e2e8f0_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-3 ring-1 ring-slate-200">
           {result ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={result.url} alt={ui.result[lang]} width={spec.width} height={spec.height} className="h-auto max-w-full shadow" style={{ width: Math.min(spec.width, 320) }} />
           ) : (
-            <span className="text-sm text-slate-500">{ui.processing[lang]}</span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-sm text-slate-600">
+              <Spinner className="h-4 w-4 text-emerald-600" />
+              {bn ? "ফাইল তৈরি হচ্ছে…" : "Making your file…"}
+            </span>
           )}
         </div>
         {result && (
-          <>
+          <Reveal scroll={false} glow={false}>
             <ul className="mt-3 space-y-1 text-sm">
               <Check ok lang={lang} text={`${n(spec.width, lang)} × ${n(spec.height, lang)} ${ui.px[lang]}`} />
               <Check
@@ -358,15 +414,18 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
             </ul>
             <button
               type="button"
-              onClick={() => downloadBlob(result.blob, filename)}
+              onClick={() => {
+                downloadBlob(result.blob, filename);
+                setDownloaded(true);
+              }}
               className="mt-4 w-full rounded-xl bg-emerald-600 px-5 py-4 text-lg font-bold text-white shadow hover:bg-emerald-700"
             >
               ⬇ {ui.download[lang]} ({n(formatKB(result.bytes), lang)} KB)
             </button>
             {result.fits && <p className="mt-2 text-center text-sm font-medium text-emerald-700">✓ {ui.ready[lang]}</p>}
-          </>
+          </Reveal>
         )}
-        {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+        <ErrorBox lang={lang} msg={err} hint={bn ? "‘নতুন ছবি’ চেপে আবার চেষ্টা করুন, বা অন্য ছবি দিন।" : "Press New photo and try again, or use another photo."} />
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import { n, ui } from "@/lib/i18n";
 import { canvasToBlob, cleanPaper, downloadBlob, formatKB, loadImageFile, makeCanvas, rotate90, toGrayscale } from "@/lib/image";
 import { detectQuad, outputSize, warpPixels, type Pt } from "@/lib/warp";
 import FilePick from "../FilePick";
+import { BusyBar, BusyButton, ErrorBox, Reveal, Spinner, StepIndicator } from "../ui/feedback";
+import { toast, toastReady } from "../ui/toast";
 
 type Filter = "original" | "clean" | "bw" | "gray";
 type Page = { blob: Blob; url: string }; // pages kept encoded, not as canvases (phone memory)
@@ -15,7 +17,11 @@ export default function Scanner({ lang }: { lang: Lang }) {
   const [filter, setFilter] = useState<Filter>("clean");
   const [pages, setPages] = useState<Page[]>([]);
   const [limit, setLimit] = useState(1000);
-  const [busy, setBusy] = useState("");
+  // what is running right now: opening a photo, flattening a page, or building the PDF
+  const [task, setTask] = useState<"" | "open" | "page" | "pdf">("");
+  const [pdfNote, setPdfNote] = useState("");
+  const busy = !!task;
+  const bn = lang === "bn";
   const [err, setErr] = useState("");
   const [pdf, setPdf] = useState<{ blob: Blob; fits: boolean } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -46,6 +52,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
 
   async function onFiles(f: File[]) {
     setErr("");
+    setTask("open");
     try {
       const c = await loadImageFile(f[0]);
       setSrc(c);
@@ -53,6 +60,8 @@ export default function Scanner({ lang }: { lang: Lang }) {
       setPdf(null);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setTask("");
     }
   }
 
@@ -91,7 +100,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
 
   async function addPage() {
     if (!src) return;
-    setBusy(ui.processing[lang]);
+    setTask("page");
     setErr("");
     try {
       await new Promise((r) => setTimeout(r, 20));
@@ -109,35 +118,57 @@ export default function Scanner({ lang }: { lang: Lang }) {
       setPages((p) => [...p, { blob, url: URL.createObjectURL(blob) }]);
       setSrc(null);
       setPdf(null);
+      toast(bn ? `✓ পাতা ${n(pages.length + 1, lang)} যোগ হয়েছে — আরেকটি পাতা দিন বা নিচে PDF বানান` : `✓ Page ${pages.length + 1} added — add another page or make the PDF below`, { vibrate: true });
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy("");
+      setTask("");
     }
   }
 
   async function makePdf() {
-    setBusy(ui.processing[lang]);
+    setTask("pdf");
+    setPdfNote("");
     setErr("");
     try {
       const { canvasesToPdfUnder } = await import("@/lib/pdf");
-      setPdf(await canvasesToPdfUnder(pages.map((p) => p.blob), { pageSize: "a4", marginMm: 0 }, limit || undefined));
+      setPdf(await canvasesToPdfUnder(pages.map((p) => p.blob), { pageSize: "a4", marginMm: 0 }, limit || undefined, setPdfNote));
+      toastReady(lang, bn ? "পিডিএফ তৈরি" : "PDF ready");
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy("");
+      setTask("");
     }
   }
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5">
-      {!src && <FilePick lang={lang} accept="image/*" onFiles={onFiles} label={pages.length ? (lang === "bn" ? "আরেকটি পাতা" : "Add another page") : undefined} />}
+      <StepIndicator
+        lang={lang}
+        className="mb-3"
+        steps={bn ? ["ছবি দিন", "কোণ ঠিক করুন", "PDF বানান"] : ["Add photo", "Fix corners", "Make PDF"]}
+        current={pdf && !src ? 3 : src ? 1 : pages.length ? 2 : 0}
+      />
+      {!src && (
+        <div className={task === "open" ? "pointer-events-none opacity-50" : ""} aria-busy={task === "open"}>
+          <FilePick lang={lang} accept="image/*" onFiles={onFiles} label={pages.length ? (lang === "bn" ? "আরেকটি পাতা" : "Add another page") : undefined} />
+        </div>
+      )}
+      <BusyBar text={task === "open" && (bn ? "ছবি খোলা হচ্ছে, কাগজের চার কোণ খোঁজা হচ্ছে…" : "Opening the photo and finding the page corners…")} hint={bn ? "এরপর সবুজ কোণগুলো মিলিয়ে ‘পাতা যোগ করুন’ চাপবেন।" : "Next: check the green corners, then press Add page."} />
       {src && (
-        <div>
+        <div className="kg-in">
           <p className="mb-2 text-center text-sm text-slate-600">{lang === "bn" ? "সবুজ চারটি কোণ কাগজের চার কোণে টেনে বসান" : "Drag the four green corners onto the page corners"}</p>
           <div ref={wrap} className="w-full">
             <div className="relative mx-auto touch-none select-none" style={{ width: disp.w, height: disp.h }} onPointerMove={onMove} onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}>
               <canvas ref={cv} className="absolute inset-0 rounded" />
+              {task === "page" && (
+                <div className="kg-in absolute inset-0 z-10 flex items-center justify-center rounded bg-white/60">
+                  <p className="flex items-center gap-2 rounded-full bg-slate-900/85 px-3.5 py-2 text-sm font-medium text-white shadow">
+                    <Spinner className="h-4 w-4" />
+                    {bn ? "পাতা সোজা ও পরিষ্কার করা হচ্ছে…" : "Straightening and cleaning the page…"}
+                  </p>
+                </div>
+              )}
               <svg className="pointer-events-none absolute inset-0" width={disp.w} height={disp.h}>
                 <polygon points={pts.map((p) => `${p.x * k},${p.y * k}`).join(" ")} fill="rgba(16,185,129,.15)" stroke="#10b981" strokeWidth={2} />
               </svg>
@@ -179,16 +210,16 @@ export default function Scanner({ lang }: { lang: Lang }) {
               ↻ {ui.rotate[lang]}
             </button>
           </div>
-          <button type="button" onClick={addPage} disabled={!!busy} className="mt-4 w-full rounded-xl bg-emerald-600 py-3.5 text-lg font-bold text-white disabled:opacity-50">
-            {busy || (lang === "bn" ? "✓ পাতা যোগ করুন" : "✓ Add page")}
-          </button>
+          <BusyButton lang={lang} busy={task === "page"} busyLabel={bn ? "পাতা তৈরি হচ্ছে…" : "Making the page…"} onClick={addPage} disabled={busy} className="mt-4 w-full rounded-xl bg-emerald-600 py-3.5 text-lg font-bold text-white disabled:opacity-50">
+            {lang === "bn" ? "✓ পাতা যোগ করুন" : "✓ Add page"}
+          </BusyButton>
         </div>
       )}
       {pages.length > 0 && (
         <div className="mt-5">
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {pages.map((p, i) => (
-              <li key={i} className="relative rounded-lg bg-white p-1 ring-1 ring-slate-200">
+              <li key={p.url} className="kg-in relative rounded-lg bg-white p-1 ring-1 ring-slate-200">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.url} alt={`page ${i + 1}`} className="mx-auto max-h-36 w-auto" />
                 <div className="mt-1 flex justify-between text-xs">
@@ -211,18 +242,25 @@ export default function Scanner({ lang }: { lang: Lang }) {
               {lang === "bn" ? "পিডিএফ সর্বোচ্চ (KB)" : "PDF max (KB)"}
               <input type="number" value={limit} min={0} onChange={(e) => setLimit(Math.max(0, +e.target.value || 0))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5" />
             </label>
-            <button type="button" onClick={makePdf} disabled={!!busy} className="mt-5 rounded-xl bg-slate-800 py-3 font-bold text-white disabled:opacity-50">
+            <BusyButton lang={lang} busy={task === "pdf"} busyLabel={bn ? "PDF হচ্ছে…" : "Making PDF…"} onClick={makePdf} disabled={busy} className="mt-5 rounded-xl bg-slate-800 py-3 font-bold text-white disabled:opacity-50">
               📄 PDF ({n(pages.length, lang)})
-            </button>
+            </BusyButton>
           </div>
+          <BusyBar
+            text={task === "pdf" && `${bn ? `${n(pages.length, lang)}টি পাতা দিয়ে পিডিএফ তৈরি হচ্ছে…` : `Building a PDF from ${pages.length} page${pages.length > 1 ? "s" : ""}…`}${pdfNote ? ` ${pdfNote}` : ""}`}
+            value={null}
+            hint={bn ? "শেষ হলে এখানেই ডাউনলোড বাটন আসবে।" : "The download button appears right here when done."}
+          />
           {pdf && (
-            <button type="button" onClick={() => downloadBlob(pdf.blob, "kagoj-scan.pdf")} className="mt-3 w-full rounded-xl bg-emerald-600 py-3.5 text-lg font-bold text-white">
-              ⬇ {ui.download[lang]} PDF · {n(formatKB(pdf.blob.size), lang)} KB {pdf.fits ? "✅" : "⚠️"}
-            </button>
+            <Reveal className="mt-3">
+              <button type="button" onClick={() => downloadBlob(pdf.blob, "kagoj-scan.pdf")} className="w-full rounded-xl bg-emerald-600 py-3.5 text-lg font-bold text-white">
+                ⬇ {ui.download[lang]} PDF · {n(formatKB(pdf.blob.size), lang)} KB {pdf.fits ? "✅" : "⚠️"}
+              </button>
+            </Reveal>
           )}
         </div>
       )}
-      {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <ErrorBox lang={lang} msg={err} hint={bn ? "অন্য ছবি দিন বা আবার চেষ্টা করুন। খুব বড় ছবি হলে ফোনের ক্যামেরায় কম রেজোলিউশনে তুলুন।" : "Use another photo or try again. For very large photos, shoot at a lower camera resolution."} />
     </section>
   );
 }

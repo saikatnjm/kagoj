@@ -68,3 +68,163 @@ body {
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Feedback primitives (src/components/ui) ----------
+   Short, GPU-friendly animations: transform and opacity only. */
+@layer base {
+  button,
+  [role="button"],
+  summary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button {
+    transition:
+      transform 150ms ease-out,
+      background-color 150ms ease-out,
+      opacity 150ms ease-out;
+  }
+  button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes kg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kg-indet {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes kg-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes kg-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes kg-toast {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+@keyframes kg-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes kg-down {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes kg-bump {
+  40% {
+    transform: scale(1.3);
+  }
+}
+@keyframes kg-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes kg-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.kg-spin {
+  animation: kg-spin 0.7s linear infinite;
+}
+.kg-indet {
+  animation: kg-indet 1.1s ease-in-out infinite;
+  will-change: transform;
+}
+.kg-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.kg-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  animation: kg-shimmer 1.2s ease-in-out infinite;
+}
+.kg-in {
+  animation: kg-in 220ms ease-out both;
+}
+.kg-toast {
+  animation: kg-toast 200ms ease-out both;
+}
+.kg-up {
+  animation: kg-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kg-down {
+  animation: kg-down 180ms ease-in both;
+}
+.kg-bump {
+  display: inline-block;
+  animation: kg-bump 250ms ease-out;
+}
+/* brief emerald ring around a fresh result; only its opacity animates */
+.kg-glow {
+  position: relative;
+}
+.kg-glow::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55);
+  pointer-events: none;
+  animation: kg-fade 1.2s ease-out 0.25s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+  .kg-in,
+  .kg-toast,
+  .kg-up,
+  .kg-down,
+  .kg-bump {
+    animation: none;
+  }
+  /* still show that work is going on, without movement */
+  .kg-spin,
+  .kg-indet {
+    animation: kg-pulse 1.6s ease-in-out infinite;
+  }
+  .kg-indet {
+    width: 100% !important;
+  }
+  .kg-shimmer::after {
+    animation: none;
+    opacity: 0;
+  }
+  .kg-glow::after {
+    animation-duration: 2s;
+  }
+}

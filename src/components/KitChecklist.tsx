@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/site";
 import { n } from "@/lib/i18n";
+import { toast } from "./ui/toast";
 
 export type CheckItem = { id: string; text: string; note?: string; href?: string; cta?: string };
 
@@ -18,33 +19,38 @@ export default function KitChecklist({ lang, storeKey, items }: { lang: Lang; st
       /* storage blocked */
     }
   }, [storeKey]);
-  const toggle = (id: string) =>
-    setDone((d) => {
-      const next = { ...d, [id]: !d[id] };
-      try {
-        localStorage.setItem(`kit:${storeKey}`, JSON.stringify(next));
-      } catch {
-        /* storage blocked */
-      }
-      return next;
-    });
+  const [touched, setTouched] = useState(false); // animate the counter only after a tap, not on load
+  const toggle = (id: string) => {
+    const next = { ...done, [id]: !done[id] };
+    setDone(next);
+    setTouched(true);
+    try {
+      localStorage.setItem(`kit:${storeKey}`, JSON.stringify(next));
+    } catch {
+      /* storage blocked */
+    }
+    if (next[id] && items.every((i) => next[i.id])) toast(bn ? "✓ সব প্রস্তুত — এবার আবেদন করুন" : "✓ Everything is ready — go apply", { vibrate: true });
+  };
   const count = items.filter((i) => done[i.id]).length;
   return (
     <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">✅ {bn ? "যা যা লাগবে" : "What you need"}</h2>
-        <span className="text-sm text-slate-500">
-          {n(count, lang)}/{n(items.length, lang)} {bn ? "প্রস্তুত" : "ready"}
+        <span className={`text-sm ${count === items.length && count > 0 ? "font-semibold text-emerald-700" : "text-slate-500"}`}>
+          <span key={count} className={touched ? "kg-bump" : ""}>
+            {n(count, lang)}
+          </span>
+          /{n(items.length, lang)} {bn ? "প্রস্তুত" : "ready"}
         </span>
       </div>
       <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full bg-emerald-500 transition-all" style={{ width: `${items.length ? (count / items.length) * 100 : 0}%` }} />
+        <div className="h-full w-full rounded-full bg-emerald-500 transition-transform duration-200 ease-out" style={{ transform: `translateX(${items.length ? (count / items.length) * 100 - 100 : -100}%)` }} />
       </div>
       <ul className="space-y-1.5">
         {items.map((it) => (
           <li key={it.id} className="flex items-start gap-3 rounded-xl p-2 hover:bg-slate-50">
             <input id={`ck-${it.id}`} type="checkbox" checked={!!done[it.id]} onChange={() => toggle(it.id)} className="mt-1 h-5 w-5 shrink-0 accent-emerald-600" />
-            <label htmlFor={`ck-${it.id}`} className={`min-w-0 flex-1 text-[15px] ${done[it.id] ? "text-slate-400 line-through" : "text-slate-800"}`}>
+            <label htmlFor={`ck-${it.id}`} className={`min-w-0 flex-1 text-[15px] transition-colors duration-200 ${done[it.id] ? "text-slate-400 line-through" : "text-slate-800"}`}>
               {it.text}
               {it.note && <span className="block text-xs text-slate-500 no-underline">{it.note}</span>}
             </label>
