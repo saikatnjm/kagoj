@@ -14,12 +14,15 @@ const bigBtn = "w-full rounded-xl bg-emerald-600 px-5 py-3.5 text-lg font-bold t
 
 /* ───────────── Phonetic-aware input ───────────── */
 
+const atEnd = (el: HTMLInputElement | HTMLTextAreaElement) => el.selectionStart === null || el.selectionStart >= el.value.length;
+
 function PInput({ value, onChange, phon, long, ...rest }: { value: string; onChange: (v: string) => void; phon: boolean; long?: boolean } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
-  const handle = (v: string) => onChange(phon ? phoneticLive(v) : v);
+  // convert live only while typing at the end; mid-text edits convert on blur (keeps the caret in place)
+  const handle = (el: HTMLInputElement | HTMLTextAreaElement) => onChange(phon && atEnd(el) ? phoneticLive(el.value) : el.value);
   const done = () => phon && onChange(phonetic(value));
   if (long)
-    return <textarea value={value} rows={3} onChange={(e) => handle(e.target.value)} onBlur={done} placeholder={rest.placeholder} className={inp} />;
-  return <input {...rest} value={value} onChange={(e) => handle(e.target.value)} onBlur={done} className={inp} />;
+    return <textarea value={value} rows={3} onChange={(e) => handle(e.target)} onBlur={done} placeholder={rest.placeholder} className={inp} />;
+  return <input {...rest} value={value} onChange={(e) => handle(e.target)} onBlur={done} className={inp} />;
 }
 
 function PhonToggle({ lang, on, set }: { lang: Lang; on: boolean; set: (b: boolean) => void }) {
@@ -329,7 +332,7 @@ export function PhoneticPad({ lang }: { lang: Lang }) {
     <section className={box}>
       <textarea
         value={text}
-        onChange={(e) => setText(phoneticLive(e.target.value))}
+        onChange={(e) => setText(atEnd(e.target) ? phoneticLive(e.target.value) : e.target.value)}
         onBlur={() => setText((t) => phonetic(t))}
         rows={8}
         autoFocus
