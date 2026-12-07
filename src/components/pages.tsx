@@ -15,6 +15,7 @@ import { HUBS, getHub, type Hub } from "@/data/hubs";
 import { KITS, getKit, type Kit } from "@/data/kits";
 import FileTray from "./FileTray";
 import KitChecklist, { type CheckItem } from "./KitChecklist";
+import KitStatus from "./KitStatus";
 
 export { allSlugs } from "@/data/routes";
 
@@ -439,7 +440,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               const p = getPreset(k.slug);
               const g = getGuide(k.slug);
               const icon = p ? CAT_ICON[p.category] : (g?.icon ?? "📦");
-              return <MiniCard key={k.slug} lang={lang} slug={k.slug} icon={icon} name={(p?.name ?? g?.name ?? k.session)[lang]} sub={k.session[lang].split(" · ")[0]} />;
+              return <MiniCard key={k.slug} lang={lang} slug={k.slug} icon={icon} name={(p?.name ?? g?.name ?? k.session)[lang]} sub={k.session[lang]} />;
             })}
           </div>
         </section>
@@ -747,6 +748,7 @@ function HubPage({ h, lang }: { h: Hub; lang: Lang }) {
                   <Link href={href(lang, p.slug)} className="text-emerald-700 hover:underline">
                     {p.name[lang]}
                   </Link>
+                  {getKit(p.slug) && <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">📦 {bn ? "কিট" : "Kit"}</span>}
                 </td>
                 <td className="px-3 py-2 tabular-nums">{specCell(lang, p.photo)}</td>
                 <td className="px-3 py-2 tabular-nums">{specCell(lang, p.signature)}</td>
@@ -944,6 +946,7 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
 
       <section className="mt-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-white p-4 ring-1 ring-emerald-200">
         <span className="inline-block rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">{k.session[lang]}</span>
+        <KitStatus lang={lang} opens={k.window?.opens} closes={k.window?.closes} />
         <p className="mt-2 text-[15px] text-slate-700">{k.summary[lang]}</p>
         {k.dates && (
           <dl className="mt-3 grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">

@@ -16,6 +16,8 @@ export type Kit = {
   h1?: L10n;
   desc?: L10n;
   session: L10n;
+  /** application window (ISO dates, inclusive) — drives a live open/closed badge */
+  window?: { opens?: string; closes?: string };
   summary: L10n;
   portal: { url: string; label: string };
   dates?: { label: L10n; value: L10n }[];
@@ -102,7 +104,8 @@ export const KITS: Kit[] = [
       "ঢাবি ২০২৬-২৭ ভর্তি: ইউনিটভিত্তিক ন্যূনতম জিপিএ, লগইনে যা লাগবে, ছবির সঠিক মাপ (৪৫০×৬০০, ৩০–২০০ KB, সাদা), কোটার কাগজ ৪০০ KB, পরীক্ষার তারিখ ও ধাপ — আর ছবি তৈরির টুল এই পাতাতেই।",
       "DU 2026-27 admission: minimum GPA by unit, what the login needs, the right photo size (450×600, 30–200 KB, white), quota documents under 400 KB, exam dates and steps — with the photo tool on this page.",
     ),
-    session: L("২০২৬-২৭ শিক্ষাবর্ষ · আবেদন শেষ (২৮ নভেম্বর ২০২৬) · প্রবেশপত্র ও পরীক্ষা চলছে", "Session 2026-27 · applications closed (28 Nov 2026) · admit cards & exams now"),
+    session: L("২০২৬-২৭ শিক্ষাবর্ষ", "Session 2026-27"),
+    window: { opens: "2026-11-11", closes: "2026-11-28" },
     summary: L(
       "এসএসসি ২০২১–২০২৪ এবং এইচএসসি ২০২৬ পাস শিক্ষার্থীরা admission.eis.du.ac.bd-তে আবেদন করেছে। এখন নিজের ইউনিটের সময়ে প্রবেশপত্র ডাউনলোড করে পরীক্ষা দিন। পরের বছরের জন্য পুরো প্রক্রিয়া নিচে রইল।",
       "Students with SSC 2021–2024 and HSC 2026 applied on admission.eis.du.ac.bd. Now download your admit card in your unit's window and sit the exam. The full process is below for next year too.",
@@ -168,7 +171,8 @@ export const KITS: Kit[] = [
       "জিএসটি গুচ্ছ ভর্তি ২০২৬-২৭: আবেদন ১৫ ডিসেম্বর ২০২৬ – ১৫ জানুয়ারি ২০২৭, ইউনিটভিত্তিক জিপিএ, ছবি ৩০০×৩০০ সাদা ব্যাকগ্রাউন্ড ১০০ KB, লাইভ সেলফি, পরীক্ষার তারিখ — ছবির টুল এই পাতাতেই।",
       "GST cluster admission 2026-27: apply 15 Dec 2026 – 15 Jan 2027, GPA by unit, photo 300×300 white background 100 KB, live selfie, exam dates — photo tool on this page.",
     ),
-    session: L("২০২৬-২৭ শিক্ষাবর্ষ · আবেদন শুরু ১৫ ডিসেম্বর ২০২৬", "Session 2026-27 · applications open 15 Dec 2026"),
+    session: L("২০২৬-২৭ শিক্ষাবর্ষ", "Session 2026-27"),
+    window: { opens: "2026-12-15", closes: "2027-01-15" },
     summary: L(
       "২৩টি বিশ্ববিদ্যালয়ের সমন্বিত ভর্তি। আবেদন gstadmission.ac.bd-তে — একটি ছবি আপলোড ও একটি লাইভ সেলফি লাগবে। ছবি এখনই ঠিক মাপে তৈরি করে রাখুন। ২০২৬-২৭ এর প্রসপেক্টাস ও ফি এখনো প্রকাশ হয়নি।",
       "Combined admission for 23 universities. Apply on gstadmission.ac.bd — you'll upload one photo and take a live selfie. Prepare the photo now. The 2026-27 prospectus and fee are not published yet.",
@@ -227,7 +231,8 @@ export const KITS: Kit[] = [
       "এমবিবিএস/বিডিএস ২০২৬-২৭: যোগ্যতা (জিপিএ ৮.৫০, জীববিজ্ঞান ৩.৫০), প্রবেশপত্র ১৪–১৭ ডিসেম্বর, পরীক্ষা ১৮ ডিসেম্বর, ফি ১,০০০ টাকা টেলিটক প্রি-পেইডে, ছবি ৩০০×৩০০ ও স্বাক্ষর ৩০০×৮০ — টুল এই পাতাতেই।",
       "MBBS/BDS 2026-27: eligibility (GPA 8.50, Biology 3.50), admit cards 14–17 Dec, exam 18 Dec, fee Tk 1,000 via Teletalk prepaid, photo 300×300 and signature 300×80 — tools on this page.",
     ),
-    session: L("২০২৬-২৭ শিক্ষাবর্ষ · আবেদন শেষ (৩ ডিসেম্বর) · পরীক্ষা ১৮ ডিসেম্বর ২০২৬", "Session 2026-27 · applications closed (3 Dec) · exam 18 Dec 2026"),
+    session: L("২০২৬-২৭ শিক্ষাবর্ষ", "Session 2026-27"),
+    window: { opens: "2026-11-25", closes: "2026-12-03" },
     summary: L(
       "সরকারি ও বেসরকারি মেডিকেল-ডেন্টালের সমন্বিত ভর্তি পরীক্ষা, স্বাস্থ্য শিক্ষা অধিদপ্তরের অধীনে। আবেদন শেষ; এখন প্রবেশপত্র রঙিন প্রিন্ট করে পরীক্ষা দিন।",
       "The combined admission test for government and private medical and dental colleges, run by DGME. Applications are closed; print your admit card in colour and sit the exam.",
@@ -284,7 +289,8 @@ export const KITS: Kit[] = [
       "বিসিএস অনলাইন আবেদন (BPSC Form-1): ছবি ঠিক ৩০০×৩০০ পিক্সেল ১০০ KB, স্বাক্ষর ঠিক ৩০০×৮০ পিক্সেল ৬০ KB, ফি ২০৫ টাকা টেলিটক প্রি-পেইডে, বয়সসীমা, ধাপ ও যে ভুলে আবেদন বাতিল হয় — সর্বশেষ সার্কুলার অনুযায়ী।",
       "BCS online application (BPSC Form-1): photo exactly 300×300 px 100 KB, signature exactly 300×80 px 60 KB, Tk 205 fee via Teletalk prepaid, age limit, steps and the mistakes that cancel an application — per the latest circular.",
     ),
-    session: L("সর্বশেষ সার্কুলার: ৫১তম বিসিএস (বিশেষ) · MCQ ১১ ডিসেম্বর ২০২৬", "Latest circular: 51st BCS (Special) · MCQ 11 Dec 2026"),
+    session: L("সর্বশেষ সার্কুলার: ৫১তম বিসিএস (বিশেষ)", "Latest circular: 51st BCS (Special)"),
+    window: { opens: "2026-10-01", closes: "2026-10-25" },
     summary: L(
       "সর্বশেষ সার্কুলার ৫১তম বিসিএস (বিশেষ) — শুধু স্বাস্থ্য ক্যাডারের ডাক্তার ও ডেন্টাল সার্জনদের জন্য; আবেদন শেষ। সাধারণ ৫২তম বিসিএসের সার্কুলার এখনো bpsc.gov.bd-তে আসেনি। ছবি-স্বাক্ষর ও ফি-র নিয়ম সাধারণত সব বিসিএসে একই, তাই এখনই ছবি তৈরি রাখতে পারেন।",
       "The latest circular is the 51st BCS (Special) — health-cadre doctors and dental surgeons only; applications are closed. The general 52nd BCS circular isn't on bpsc.gov.bd yet. Photo, signature and fee rules are usually the same in every BCS, so you can prepare your photo now.",
