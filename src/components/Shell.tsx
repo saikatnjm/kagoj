@@ -57,8 +57,8 @@ export function Footer({ lang }: { lang: Lang }) {
             {ui.reportWrong[lang]}
           </a>
           {DONATE_URL && (
-            <a href={DONATE_URL} className="underline" rel="noopener">
-              ❤ {ui.donate[lang]}
+            <a href={DONATE_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-0.5 font-medium text-amber-900 no-underline hover:bg-amber-200">
+              ☕ {lang === "bn" ? "এক কাপ কফি খাওয়ান" : "Buy me a coffee"}
             </a>
           )}
         </div>

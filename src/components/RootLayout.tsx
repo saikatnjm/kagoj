@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import Script from "next/script";
 import "@/app/globals.css";
 import { fontBn, fontLatin } from "@/lib/fonts";
-import { asset, GSC_VERIFICATION, SITE_URL, type Lang } from "@/lib/site";
+import { asset, GSC_VERIFICATION, SITE_NAME, SITE_URL, type Lang } from "@/lib/site";
+import { consoleSignatureScript } from "@/lib/console-signature";
 
 /** Shared <html> shell for the two root layouts (bn at /, en at /en/). */
 export default function RootLayout({ lang, children }: { lang: Lang; children: ReactNode }) {
@@ -12,6 +13,9 @@ export default function RootLayout({ lang, children }: { lang: Lang; children: R
         {children}
         <Script id="sw" strategy="afterInteractive">
           {`if('serviceWorker' in navigator && location.hostname!=='localhost'){navigator.serviceWorker.register('${asset("/sw.js")}').catch(function(){})}`}
+        </Script>
+        <Script id="sig" strategy="afterInteractive">
+          {consoleSignatureScript(SITE_NAME.en)}
         </Script>
       </body>
     </html>

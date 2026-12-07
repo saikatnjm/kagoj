@@ -7,7 +7,15 @@ export const REPO_URL = "https://github.com/saikatnjm/kagoj";
 
 // Optional monetisation. Leave empty to hide. Filled in later by the owner.
 export const SPONSOR: { name: string; url: string; text: { bn: string; en: string } } | null = null;
-export const DONATE_URL = ""; // e.g. a bKash/Buy-me-a-coffee page
+/** Maker info: shown in the footer (coffee link) and printed in the browser console. */
+export const AUTHOR = {
+  name: "Saikat",
+  /** portfolio site; falls back to GitHub until one is set */
+  portfolio: "",
+  github: "https://github.com/saikatnjm",
+  coffee: "https://buymeacoffee.com/njmsaikat",
+};
+export const DONATE_URL = AUTHOR.coffee;
 
 export type Lang = "bn" | "en";
 
