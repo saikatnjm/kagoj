@@ -21,7 +21,7 @@ function useToday(): string {
 const box = "rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5";
 const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-lg";
 
-export function CopyBtn({ text, lang }: { text: string; lang: Lang }) {
+export function CopyBtn({ text, lang, big }: { text: string; lang: Lang; big?: boolean }) {
   const [ok, setOk] = useState(false);
   return (
     <button
@@ -35,9 +35,9 @@ export function CopyBtn({ text, lang }: { text: string; lang: Lang }) {
           /* clipboard blocked */
         }
       }}
-      className="shrink-0 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 ring-1 ring-emerald-600 hover:bg-emerald-50"
+      className={big ? "w-full rounded-xl bg-white px-5 py-3.5 text-lg font-bold text-emerald-700 ring-2 ring-emerald-600 hover:bg-emerald-50" : "shrink-0 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 ring-1 ring-emerald-600 hover:bg-emerald-50"}
     >
-      {ok ? "✓ " + ui.copied[lang] : ui.copy[lang]}
+      {ok ? "✓ " + ui.copied[lang] : (big ? "📋 " : "") + ui.copy[lang]}
     </button>
   );
 }

@@ -297,3 +297,21 @@ export function defaultRect(imgW: number, imgH: number, aspect: number, portrait
   const y = portrait ? Math.max(0, (imgH - h) * 0.25) : (imgH - h) / 2;
   return { x, y, w, h };
 }
+
+/** Write print resolution (DPI) into a JPEG's JFIF header so it prints at the intended mm size. */
+export async function setJpegDpi(blob: Blob, dpi: number): Promise<Blob> {
+  const b = new Uint8Array(await blob.arrayBuffer());
+  // SOI FFD8, APP0 FFE0, len(2), "JFIF\0", version(2), units, Xdensity(2), Ydensity(2)
+  const isJfif = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff && b[3] === 0xe0 && b[6] === 0x4a && b[7] === 0x46 && b[8] === 0x49 && b[9] === 0x46;
+  if (!isJfif) return blob;
+  const d = Math.max(1, Math.min(65535, Math.round(dpi)));
+  b[13] = 1; // dots per inch
+  b[14] = d >> 8;
+  b[15] = d & 255;
+  b[16] = d >> 8;
+  b[17] = d & 255;
+  return new Blob([b], { type: "image/jpeg" });
+}
+
+/** mm → px at a given DPI. */
+export const mmToPx = (mm: number, dpi: number) => Math.round((mm / 25.4) * dpi);

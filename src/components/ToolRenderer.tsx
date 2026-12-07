@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/site";
 import type { ToolId } from "@/data/tools";
 import type { Spec } from "@/data/presets";
+import type { LandUnit } from "@/lib/land";
 
 const Loading = () => <div className="h-64 animate-pulse rounded-3xl bg-slate-100" />;
 
@@ -21,6 +22,15 @@ const BanglaDate = dynamic(() => import("./tools/TextTools").then((m) => m.Bangl
 const GpaCalc = dynamic(() => import("./tools/TextTools").then((m) => m.GpaCalc), { loading: Loading });
 const Digits = dynamic(() => import("./tools/TextTools").then((m) => m.Digits), { loading: Loading });
 const BijoyTool = dynamic(() => import("./tools/BijoyTool"), { loading: Loading });
+const PdfOrganize = dynamic(() => import("./tools/PdfOrganize"), { loading: Loading });
+const Watermark = dynamic(() => import("./tools/Watermark"), { loading: Loading });
+const LandCalc = dynamic(() => import("./tools/MoreTools").then((m) => m.LandCalc), { loading: Loading });
+const QrTool = dynamic(() => import("./tools/MoreTools").then((m) => m.QrTool), { loading: Loading });
+const ImageConvert = dynamic(() => import("./tools/MoreTools").then((m) => m.ImageConvert), { loading: Loading });
+const LetterMaker = dynamic(() => import("./tools/Writing").then((m) => m.LetterMaker), { loading: Loading });
+const BiodataMaker = dynamic(() => import("./tools/Writing").then((m) => m.BiodataMaker), { loading: Loading });
+const PhoneticPad = dynamic(() => import("./tools/Writing").then((m) => m.PhoneticPad), { loading: Loading });
+const OcrTool = dynamic(() => import("./tools/OcrTool"), { loading: Loading });
 
 type P = Record<string, string | number | boolean> | undefined;
 
@@ -59,6 +69,24 @@ export function ToolRenderer({ tool, lang, params, slug }: { tool: ToolId; lang:
       return <Digits lang={lang} />;
     case "gpa":
       return <GpaCalc lang={lang} />;
+    case "pdf-organize":
+      return <PdfOrganize lang={lang} mode={params?.mode === "split" ? "split" : params?.mode === "rotate" ? "rotate" : "organize"} />;
+    case "watermark":
+      return <Watermark lang={lang} />;
+    case "land":
+      return <LandCalc lang={lang} from={typeof params?.from === "string" ? (params.from as LandUnit) : undefined} />;
+    case "qr":
+      return <QrTool lang={lang} />;
+    case "image-convert":
+      return <ImageConvert lang={lang} to={params?.to === "image/png" ? "image/png" : "image/jpeg"} mode={params?.mode === "mm" ? "mm" : "keep"} />;
+    case "letter":
+      return <LetterMaker lang={lang} template={typeof params?.template === "string" ? params.template : undefined} />;
+    case "biodata":
+      return <BiodataMaker lang={lang} kind={params?.kind === "marriage" ? "marriage" : "job"} />;
+    case "phonetic":
+      return <PhoneticPad lang={lang} />;
+    case "ocr":
+      return <OcrTool lang={lang} />;
   }
 }
 

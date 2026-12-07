@@ -1,6 +1,7 @@
 // Tool landing pages. Each entry = one static page per language. Variants (e.g. "compress to 50 KB")
 // are separate entries so each search intent gets its own fast, focused page.
 import { toBnDigits as B, type L10n } from "@/lib/i18n";
+import { MORE_TOOLS } from "./tools-more";
 
 export type ToolId =
   | "photo-custom"
@@ -17,9 +18,18 @@ export type ToolId =
   | "bijoy"
   | "bangla-date"
   | "digits"
-  | "gpa";
+  | "gpa"
+  | "pdf-organize"
+  | "watermark"
+  | "land"
+  | "qr"
+  | "image-convert"
+  | "letter"
+  | "biodata"
+  | "phonetic"
+  | "ocr";
 
-export type ToolGroup = "image" | "pdf" | "text";
+export type ToolGroup = "image" | "pdf" | "write" | "text";
 
 export type ToolPage = {
   slug: string;
@@ -42,6 +52,7 @@ export type ToolPage = {
 export const TOOL_GROUPS: Record<ToolGroup, L10n> = {
   image: { bn: "ছবি ও স্বাক্ষর", en: "Photo & signature" },
   pdf: { bn: "পিডিএফ ও ডকুমেন্ট", en: "PDF & documents" },
+  write: { bn: "দরখাস্ত, সিভি ও বাংলা টাইপ", en: "Letters, CV & typing" },
   text: { bn: "লেখা ও হিসাব", en: "Text & numbers" },
 };
 
@@ -406,6 +417,7 @@ export const TOOLS: ToolPage[] = [
     },
     keywords: ["bangla number", "বাংলা সংখ্যা", "digit converter", "english number"],
   },
+  ...MORE_TOOLS,
   ...sizeVariants,
   ...kbVariants,
   ...pdfVariants,

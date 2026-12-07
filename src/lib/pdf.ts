@@ -190,3 +190,37 @@ export async function resavePdf(file: Blob): Promise<Blob> {
   const bytes = await src.save({ useObjectStreams: true });
   return new Blob([bytes as BlobPart], { type: "application/pdf" });
 }
+
+/** One output page: index into the source PDF and extra clockwise rotation (0/90/180/270). */
+export type PagePick = { i: number; rot: number };
+
+/** Build a new PDF from chosen pages of `file` (reorder, delete, rotate). Lossless: text stays text. */
+export async function organizePdf(file: Blob, picks: PagePick[]): Promise<Blob> {
+  const { PDFDocument, degrees } = await import("pdf-lib");
+  const src = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+  if (src.isEncrypted) throw new EncryptedPdfError((file as File).name ?? "PDF");
+  const out = await PDFDocument.create();
+  const pages = await out.copyPages(src, picks.map((p) => p.i));
+  pages.forEach((pg, k) => {
+    const rot = (((pg.getRotation().angle + picks[k].rot) % 360) + 360) % 360;
+    pg.setRotation(degrees(rot));
+    out.addPage(pg);
+  });
+  const bytes = await out.save({ useObjectStreams: true });
+  return new Blob([bytes as BlobPart], { type: "application/pdf" });
+}
+
+/** Split into several PDFs, one per group of 0-based page indices. */
+export async function splitPdf(file: Blob, groups: number[][]): Promise<Blob[]> {
+  const res: Blob[] = [];
+  for (const g of groups) res.push(await organizePdf(file, g.map((i) => ({ i, rot: 0 }))));
+  return res;
+}
+
+/** Page count without rendering. */
+export async function pdfPageCount(file: Blob): Promise<number> {
+  const { PDFDocument } = await import("pdf-lib");
+  const src = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+  if (src.isEncrypted) throw new EncryptedPdfError((file as File).name ?? "PDF");
+  return src.getPageCount();
+}

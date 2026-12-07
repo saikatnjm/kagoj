@@ -41,3 +41,27 @@ body {
     display: none !important;
   }
 }
+
+/* Letter / biodata maker: print only the paper */
+@media print {
+  body:has(.print-area) * {
+    visibility: hidden;
+  }
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible;
+  }
+  body:has(.print-area) .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: 0 !important;
+    margin: 0 !important;
+  }
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+}
