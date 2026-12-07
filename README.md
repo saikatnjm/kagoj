@@ -63,7 +63,7 @@ src/app/(bn)/…, src/app/(en)/en/… ← two root layouts so <html lang> is rig
 2. Add/edit an entry in `src/data/presets.ts`: `photo`/`signature` (`width`, `height`, `maxKB`, `minKB`, `bg`, `exact`), `sources` with `url`, `label`, a short exact `quote`, and `checkedOn` (YYYY-MM-DD). If the source doesn't state something (e.g. KB limit), leave it out or explain the default in `notes`.
 3. The page, sitemap entry, search index and related links appear automatically.
 
-## What's in v1
+## What's on the site
 
 **Form presets — 29 pages, verified 2026-12-07, official source + quote + date on every page:**
 - Govt jobs: Teletalk (generic), BCS, BPSC non-cadre, NTRCA, primary assistant teacher (DPE), Bangladesh Bank, Police constable/SI
@@ -75,14 +75,22 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 
 **Tools (all in-browser):** photo/signature custom size · batch mode (many photos → ZIP, for shops/coaching centres) · AI white background (+ standalone page) · signature paper whitening · draw-your-signature pad · low-resolution warning · compress image to N KB (+ 20/30/50/100/200/300/500 KB pages) · common sizes pages (300×300, 300×80, 600×600, 120×150, 450×550, 200×80) · image → PDF under a size limit · PDF merge · PDF compress to N KB/MB (+ 100 KB…2 MB pages) · PDF → JPG · phone document scanner (auto page detection, perspective fix, clean/B&W filters, multi-page PDF) · passport-size photo print sheet (4R/3R/A4, 300 DPI) · NID/ID card front+back on one A4 (actual size) · taka in words · job age calculator · SSC/HSC GPA calculator · Bijoy ↔ Unicode · Bangla date converter · Bangla ↔ English digits.
 
+**More tools (round 3):** PDF page organizer (reorder/rotate/delete/extract/split, lossless) · NID/certificate watermark (“for … only” + date) · land unit converter (decimal/katha/bigha/acre, regional bigha) · QR code generator (text/phone/Wi-Fi/vCard) · image converter (PNG/JPG/WebP) and resize in mm at a DPI (written into the JPEG) · application letter templates (leave, job, office leave, testimonial, citizenship, authorization) · CV and marriage biodata maker (print/PDF) · Avro-phonetic Bangla typing (also inside the letter/CV forms) · Bangla + English OCR (images and PDFs).
+
+**Guides (official sources, dated):** e-Passport, NID (new/correction/lost), birth registration (JPG/PNG ≤ 2 MB), driving licence (photo ≤ 150 KB, documents ≤ 600 KB), police clearance, income-tax e-return, e-Namjari/khatian, MOFA attestation/apostille, plus a KB/MB/pixel explainer. Data in `src/data/guides.ts`; research notes in the session notes folder.
+
+**Hubs:** one table per category with every form's photo/signature spec (`src/data/hubs.ts`; rows generated from presets).
+
+**Maker signature:** the browser console prints the maker's ASCII name, a sloth, links to GitHub and Buy Me a Coffee (`src/lib/console-signature.ts`, `AUTHOR` in `src/lib/site.ts`); the footer has a small coffee link.
+
 **Growth & ops:** WhatsApp/Facebook/copy/native share bar on every tool page · PWA install button · offline service worker · monthly GitHub Action that re-fetches every official source and opens an issue when one changes (`npm run check-sources`, baseline in `scripts/source-hashes.json`).
 
 ## Roadmap
 
 - **More verified presets** (no official numbers found yet): army/navy/air force, railway, BGB, Ansar-VDP, fire service, post, education boards (SSC/HSC registration, eFF), KU, KUET/CUET, 7 colleges, BOESL/EPS Korea, Hajj, BRTA, Schengen/Australia/Japan/Malaysia/Thailand/Korea visas.
 - **Smarter photo:** face detection to auto-centre the crop and check head size/eye line; shadow/lighting fixes; blue/red background option for forms that ask for it.
-- **Documents:** PDF page reorder/rotate/delete, PDF split, password removal (with the password), JPG → PDF with OCR text layer, NID front+back on one A4 page.
-- **Text:** Avro-style phonetic Bangla typing, Bangla spell check, CV/biodata maker for govt job forms, application letter templates.
+- **Documents:** password removal (with the password), JPG → PDF with an OCR text layer, PDF sign/fill.
+- **Text:** Bangla spell check, Avro dictionary suggestions, more letter templates (অঙ্গীকারনামা, NOC).
 - **Calculators:** govt pay scale/grade lookup, job circular deadline countdowns, CGPA for universities.
 - **Monetisation (later):** a sponsor slot (`SPONSOR` in `src/lib/site.ts`, renders in the footer only when set) and a donate link (`DONATE_URL`). A paid "shop" tier could add white-label batch processing for computer shops/coaching centres — still fully client-side, licensed via a signed key, no server.
 - **Privacy-friendly analytics** (e.g. self-hosted Plausible/Umami) only if needed, behind an opt-in.
@@ -92,4 +100,7 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 - Background removal: [Xenova/modnet](https://huggingface.co/Xenova/modnet) (Apache-2.0) via [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0). The model is fetched from Hugging Face and the ONNX runtime WASM from jsDelivr on first use (transformers.js default); both are cached by the browser. `scripts/postbuild.mjs` deletes the unused ~26 MB local WASM copy the bundler emits and fails the build if any file exceeds 25 MiB.
 - PDF: [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT), [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0). ZIP: [fflate](https://github.com/101arrowz/fflate) (MIT).
 - Bijoy mapping re-derived with reference to Avro Keyboard (MPL-2.0), Mad-FOX/bijoy2unicode (MPL-2.0) and JehadurRE/Bijoy2Unicode (MIT); no code copied.
+- OCR: [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0); the engine and Bangla/English models load from jsDelivr on first use.
+- QR: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
+- Phonetic typing: `src/lib/phonetic.ts` is an MPL-2.0 port of OmicronLab's jsAvroPhonetic (from ibus-avro's `avrolib.js`), verified output-identical on 466k inputs.
 - Kagoj is not affiliated with any government body. Specs can change per circular — always check the official instructions.
