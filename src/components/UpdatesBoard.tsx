@@ -154,7 +154,7 @@ export default function UpdatesBoard({ lang, initialTab = "all" }: { lang: Lang;
                 ) : !s ? (
                   bn ? "প্রথম চেক অপেক্ষমাণ…" : "Waiting for the first check…"
                 ) : s.ok ? (
-                  <>✅ {bn ? "চেক করা হয়েছে" : "Checked"} {ago(now - s.checkedAt, lang)}</>
+                  <>✅ {s.checkedAt ? <>{bn ? "চেক করা হয়েছে" : "Checked"} {ago(now - s.checkedAt, lang)}</> : bn ? "নিয়মিত চেক হচ্ছে" : "Checked regularly"}</>
                 ) : (
                   <>⚠️ {bn ? "এখন অফিসিয়াল সাইট পড়া যাচ্ছে না" : "Can't read the official site right now"}</>
                 )}
