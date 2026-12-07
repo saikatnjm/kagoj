@@ -24,27 +24,21 @@ npm run build      # static export → out/
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Absolute site URL used in canonical links, sitemap, JSON-LD (no trailing slash) | `https://saikatnjm.github.io/kagoj` |
+| `NEXT_PUBLIC_SITE_URL` | Absolute site URL used in canonical links, sitemap, JSON-LD (no trailing slash) | `https://kagoj.pages.dev` |
 | `BASE_PATH` | Sub-path when served from `https://<user>.github.io/<repo>/` | empty |
 | `NEXT_PUBLIC_GSC_VERIFICATION` | Google Search Console verification token | empty |
 
 ## Deploy
 
-The build is a plain static export (`out/`), so it runs on any static host. **Hosting is not decided yet** — two ready options:
+**Live host: Cloudflare Pages** — <https://kagoj.pages.dev>. The Pages project `kagoj` is connected to this GitHub repo: every push to `main` deploys to production, and other branches/PRs get preview URLs. CI (`.github/workflows/ci.yml`) runs tests, lint and a build on every push and PR.
 
-| | Cloudflare Pages (recommended) | GitHub Pages (workflow included) |
-| --- | --- | --- |
-| Bandwidth | Unlimited on free tier | ~100 GB/month soft limit |
-| Speed in BD | Edge PoPs in Dhaka/Chattogram | Global CDN, no BD PoP |
-| Commercial use (sponsors) | Allowed | Policy discourages commercial sites |
-| URL | `kagoj.pages.dev` or custom domain, no base path | `saikatnjm.github.io/kagoj/` (needs `BASE_PATH=/kagoj`) or custom domain |
-| Limits | 25 MiB per file (build guards this) | 100 MB per file, 1 GB site |
+Cloudflare project settings (already configured): framework preset *None*, build command `npm run build`, output directory `out`, environment variables `NODE_VERSION=22` and `NEXT_PUBLIC_SITE_URL=https://kagoj.pages.dev`. `BASE_PATH` stays unset. `public/_headers` sets long-lived caching for hashed assets and security headers. Cloudflare's limit is 25 MiB per file; `scripts/postbuild.mjs` fails the build if any file is bigger.
 
-(Avoid Vercel Hobby if sponsors/ads are planned — Hobby is non-commercial only.)
+**Custom domain:** add it in Cloudflare → Workers & Pages → kagoj → Custom domains, then change `NEXT_PUBLIC_SITE_URL` in the project's environment variables (and the `SITE_URL` repository variable used by CI) and redeploy, so canonical links and the sitemap use the new domain.
 
-**Cloudflare Pages:** Workers & Pages → Create → Pages → connect `saikatnjm/kagoj`. Framework preset: *None*. Build command `npm run build`, output directory `out`, environment variables `NEXT_PUBLIC_SITE_URL=https://kagoj.pages.dev` (or your domain) and `NODE_VERSION=22`. Leave `BASE_PATH` unset. `public/_headers` sets long-lived caching for hashed assets. If you go this way, delete or disable `.github/workflows/deploy.yml`.
+Why Cloudflare: unlimited bandwidth on the free tier, edge locations in Dhaka/Chattogram, and commercial use (sponsors) is allowed. Avoid Vercel Hobby if sponsors/ads are planned — Hobby is non-commercial only.
 
-**GitHub Pages:** `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. One-time setup: *Settings → Pages → Source: GitHub Actions*. Defaults to `https://<owner>.github.io/kagoj/`. For a custom domain set repository variables `SITE_URL=https://your-domain` (and leave `BASE_PATH` unset), add the domain in Pages settings.
+**Other static hosts** work too, since `out/` is plain files. For GitHub Pages under `https://<user>.github.io/kagoj/`, build with `BASE_PATH=/kagoj` and `NEXT_PUBLIC_SITE_URL=https://<user>.github.io/kagoj` (the build already writes `.nojekyll`).
 
 ## How it's organised
 

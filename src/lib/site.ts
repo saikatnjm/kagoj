@@ -1,6 +1,6 @@
 // Site-wide constants. Set NEXT_PUBLIC_SITE_URL at build time (no trailing slash),
-// e.g. https://kagoj.app or https://saikatnjm.github.io/kagoj
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://saikatnjm.github.io/kagoj").replace(/\/$/, "");
+// e.g. https://kagoj.app; production runs on Cloudflare Pages at https://kagoj.pages.dev
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://kagoj.pages.dev").replace(/\/$/, "");
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const SITE_NAME = { bn: "কাগজ", en: "Kagoj" } as const;
 export const REPO_URL = "https://github.com/saikatnjm/kagoj";
