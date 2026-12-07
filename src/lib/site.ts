@@ -11,7 +11,7 @@ export const SPONSOR: { name: string; url: string; text: { bn: string; en: strin
 export const AUTHOR = {
   name: "Saikat",
   /** portfolio site; falls back to GitHub until one is set */
-  portfolio: "",
+  portfolio: "https://saikatroy.netlify.app/",
   github: "https://github.com/saikatnjm",
   coffee: "https://buymeacoffee.com/njmsaikat",
 };
