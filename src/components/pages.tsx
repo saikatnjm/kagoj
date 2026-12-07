@@ -12,6 +12,9 @@ import HomeSearch, { type SearchItem } from "./HomeSearch";
 import ShareBar from "./ShareBar";
 import { GUIDES, getGuide, type Guide } from "@/data/guides";
 import { HUBS, getHub, type Hub } from "@/data/hubs";
+import { KITS, getKit, type Kit } from "@/data/kits";
+import FileTray from "./FileTray";
+import KitChecklist, { type CheckItem } from "./KitChecklist";
 
 export { allSlugs } from "@/data/routes";
 
@@ -53,6 +56,8 @@ export function homeMeta(lang: Lang): Metadata {
 }
 
 export function slugMeta(slug: string, lang: Lang): Metadata {
+  const k = getKit(slug);
+  if (k?.title && k.desc) return meta(lang, slug, k.title[lang], k.desc[lang]);
   const p = getPreset(slug);
   if (p) return meta(lang, slug, p.title[lang], p.desc[lang]);
   const t = getTool(slug);
@@ -425,6 +430,21 @@ export function HomePage({ lang }: { lang: Lang }) {
         ))}
       </section>
 
+      {KITS.length > 0 && (
+        <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+          <h2 className="text-lg font-bold">📦 {bn ? "আবেদন কিট — কী লাগবে + টুল, এক পাতায়" : "Application kits — what you need + tools, on one page"}</h2>
+          <p className="mb-3 text-sm text-slate-600">{bn ? "তারিখ, যোগ্যতা, চেকলিস্ট আর ফাইল তৈরির টুল — অফিসিয়াল সূত্র থেকে।" : "Dates, eligibility, a checklist and the tools to make your files — from official sources."}</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {KITS.map((k) => {
+              const p = getPreset(k.slug);
+              const g = getGuide(k.slug);
+              const icon = p ? CAT_ICON[p.category] : (g?.icon ?? "📦");
+              return <MiniCard key={k.slug} lang={lang} slug={k.slug} icon={icon} name={(p?.name ?? g?.name ?? k.session)[lang]} sub={k.session[lang].split(" · ")[0]} />;
+            })}
+          </div>
+        </section>
+      )}
+
       <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={bn ? "বিভাগ" : "Sections"}>
         {chips.map((c) => (
           <a key={c.id} href={`#${c.id}`} className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-emerald-50 hover:ring-emerald-400">
@@ -523,6 +543,8 @@ export function HomePage({ lang }: { lang: Lang }) {
 }
 
 export function SlugPage({ slug, lang }: { slug: string; lang: Lang }) {
+  const k = getKit(slug);
+  if (k) return <KitPage k={k} lang={lang} />;
   const p = getPreset(slug);
   if (p) return <PresetPage p={p} lang={lang} />;
   const t = getTool(slug);
@@ -889,6 +911,187 @@ function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           </div>
         </aside>
       </div>
+    </Page>
+  );
+}
+
+// ─────────────── Application kits ───────────────
+function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
+  const bn = lang === "bn";
+  const p = getPreset(k.slug);
+  const g = getGuide(k.slug);
+  const name = p?.name[lang] ?? g?.name[lang] ?? k.slug;
+  const h1 = k.h1?.[lang] ?? p?.h1[lang] ?? g?.h1[lang] ?? name;
+  const faq = [...(k.faq ?? []), ...(p?.faq ?? g?.faq ?? []), ...GENERIC_FAQ.slice(0, 1)];
+  const sources = [...k.sources, ...(p?.sources ?? []), ...(g?.sources ?? [])].filter((s, i, a) => a.findIndex((x) => x.url === s.url) === i);
+  const toolId = (i: number) => `kit-tool-${i + 1}`;
+  const items: CheckItem[] = k.haveReady.map((h) => ({
+    id: h.id,
+    text: h.text[lang],
+    note: h.note?.[lang],
+    href: h.tool !== undefined ? `#${toolId(h.tool)}` : undefined,
+  }));
+  const related = p ? PRESETS.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 5) : [];
+  const hub = p ? HUBS.find((x) => x.category === p.category) : undefined;
+  return (
+    <Page lang={lang} slug={k.slug}>
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name, slug: k.slug }])} />
+      <JsonLd data={appLd(lang, k.slug, h1, (k.desc ?? p?.desc ?? g?.desc ?? k.summary)[lang])} />
+      <JsonLd data={howToLd(lang, h1, k.steps.map((s) => s[lang]))} />
+      <JsonLd data={faqLd(lang, faq)} />
+      <Crumbs lang={lang} items={[...(hub ? [{ name: hub.name[lang], slug: hub.slug }] : []), { name }]} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{h1}</h1>
+
+      <section className="mt-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-white p-4 ring-1 ring-emerald-200">
+        <span className="inline-block rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">{k.session[lang]}</span>
+        <p className="mt-2 text-[15px] text-slate-700">{k.summary[lang]}</p>
+        {k.dates && (
+          <dl className="mt-3 grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
+            {k.dates.map((d) => (
+              <div key={d.label.en} className="flex justify-between gap-2 rounded-lg bg-white px-3 py-1.5 ring-1 ring-emerald-100">
+                <dt className="text-slate-600">{d.label[lang]}</dt>
+                <dd className="font-semibold text-slate-900">{d.value[lang]}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <a href={k.portal.url} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700">
+          🔗 {bn ? "অফিসিয়াল আবেদন" : "Apply officially"}: {k.portal.label}
+        </a>
+      </section>
+
+      <div className="mt-4">
+        <KitChecklist lang={lang} storeKey={k.slug} items={items} />
+      </div>
+
+      <section className="mt-6">
+        <h2 className="text-xl font-bold">🛠️ {bn ? "ফাইলগুলো এখানেই তৈরি করুন" : "Prepare your files right here"}</h2>
+        <p className="mb-3 text-sm text-slate-500">
+          {bn ? "প্রতিটি ফাইল ডাউনলোড করলে নিচের “আমার ফাইল”-এ জমা হবে — শেষে একসাথে ZIP নিন। সব কাজ আপনার ফোনেই।" : "Every file you download is also collected in “My files” below — grab them all as one ZIP at the end. Everything stays on your phone."}
+        </p>
+        <ol className="space-y-6">
+          {k.tools.map((t, i) => {
+            const tp = t.kind === "tool" ? getTool(t.slug) : undefined;
+            const title = t.kind === "preset" ? (p?.signature ? (bn ? "ছবি ও স্বাক্ষর" : "Photo & signature") : bn ? "ছবি" : "Photo") : t.title[lang];
+            return (
+              <li key={i} id={toolId(i)} className="scroll-mt-20">
+                <h3 className="mb-1 flex items-center gap-2 font-bold">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">{n(i + 1, lang)}</span>
+                  {title}
+                </h3>
+                {t.kind === "tool" && <p className="mb-2 text-sm text-slate-600">{t.why[lang]}</p>}
+                {t.kind === "preset" && p && !p.infoOnly && <PresetTool lang={lang} photo={p.photo} signature={p.signature} slug={p.slug} />}
+                {t.kind === "preset" && p && !p.infoOnly && (
+                  <div className="mt-2 text-sm">
+                    <SpecTable lang={lang} p={p} />
+                  </div>
+                )}
+                {tp && <ToolRenderer tool={tp.tool} lang={lang} params={{ ...(tp.params ?? {}), ...(t.kind === "tool" ? t.params ?? {} : {}) }} slug={k.slug} />}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <ShareBar lang={lang} title={h1} url={absUrl(lang, k.slug)} />
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div>
+          <section className="prose-kagoj">
+            <h2>{bn ? "আবেদনের ধাপ" : "How to apply"}</h2>
+            <ol className="list-decimal space-y-1.5 pl-6">
+              {k.steps.map((s) => (
+                <li key={s.en}>{s[lang]}</li>
+              ))}
+            </ol>
+          </section>
+          {k.warnings && (
+            <section className="mt-5 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200">
+              <h2 className="mb-2 font-bold text-rose-900">⚠️ {bn ? "যে ভুলগুলো এড়াবেন" : "Common mistakes to avoid"}</h2>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-rose-900">
+                {k.warnings.map((w) => (
+                  <li key={w.en}>{w[lang]}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {k.eligibility && (
+            <section className="prose-kagoj">
+              <h2>{bn ? "যোগ্যতা (সংক্ষেপে)" : "Eligibility (in brief)"}</h2>
+              <ul className="list-disc space-y-1.5 pl-6">
+                {k.eligibility.map((e) => (
+                  <li key={e.en}>{e[lang]}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {k.fees && (
+            <section className="prose-kagoj">
+              <h2>{bn ? "ফি" : "Fees"}</h2>
+              <div className="overflow-x-auto rounded-xl ring-1 ring-slate-200">
+                <table className="w-full bg-white text-sm">
+                  <tbody className="divide-y divide-slate-100">
+                    {k.fees.rows.map((r) => (
+                      <tr key={r.item.en}>
+                        <td className="px-3 py-2 font-medium">{r.item[lang]}</td>
+                        <td className="px-3 py-2">{r.fee[lang]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">{k.fees.note[lang]}</p>
+            </section>
+          )}
+          {p?.notes && (
+            <ul className="mt-5 space-y-2">
+              {p.notes[lang].map((x) => (
+                <li key={x} className="rounded-xl bg-sky-50 p-3 text-sm text-sky-900 ring-1 ring-sky-200">
+                  ℹ️ {x}
+                </li>
+              ))}
+            </ul>
+          )}
+          <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+            <h2 className="mb-2 font-bold text-amber-900">📌 {ui.source[lang]}</h2>
+            <ul className="space-y-2 text-sm">
+              {sources.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener" className="font-medium text-amber-900 underline">
+                    {s.label}
+                  </a>
+                  <span className="text-amber-800">
+                    {" "}
+                    · {ui.checkedOn[lang]} {n(s.checkedOn, lang)}
+                  </span>
+                  {s.quote && <blockquote className="mt-1 border-l-2 border-amber-300 pl-2 text-amber-900/80">“{s.quote}”</blockquote>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-amber-800">{bn ? "কাগজ কোনো সরকারি প্রতিষ্ঠান নয়। তারিখ, ফি ও নিয়ম বদলাতে পারে — আবেদনের আগে অফিসিয়াল সার্কুলার মিলিয়ে নিন।" : "Kagoj is not an official body. Dates, fees and rules can change — check the official circular before applying."}</p>
+          </section>
+          <Faq lang={lang} faq={faq} />
+        </div>
+        <aside>
+          {related.length > 0 && (
+            <>
+              <h2 className="mb-3 text-lg font-bold">{ui.related[lang]}</h2>
+              <div className="grid gap-2">
+                {related.map((r) => (
+                  <Card key={r.slug} lang={lang} slug={r.slug} icon={CAT_ICON[r.category]} name={r.name[lang]} sub={presetSub(lang, r)} />
+                ))}
+              </div>
+            </>
+          )}
+          {hub && (
+            <Link href={href(lang, hub.slug)} className="mt-3 block text-sm font-medium text-emerald-700 hover:underline">
+              {bn ? "সব মাপের তালিকা →" : "All sizes table →"}
+            </Link>
+          )}
+        </aside>
+      </div>
+      <div className="h-20" aria-hidden />
+      <FileTray lang={lang} zipName={`kagoj-${k.slug}`} />
     </Page>
   );
 }

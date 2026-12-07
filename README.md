@@ -79,6 +79,8 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 
 **Guides (official sources, dated):** e-Passport, NID (new/correction/lost), birth registration (JPG/PNG ≤ 2 MB), driving licence (photo ≤ 150 KB, documents ≤ 600 KB), police clearance, income-tax e-return, e-Namjari/khatian, MOFA attestation/apostille, plus a KB/MB/pixel explainer. Data in `src/data/guides.ts`; research notes in the session notes folder.
 
+**Application kits (phase 1):** DU 2026-27, GST 2026-27, MBBS/BDS 2026-27, BCS (latest circular) and e-Passport. Each kit upgrades its existing page in place: session/dates, eligibility, a tick-off checklist, the tools to make every file on the same page, steps, common mistakes, fees and sources. A "My files" tray collects every download for one ZIP. Data in `src/data/kits.ts`; research in `kits-phase1.md`.
+
 **Hubs:** one table per category with every form's photo/signature spec (`src/data/hubs.ts`; rows generated from presets).
 
 **Maker signature:** the browser console prints the maker's ASCII name, a sloth, links to GitHub and Buy Me a Coffee (`src/lib/console-signature.ts`, `AUTHOR` in `src/lib/site.ts`); the footer has a small coffee link.

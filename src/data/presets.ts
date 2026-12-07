@@ -373,18 +373,26 @@ export const PRESETS: Preset[] = [
     popular: true,
     name: { bn: "ঢাকা বিশ্ববিদ্যালয় ভর্তি", en: "Dhaka University admission" },
     title: {
-      bn: "ঢাবি ভর্তি আবেদনের ছবি — ৪৫০×৫৫০ পিক্সেল, সাদা ব্যাকগ্রাউন্ড",
-      en: "Dhaka University Admission Photo — 450×550 px, white background",
+      bn: "ঢাবি ভর্তি আবেদনের ছবি — ৪৫০×৬০০ পিক্সেল, ৩০–২০০ KB, সাদা ব্যাকগ্রাউন্ড",
+      en: "Dhaka University Admission Photo — 450×600 px, 30–200 KB, white background",
     },
     h1: { bn: "ঢাকা বিশ্ববিদ্যালয় ভর্তি আবেদনের ছবি", en: "Dhaka University admission photo" },
     desc: {
-      bn: "ঢাবি স্নাতক ভর্তি আবেদনের ছবি: কমপক্ষে ৪৫০×৫৫০ পিক্সেল, কমপক্ষে ২০ KB, JPG, সাদা ব্যাকগ্রাউন্ড। ফোনেই তৈরি করুন, AI দিয়ে ব্যাকগ্রাউন্ড সাদা।",
-      en: "DU undergraduate admission photo: at least 450×550 px, at least 20 KB, JPG, plain white background. Make it on your phone with AI white background.",
+      bn: "ঢাবি স্নাতক ভর্তি আবেদনের ছবি: পোর্টাল ও আবেদন নির্দেশিকা দুটোর নিয়ম মেনে ৪৫০×৬০০ পিক্সেল, ৩০–২০০ KB, JPG, সাদা ব্যাকগ্রাউন্ড। ফোনেই তৈরি করুন।",
+      en: "DU undergraduate admission photo meeting both the portal and the guideline: 450×600 px, 30–200 KB, JPG, plain white background. Make it on your phone.",
     },
-    photo: { width: 450, height: 550, minKB: 20, format: "jpeg", bg: "white" },
+    photo: { width: 450, height: 600, minKB: 30, maxKB: 200, format: "jpeg", bg: "white" },
     notes: {
-      bn: ["সর্বোচ্চ সাইজ লেখা নেই; আমরা ভালো কোয়ালিটিতে রাখি এবং ২০ KB-এর বেশি নিশ্চিত করি।", "ব্যাকগ্রাউন্ড অবশ্যই সাদা — 'সাদা ব্যাকগ্রাউন্ড (AI)' চালু করুন।"],
-      en: ["No maximum is stated; we keep high quality and make sure it is over 20 KB.", "Background must be plain white — turn on 'White background (AI)'."],
+      bn: [
+        "দুই অফিসিয়াল নিয়ম: পোর্টাল বলে কমপক্ষে ৪৫০×৫৫০ পিক্সেল ও ২০ KB; আবেদন নির্দেশিকা বলে উচ্চতা ৫৪০–৭২০, প্রস্থ ৩৬০–৫৪০ পিক্সেল, ৩০–২০০ KB। ৪৫০×৬০০ পিক্সেল ও ৩০–২০০ KB দুটোই মানে — এই মাপ আমাদের হিসাব, ঢাবির লেখা কোনো একক সংখ্যা নয়।",
+        "আনুষ্ঠানিক (formal) পাসপোর্ট সাইজ ছবি, ব্যাকগ্রাউন্ড অবশ্যই সাদা — 'সাদা ব্যাকগ্রাউন্ড (AI)' চালু করুন।",
+        "পরীক্ষার পর ছবি কোনোভাবেই বদলানো যায় না — এই ছবিই আইডি কার্ড ও ব্যাংক হিসাবে যায়।",
+      ],
+      en: [
+        "Two official rules: the portal says at least 450×550 px and 20 KB; the guideline says height 540–720, width 360–540 px, 30–200 KB. 450×600 px at 30–200 KB meets both — this size is our calculation, not a single number DU states.",
+        "A formal passport-size photo on a plain white background — turn on 'White background (AI)'.",
+        "The photo can never be changed after the exam — it is reused for your ID card and bank account.",
+      ],
     },
     sources: [
       {
@@ -393,8 +401,14 @@ export const PRESETS: Preset[] = [
         checkedOn: CHECKED,
         quote: "Width minimum 450 px Height minimum 550 px Size minimum 20 KB Type: .jpg or .jpeg Background : Plain White",
       },
+      {
+        url: "https://admission.eis.du.ac.bd/en/",
+        label: "DU 2026-27 application guideline (CAO_100002.pdf, Notices → Common)",
+        checkedOn: CHECKED,
+        quote: "ছবিটির লম্বায় (৫৪০ থেকে ৭২০ পিক্সেল) ও প্রস্থ (৩৬০ থেকে ৫৪০ পিক্সেল ) এর মধ্যে হতে হবে, ফাইলের ধরণ .jpg অথবা .jpeg হতে হবে, সাইজ ৩০ থেকে ২০০ KB এর মধ্যে।",
+      },
     ],
-    keywords: ["du", "ঢাবি", "dhaka university", "ঢাকা বিশ্ববিদ্যালয়", "admission", "ভর্তি", "450x550"],
+    keywords: ["du", "ঢাবি", "dhaka university", "ঢাকা বিশ্ববিদ্যালয়", "admission", "ভর্তি", "450x550", "450x600"],
   },
   {
     slug: "gst-admission-photo",

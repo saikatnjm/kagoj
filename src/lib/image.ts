@@ -192,6 +192,29 @@ export type Encoded = { blob: Blob; quality: number; fits: boolean; tooSmall: bo
  * Encode as JPEG with the highest quality whose size is <= maxBytes (binary search).
  * 1 KB is treated as 1000 bytes so the file also passes sites that use 1024.
  */
+/** Grow a JPEG to about `target` bytes by inserting COM (comment) segments after SOI. Pixels are untouched. */
+export async function padJpeg(blob: Blob, target: number): Promise<Blob> {
+  const src = new Uint8Array(await blob.arrayBuffer());
+  if (src[0] !== 0xff || src[1] !== 0xd8 || src.length >= target) return blob;
+  // keep the JFIF APP0 header first (setJpegDpi edits it in place), insert padding after it
+  const at = src[2] === 0xff && src[3] === 0xe0 ? 4 + ((src[4] << 8) | src[5]) : 2;
+  const parts: Uint8Array[] = [src.subarray(0, at)];
+  let need = target - src.length;
+  while (need > 4) {
+    const body = Math.min(65533, need - 4); // segment length field counts itself (2 bytes)
+    const seg = new Uint8Array(body + 4);
+    seg[0] = 0xff;
+    seg[1] = 0xfe;
+    seg[2] = (body + 2) >> 8;
+    seg[3] = (body + 2) & 255;
+    seg.fill(0x20, 4); // spaces
+    parts.push(seg);
+    need -= seg.length;
+  }
+  parts.push(src.subarray(at));
+  return new Blob(parts as BlobPart[], { type: "image/jpeg" });
+}
+
 export async function encodeUnder(
   c: HTMLCanvasElement,
   opts: { maxKB: number; minKB?: number; type?: "image/jpeg" | "image/png" | "image/webp" },
@@ -205,6 +228,12 @@ export async function encodeUnder(
   }
   const top = await canvasToBlob(c, type, 0.95);
   if (top.size <= maxBytes) {
+    // very plain images can't reach a form's minimum KB even at top quality: pad the JPEG with a
+    // comment segment (image pixels unchanged) so the file meets the minimum without passing the max
+    if (top.size < minBytes && type === "image/jpeg" && minBytes <= maxBytes) {
+      const padded = await padJpeg(top, Math.min(maxBytes, minBytes + 2048));
+      return { blob: padded, quality: 0.95, fits: padded.size <= maxBytes, tooSmall: padded.size < minBytes };
+    }
     return { blob: top, quality: 0.95, fits: true, tooSmall: top.size < minBytes };
   }
   let lo = 0.05;
@@ -283,7 +312,12 @@ export function downloadBlob(blob: Blob, filename: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  // let a "My files" tray (kit pages) collect every file the user saves; ZIPs are bundles, not files
+  if (!/\.zip$/i.test(filename)) window.dispatchEvent(new CustomEvent(FILE_EVENT, { detail: { blob, filename } }));
 }
+
+/** Window event fired for every downloaded file: detail = { blob, filename }. */
+export const FILE_EVENT = "kagoj:file";
 
 /** Default crop: cover the frame, centred; for portraits bias upwards so the face lands in the guide. */
 export function defaultRect(imgW: number, imgH: number, aspect: number, portrait: boolean): Rect {
