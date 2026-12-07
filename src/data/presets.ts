@@ -252,9 +252,21 @@ export const PRESETS: Preset[] = [
       bn: "শিক্ষক নিবন্ধন (NTRCA) ও গণবিজ্ঞপ্তির আবেদনের জন্য ছবি ৩০০×৩০০ পিক্সেল ১০০ KB ও স্বাক্ষর ৩০০×৮০ পিক্সেল ৬০ KB-এর মধ্যে করুন।",
       en: "Size your photo (300×300, under 100 KB) and signature (300×80, max 60 KB) for NTRCA registration and recruitment applications.",
     },
-    photo: TELETALK_PHOTO,
+    photo: { ...TELETALK_PHOTO, bg: "white" },
     signature: TELETALK_SIG,
-    sources: [TELETALK_HELP],
+    notes: {
+      bn: ["এনটিআরসিএর সার্কুলারে ছবি সাদা ব্যাকগ্রাউন্ডে হতে হবে, এবং আপলোডের পর ছবি আর বদলানো যায় না — 'সাদা ব্যাকগ্রাউন্ড (AI)' চালু করুন।"],
+      en: ["NTRCA circulars require a white background, and the photo can't be changed after upload — turn on 'White background (AI)'."],
+    },
+    sources: [
+      TELETALK_HELP,
+      {
+        url: "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-ntrca/2026/10/f00c869c-e33a-4ed7-9152-77f95492d6a7.pdf",
+        label: "NTRCA 8th recruitment exam 2026 circular (25 Mar 2026)",
+        checkedOn: CHECKED,
+        quote: "Online আবেদনপত্রে প্রার্থী নিজ স্বাক্ষর (দৈর্ঘ্য ৩০০ × প্রস্থ ৮০) pixel ও সদ্য তোলা স্পষ্ট রঙিন ছবি (সাদা ব্যাকগ্রাউন্ড) (দৈর্ঘ্য ৩০০ × প্রস্থ ৩০০) pixel স্ক্যান করে নির্ধারিত স্থানে সন্নিবেশ (Upload) করবেন।",
+      },
+    ],
     keywords: ["ntrca", "এনটিআরসিএ", "teacher", "শিক্ষক নিবন্ধন", "gono biggopti"],
     faq: teletalkFaq.slice(0, 2),
   },
@@ -309,14 +321,16 @@ export const PRESETS: Preset[] = [
       en: "Bangladesh Bank e-recruitment requires a white background for both photo and signature. Whiten it with in-browser AI, on your phone.",
     },
     // Circular gives no pixel or KB numbers; we use the common 300×300 / 300×80 as a starting point and say so.
-    photo: { width: 300, height: 300, format: "jpeg", bg: "white", maxKB: 100 },
+    photo: { width: 600, height: 600, format: "jpeg", bg: "white", maxKB: 80 },
     signature: { width: 300, height: 80, format: "jpeg", bg: "white", maxKB: 60 },
     notes: {
       bn: [
-        "সার্কুলারে শুধু বলা আছে ব্যাকগ্রাউন্ড সাদা হতে হবে; পিক্সেল বা KB লেখা নেই। আমরা প্রচলিত ৩০০×৩০০ / ৩০০×৮০ দিয়ে শুরু করছি — ফর্মে অন্য মাপ চাইলে 'নিজের মাপে' টুল ব্যবহার করুন।",
+        "সার্কুলার: ছবি ও স্বাক্ষরের ব্যাকগ্রাউন্ড অবশ্যই সাদা। পোর্টালের নির্দেশিকা: ছবি ৮০ KB-এর বেশি নয়, পছন্দের মাপ ৬০০×৬০০ পিক্সেল (নির্দেশিকাটি তারিখবিহীন ও পুরোনো)।",
+        "স্বাক্ষরের কোনো মাপ প্রকাশিত নেই — আমরা প্রচলিত ৩০০×৮০, ৬০ KB দিই।",
       ],
       en: [
-        "The circular only says the background must be white; it gives no pixel or KB numbers. We start from the common 300×300 / 300×80 — if the form asks for something else, use the Custom size tool.",
+        "Circular: photo and signature backgrounds must be white. Portal guide: photo at most 80 KB, preferred 600×600 px (the guide is undated and older).",
+        "No signature size is published — we use the common 300×80, 60 KB.",
       ],
     },
     sources: [
@@ -325,6 +339,12 @@ export const PRESETS: Preset[] = [
         label: "Bangladesh Bank Assistant Director circular, 26 Nov 2026",
         checkedOn: CHECKED,
         quote: "স্বাক্ষর এবং ছবির ব্যাকগ্রাউন্ড অবশ্যই সাদা হতে হবে।",
+      },
+      {
+        url: "https://erecruitment.bb.org.bd/onlineapp/appguidemoti.pdf",
+        label: "Bangladesh Bank eRecruitment application guide (undated)",
+        checkedOn: CHECKED,
+        quote: "Photo size should not exceed 80 Kilobyte. Preferred dimension is 600x600 pixels.",
       },
     ],
     keywords: ["bangladesh bank", "বাংলাদেশ ব্যাংক", "bb", "erecruitment", "ad", "officer"],

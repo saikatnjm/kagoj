@@ -1281,6 +1281,254 @@ export const KITS: Kit[] = [
     sources: [],
     keywords: ["attestation", "সত্যায়ন", "apostille"],
   },
+  {
+    slug: "teletalk-photo-signature",
+    title: L("টেলিটক সরকারি চাকরির আবেদন কিট — ছবি ৩০০×৩০০, স্বাক্ষর ৩০০×৮০, এসএমএসে ফি, প্রবেশপত্র", "Teletalk Govt Job Application Kit — 300×300 photo, 300×80 signature, SMS fee, admit card"),
+    h1: L("টেলিটকে সরকারি চাকরির আবেদন: যা লাগবে ও ছবি-স্বাক্ষর এক জায়গায়", "Applying for govt jobs via Teletalk: what you need, photo & signature in one place"),
+    desc: L(
+      "বেশিরভাগ সরকারি চাকরির আবেদন টেলিটকে: ছবি ৩০০×৩০০ (১০০ KB, রঙিন, JPG), স্বাক্ষর ৩০০×৮০ (৬০ KB), টেলিটক প্রি-পেইড থেকে ১৬২২২-এ দুই এসএমএসে ফি, Applicant's Copy ও প্রবেশপত্র — ধাপ ও সতর্কতাসহ, টুল এই পাতাতেই।",
+      "Most govt jobs apply via Teletalk: photo 300×300 (100 KB, colour, JPG), signature 300×80 (60 KB), fee by two SMSs to 16222 from Teletalk prepaid, Applicant's Copy and admit card — steps and warnings, tools on this page.",
+    ),
+    session: L("সব *.teletalk.com.bd আবেদনের সাধারণ নিয়ম", "General rules for all *.teletalk.com.bd applications"),
+    summary: L(
+      "মন্ত্রণালয়, অধিদপ্তর, ডিসি অফিসসহ বেশিরভাগ নিয়োগের আবেদন টেলিটকের পোর্টালে হয়। প্রতিটি নিয়োগের নিজস্ব এসএমএস কোড ও ফি থাকে — তা সার্কুলার বা Applicant's Copy-তে লেখা থাকে। ছবি-স্বাক্ষরের নিয়ম সাধারণত একই, তাই এখনই বানিয়ে রাখুন।",
+      "Most ministry, directorate and DC-office recruitment applies on Teletalk portals. Each round has its own SMS code and fee, printed in the circular or Applicant's Copy. The photo and signature rules are usually the same, so make them now.",
+    ),
+    portal: { url: "https://alljobs.teletalk.com.bd", label: "alljobs.teletalk.com.bd" },
+    haveReady: [
+      { id: "photo", text: L("রঙিন ছবি ৩০০×৩০০ পিক্সেল, ১০০ KB-এর কম, .jpg — টুপি বা কালো চশমা নয়", "Colour photo 300×300 px, under 100 KB, .jpg — no hat or dark glasses"), note: L("ধর্মীয় পোশাক চলবে যদি মুখ না ঢাকে; সাদা-কালো/ঝাপসা ছবি বাতিল", "Religious headwear is fine if the face isn't covered; black-and-white or blurred photos are rejected"), tool: 0 },
+      { id: "sig", text: L("সাদা কাগজে কালো কালির স্বাক্ষর ৩০০×৮০ পিক্সেল, সর্বোচ্চ ৬০ KB", "Black-ink signature on white paper, 300×80 px, max 60 KB"), tool: 0 },
+      { id: "names", text: L("নিজের ও বাবা-মায়ের নাম ঠিক এসএসসি সনদের মতো; এসএসসি, এইচএসসি ও ডিগ্রির তথ্য", "Your and your parents' names exactly as on the SSC certificate; SSC, HSC and degree details") },
+      { id: "teletalk", text: L("পর্যাপ্ত ব্যালান্সসহ টেলিটক প্রি-পেইড নম্বর (অন্য অপারেটরে হবে না)", "A Teletalk prepaid number with enough balance (other operators won't work)") },
+      { id: "mobile", text: L("চালু মোবাইল নম্বর — পরীক্ষার সব খবর এসএমএসে আসে", "An active mobile number — all exam news comes by SMS") },
+    ],
+    tools: [{ kind: "preset" }],
+    steps: [
+      L("সার্কুলার পড়ুন — যোগ্যতা, তারিখ ও এসএমএস কোড সেখানে।", "Read the circular — eligibility, dates and the SMS code are there."),
+      L("পোর্টালে Application Form পূরণ করে ছবি ও স্বাক্ষর আপলোড করুন, Submit করুন।", "Fill the Application Form on the portal, upload photo and signature, Submit."),
+      L("User ID-সহ Applicant's Copy (Unpaid) প্রিন্ট বা সেভ করে প্রতিটি তথ্য মিলিয়ে নিন — ভুল থাকলে টাকা দেবেন না।", "Print or save the Applicant's Copy (Unpaid) with your User ID and check every detail — don't pay if anything is wrong."),
+      L("নির্ধারিত সময়ে টেলিটক প্রি-পেইড থেকে ১৬২২২-এ পাঠান: <কোড> <User ID> → পিন আসবে → <কোড> YES <PIN>।", "Within the window, from Teletalk prepaid send to 16222: <CODE> <User ID> → you get a PIN → <CODE> YES <PIN>."),
+      L("ফিরতি এসএমএসে User ID ও পাসওয়ার্ড — Paid Applicant's Copy ডাউনলোড করে রাখুন।", "The reply gives User ID and password — download and keep the Paid Applicant's Copy."),
+      L("ঘোষণা এলে পোর্টালের Admit Card মেনু থেকে প্রবেশপত্র নিন।", "When announced, download the admit card from the portal's Admit Card menu."),
+    ],
+    warnings: [
+      L("ফি জমা না দেওয়া পর্যন্ত আবেদন কোনোভাবেই গৃহীত হয় না।", "The application isn't accepted until the fee is paid."),
+      L("টাকা দেওয়ার পর কোনো তথ্য সংশোধন বা নতুন ফর্ম পূরণের সুযোগ থাকে না।", "After paying you can't correct anything or fill a new form."),
+      L("শেষ দিনের অপেক্ষা করবেন না — শেষ দিনে নেটওয়ার্কের চাপে আবেদন আটকে যেতে পারে।", "Don't wait for the last day — heavy traffic can block you."),
+      L("হেল্পলাইন: টেলিটক থেকে ১২১ → ৮ → ১, অন্য অপারেটর থেকে ০১৫০০১২১১২১।", "Helpline: from Teletalk call 121 → 8 → 1; from other operators 01500121121."),
+    ],
+    sources: [
+      { url: "http://police.teletalk.com.bd/si/validator.php", label: "Teletalk photo & signature validator (Police SI 2026 portal)", checkedOn: C, quote: "Photo must be 300 X 300 pixel (width X height) and file size not more than 100 KB . Signature must be 300 X 80 pixel (width X height) and file size not more than 60 KB . Colour Photo is a must ." },
+      { url: "https://alljobs.teletalk.com.bd/faqs", label: "Teletalk Alljobs FAQ", checkedOn: C, quote: "অবশ্যই Teletalk Number হতে হবে।" },
+    ],
+    keywords: ["teletalk", "টেলিটক", "govt job", "সরকারি চাকরি", "alljobs", "16222"],
+  },
+  {
+    slug: "police-photo-signature",
+    title: L("পুলিশ নিয়োগ কিট — ক্যাডেট এসআই ২০২৬ (আবেদন ২৬ ডিসেম্বর পর্যন্ত), যোগ্যতা, ফি, ছবি-স্বাক্ষর", "Police Recruitment Kit — Cadet SI 2026 (apply by 26 Dec), eligibility, fees, photo & signature"),
+    h1: L("বাংলাদেশ পুলিশ নিয়োগ: ক্যাডেট এসআই ২০২৬ — সব এক জায়গায়", "Bangladesh Police recruitment: Cadet SI 2026 — everything in one place"),
+    desc: L(
+      "পুলিশের ক্যাডেট সাব-ইন্সপেক্টর (নিরস্ত্র) ২০২৬: আবেদন ৬–২৬ ডিসেম্বর, বয়স ১৯–২৭, স্নাতক, অবিবাহিত, উচ্চতা, ফি ৯৮ টাকা (SIP কোডে), ছবি ৩০০×৩০০ ও স্বাক্ষর ৩০০×৮০, শারীরিক পরীক্ষার কাগজ — টুল এই পাতাতেই।",
+      "Police Cadet Sub-Inspector (Unarmed) 2026: apply 6–26 Dec, age 19–27, graduate, unmarried, height rules, Tk 98 fee (code SIP), photo 300×300 and signature 300×80, documents for the physical test — tools on this page.",
+    ),
+    session: L("ক্যাডেট এসআই (নিরস্ত্র) ২০২৬", "Cadet SI (Unarmed) 2026"),
+    window: { opens: "2026-12-06", closes: "2026-12-26" },
+    summary: L(
+      "police.teletalk.com.bd-তে আবেদন, ফি টেলিটক প্রি-পেইডে ৭২ ঘণ্টার মধ্যে। প্রাথমিক বাছাইয়ে টিকলে শারীরিক পরীক্ষা, তারপর দ্বিতীয় ফর্ম ও ২২৩ টাকা। সর্বশেষ কনস্টেবল (TRC) আবেদন ৩০ অক্টোবর ২০২৬-এ শেষ হয়েছে।",
+      "Apply on police.teletalk.com.bd, pay by Teletalk prepaid within 72 hours. If shortlisted, the physical test follows, then a second form and Tk 223. The latest constable (TRC) round closed on 30 Oct 2026.",
+    ),
+    portal: { url: "http://police.teletalk.com.bd", label: "police.teletalk.com.bd" },
+    dates: [
+      { label: L("অনলাইন আবেদন", "Online application"), value: L("৬ ডিসেম্বর ১০:০০ – ২৬ ডিসেম্বর ২০২৬ ২৩:৫৯", "6 Dec 10:00 – 26 Dec 2026 23:59") },
+      { label: L("ফি জমা", "Fee"), value: L("ফর্ম জমার ৭২ ঘণ্টার মধ্যে", "Within 72 hours of submitting") },
+    ],
+    eligibility: [
+      L("১ সেপ্টেম্বর ২০২৬-এ বয়স ১৯–২৭ (মুক্তিযোদ্ধা/শহীদ মুক্তিযোদ্ধা/বীরাঙ্গনার সন্তান ৩২ পর্যন্ত)।", "Age 19–27 on 1 Sep 2026 (up to 32 for children of freedom fighters, martyrs or Birangona)."),
+      L("স্বীকৃত বিশ্ববিদ্যালয় থেকে স্নাতক বা সমমান এবং কম্পিউটারে দক্ষতা।", "A bachelor's or equivalent from a recognised university, plus computer skills."),
+      L("অবিবাহিত (তালাকপ্রাপ্ত গ্রহণযোগ্য নয়); উচ্চতা ছেলে ৫'৬\", মেয়ে ৫'৪\"; দৃষ্টি ৬/৬।", "Unmarried (divorced not accepted); height male 5'6\", female 5'4\"; eyesight 6/6."),
+    ],
+    haveReady: [
+      { id: "photo", text: L("রঙিন ছবি ৩০০×৩০০ পিক্সেল (১০০ KB-এর মধ্যে, .jpg)", "Colour photo 300×300 px (within 100 KB, .jpg)"), tool: 0 },
+      { id: "sig", text: L("স্বাক্ষর ৩০০×৮০ পিক্সেল (৬০ KB-এর মধ্যে)", "Signature 300×80 px (within 60 KB)"), tool: 0 },
+      { id: "teletalk", text: L("কমপক্ষে ৯৮ টাকা ব্যালান্সসহ টেলিটক প্রি-পেইড নম্বর", "A Teletalk prepaid number with at least Tk 98") },
+      { id: "computer", text: L("কমপক্ষে ৩ সপ্তাহের কম্পিউটার প্রশিক্ষণের সনদ (শারীরিক পরীক্ষার দিন লাগবে)", "A certificate of at least 3 weeks' computer training (needed at the physical test)") },
+      { id: "docs", text: L("শারীরিক পরীক্ষার দিন: সব সনদ, চারিত্রিক সনদ, নাগরিকত্ব সনদ, এনআইডি, সত্যায়িত ৩ কপি রঙিন ছবি", "At the physical test: all certificates, character and citizenship certificates, NID, 3 attested colour photos"), tool: 1 },
+    ],
+    tools: [
+      { kind: "preset" },
+      { kind: "tool", slug: "passport-photo-print", title: L("৩ কপি পাসপোর্ট সাইজ ছবি প্রিন্ট", "Print 3 passport-size photos"), why: L("এক পাতায় সাজিয়ে প্রিন্ট করুন — শারীরিক পরীক্ষায় সত্যায়িত রঙিন ছবি লাগে।", "Arrange them on one sheet to print — attested colour photos are needed at the physical test.") },
+    ],
+    steps: [
+      L("police.teletalk.com.bd-তে “Cadet Sub-Inspector of Police [Unarmed]” বেছে ফর্ম পূরণ করুন, ছবি ও স্বাক্ষর আপলোড করুন।", "On police.teletalk.com.bd choose “Cadet Sub-Inspector of Police [Unarmed]”, fill the form, upload photo and signature."),
+      L("Submit করে USER ID নিন ও ফর্মের কপি রাখুন।", "Submit, note the USER ID and keep a copy of the form."),
+      L("৭২ ঘণ্টার মধ্যে টেলিটক প্রি-পেইড থেকে ১৬২২২-এ SIP <USER ID>, তারপর SIP YES <PIN> পাঠান।", "Within 72 hours, from Teletalk prepaid send SIP <USER ID> to 16222, then SIP YES <PIN>."),
+      L("প্রাথমিক বাছাইয়ে টিকলে এসএমএস আসবে — শারীরিক পরীক্ষার প্রবেশপত্র ২ কপি প্রিন্ট করুন।", "If shortlisted you'll get an SMS — print 2 copies of the physical-test admit card."),
+      L("শারীরিক পরীক্ষায় পাস করলে দ্বিতীয় ফর্ম পূরণ করে ২২৩ টাকা দিন ও লিখিত পরীক্ষার প্রবেশপত্র নিন।", "If you pass the physical test, fill the second form, pay Tk 223 and get the written-test admit card."),
+    ],
+    warnings: [
+      L("ফর্মে দেওয়া তথ্য পরের সব ধাপে ব্যবহার হয় — জমার আগে শতভাগ নিশ্চিত হোন।", "Every detail is used at all later stages — be 100% sure before submitting."),
+      L("চাকরির জন্য টাকা লেনদেন করলে আইনি ব্যবস্থা; মিথ্যা তথ্যে যেকোনো পর্যায়ে বাতিল।", "Any money transaction for the job means legal action; false information cancels you at any stage."),
+      L("পরীক্ষায় অংশ নিতে কোনো ভাতা দেওয়া হয় না।", "No allowance is paid for attending tests."),
+    ],
+    fees: {
+      rows: [
+        { item: L("আবেদন (প্রথম ধাপ)", "Application (stage 1)"), fee: L("৯৮ টাকা, অফেরতযোগ্য", "Tk 98, non-refundable") },
+        { item: L("শারীরিক পরীক্ষায় পাসের পর", "After passing the physical test"), fee: L("২২৩ টাকা", "Tk 223") },
+      ],
+      note: L("দুটোই টেলিটক প্রি-পেইড থেকে ১৬২২২-এ, SIP কোডে, ৭২ ঘণ্টার মধ্যে।", "Both from Teletalk prepaid to 16222 with code SIP, within 72 hours."),
+    },
+    sources: [
+      { url: "https://www.police.gov.bd/storage/upload/announcement/fAoL5WHbrF6mScJ71H4H1uNu.pdf", label: "Bangladesh Police Cadet SI (Unarmed) 2026 circular (3 Dec 2026)", checkedOn: C, quote: "অনলাইনে আবেদনের সময়সীমা ০৬ ডিসেম্বর ২০২৬ খ্রিস্টাব্দ ১০.০০ ঘটিকা হতে ২৬ ডিসেম্বর ২০২৬ খ্রিস্টাব্দ ২৩.৫৯ ঘটিকা পর্যন্ত বহাল থাকবে;" },
+      { url: "https://www.police.gov.bd/en/recruitment_information", label: "Bangladesh Police recruitment information", checkedOn: C },
+    ],
+    keywords: ["police si", "পুলিশ এসআই", "cadet si", "police recruitment", "পুলিশ নিয়োগ", "trc", "কনস্টেবল"],
+  },
+  {
+    slug: "bangladesh-bank-photo-signature",
+    title: L("বাংলাদেশ ব্যাংক এডি নিয়োগ ২০২৬ কিট — আবেদন ২৭ ডিসেম্বর পর্যন্ত, বাংলা কিউআরে ফি, সাদা ব্যাকগ্রাউন্ডের ছবি", "Bangladesh Bank AD Recruitment 2026 Kit — apply by 27 Dec, Bangla QR fee, white-background photo"),
+    h1: L("বাংলাদেশ ব্যাংক সহকারী পরিচালক নিয়োগ ২০২৬: সব এক জায়গায়", "Bangladesh Bank Assistant Director 2026: everything in one place"),
+    desc: L(
+      "বাংলাদেশ ব্যাংক সহকারী পরিচালক (১৫০ পদ): আবেদন ৩০ নভেম্বর – ২৭ ডিসেম্বর, বয়স ২১–৩২, ফি ২০০ টাকা বাংলা কিউআরে, Verify Payment বাধ্যতামূলক, ছবি ও স্বাক্ষর সাদা ব্যাকগ্রাউন্ডে — টুল এই পাতাতেই।",
+      "Bangladesh Bank Assistant Director (150 posts): apply 30 Nov – 27 Dec, age 21–32, Tk 200 by Bangla QR, Verify Payment is mandatory, photo and signature on white — tools on this page.",
+    ),
+    session: L("সহকারী পরিচালক (সাধারণ) ২০২৬, বিজ্ঞপ্তি ৯০/২০২৬", "Assistant Director (general) 2026, circular 90/2026"),
+    window: { opens: "2026-11-30", closes: "2026-12-27" },
+    summary: L(
+      "এখানে টেলিটক নয় — ফি দিতে হয় ব্যাংক বা মোবাইল ওয়ালেটের অ্যাপে বাংলা কিউআর স্ক্যান করে, তারপর ওয়েবসাইটে “Verify Payment” চাপতে হয়। ছবি ও স্বাক্ষর দুটোর ব্যাকগ্রাউন্ডই সাদা হতে হবে।",
+      "Not Teletalk here — you pay by scanning a Bangla QR in a bank or mobile-wallet app, then click “Verify Payment” on the website. Both the photo and signature must have a white background.",
+    ),
+    portal: { url: "https://erecruitment.bb.org.bd/", label: "erecruitment.bb.org.bd" },
+    dates: [
+      { label: L("আবেদন", "Application"), value: L("৩০ নভেম্বর – ২৭ ডিসেম্বর ২০২৬", "30 Nov – 27 Dec 2026") },
+      { label: L("ফি ও Payment Verification", "Fee & payment verification"), value: L("৩০ ডিসেম্বর ২০২৬, রাত ১১:৫৯", "30 Dec 2026, 11:59 PM") },
+    ],
+    eligibility: [
+      L("১ নভেম্বর ২০২৬-এ বয়স ২১–৩২।", "Age 21–32 on 1 Nov 2026."),
+      L("এইচএসসির পর ৪ বছরের স্নাতক, অথবা স্নাতক + স্নাতকোত্তর মিলে কমপক্ষে ৪ বছর।", "A 4-year bachelor's after HSC, or bachelor's + master's totalling at least 4 years."),
+      L("এসএসসি থেকে কমপক্ষে দুটি প্রথম বিভাগ/শ্রেণি; কোনো স্তরে তৃতীয় বিভাগ নয়।", "At least two first divisions/classes from SSC up; no third division at any stage."),
+    ],
+    haveReady: [
+      { id: "photo", text: L("সদ্য তোলা ফর্মাল রঙিন ছবি, সাদা ব্যাকগ্রাউন্ড — সর্বোচ্চ ৮০ KB, পছন্দের মাপ ৬০০×৬০০", "Recent formal colour photo on white — max 80 KB, preferred 600×600"), tool: 0 },
+      { id: "sig", text: L("সাদা ব্যাকগ্রাউন্ডে স্বাক্ষর", "Signature on a white background"), tool: 0 },
+      { id: "cv", text: L("আগের বিবি ই-রিক্রুটমেন্ট সিভি আইডি ও পাসওয়ার্ড (না থাকলে নতুন সিভি)", "Your BB eRecruitment CV ID and password if you have one (or create a new CV)") },
+      { id: "dates", text: L("প্রতিটি পরীক্ষার ফল প্রকাশের তারিখ (ফর্মে লাগে); নাম ঠিক এসএসসি সনদের মতো", "Result publication date of each exam (asked on the form); names exactly as on the SSC certificate") },
+      { id: "qr", text: L("বাংলা কিউআর সমর্থিত ব্যাংক বা মোবাইল ওয়ালেট অ্যাপ", "A bank or mobile-wallet app that supports Bangla QR") },
+    ],
+    tools: [{ kind: "preset" }],
+    steps: [
+      L("erecruitment.bb.org.bd-তে সার্কুলার পড়ে “Apply Online” চাপুন; সিভি আইডি দিয়ে ঢুকুন বা নতুন সিভি করুন।", "Read the circular on erecruitment.bb.org.bd and click “Apply Online”; log in with your CV ID or create a new CV."),
+      L("তথ্য পূরণ করে সাদা ব্যাকগ্রাউন্ডের ছবি ও স্বাক্ষর আপলোড করুন, Submit করুন।", "Fill in details, upload the white-background photo and signature, Submit."),
+      L("Payment Page-এর বাংলা কিউআর ব্যাংক/ওয়ালেট অ্যাপে স্ক্যান করে ২০০ টাকা দিন।", "Scan the Bangla QR on the Payment Page with a bank/wallet app and pay Tk 200."),
+      L("এসএমএস এলে ওয়েবসাইটে “Verify Payment” চাপুন এবং Tracking Page সেভ বা প্রিন্ট করুন।", "After the SMS, click “Verify Payment” on the site and save or print the Tracking Page."),
+    ],
+    warnings: [
+      L("Payment Verification না করলে আবেদন বাতিল হবে, টাকা ফেরত পাবেন না।", "Without Payment Verification the application is cancelled, with no refund."),
+      L("তথ্যে ভুল বা অসামঞ্জস্য পরে সংশোধন করা যায় না।", "Wrong or inconsistent data can't be corrected later."),
+      L("প্রবেশপত্র ঘোষিত সময়ের মধ্যেই ডাউনলোড করুন — পরে সুযোগ নেই।", "Download the admit card within the announced window — there's no chance afterwards."),
+    ],
+    fees: {
+      rows: [{ item: L("আবেদন ফি", "Application fee"), fee: L("২০০ টাকা, বাংলা কিউআরে, অফেরতযোগ্য", "Tk 200 by Bangla QR, non-refundable") }],
+      note: L("বাংলাদেশ ব্যাংক বিজ্ঞপ্তি ৯০/২০২৬ (২৬ নভেম্বর ২০২৬)।", "Bangladesh Bank circular 90/2026 (26 November 2026)."),
+    },
+    sources: [
+      { url: "https://erecruitment.bb.org.bd/career/20261129_bb_90.pdf", label: "Bangladesh Bank circular 90/2026 (Assistant Director)", checkedOn: C, quote: "আবেদন ফি: অফেরতযোগ্য টাঃ ২০০/- আবেদনের সময় Bangla QR এর মাধ্যমে প্রদান করতে হবে। ফি প্রদান ও Payment Verification এর শেষ তারিখ ও সময় : ৩০/১২/২০২৬ তারিখ, রাত ১১.৫৯ টা।" },
+      { url: "https://erecruitment.bb.org.bd/onlineapp/apppaybanglaqr.pdf", label: "Bangladesh Bank Bangla QR payment guide", checkedOn: C, quote: "After successful payment, the applicant should verify the payment and collect/print the tracking page." },
+    ],
+    keywords: ["bangladesh bank ad", "বাংলাদেশ ব্যাংক নিয়োগ", "assistant director", "সহকারী পরিচালক", "bangla qr"],
+  },
+  {
+    slug: "ntrca-photo-signature",
+    title: L("এনটিআরসিএ আবেদন কিট — ছবি সাদা ব্যাকগ্রাউন্ডে ৩০০×৩০০, ফি ৩৫০, এসএমএস ও সতর্কতা", "NTRCA Application Kit — 300×300 white-background photo, Tk 350 fee, SMS steps and warnings"),
+    h1: L("এনটিআরসিএ নিবন্ধন ও নিয়োগ আবেদন: যা লাগবে ও ছবি-স্বাক্ষর", "NTRCA registration & recruitment: what you need, photo & signature"),
+    desc: L(
+      "এনটিআরসিএ (শিক্ষক নিবন্ধন ও নিয়োগ) আবেদন: ছবি ৩০০×৩০০ সাদা ব্যাকগ্রাউন্ডে (আপলোডের পর বদলানো যায় না), স্বাক্ষর ৩০০×৮০, ফি ৩৫০ টাকা টেলিটকে, নাম এসএসসি সনদের মতো — সর্বশেষ সার্কুলার অনুযায়ী, টুল এই পাতাতেই।",
+      "NTRCA (teacher registration & recruitment) applications: photo 300×300 on white (can't be changed after upload), signature 300×80, Tk 350 by Teletalk, names as on the SSC certificate — per the latest circulars, tools on this page.",
+    ),
+    session: L("সর্বশেষ: ৮ম এনটিআরসিএ নিয়োগ পরীক্ষা ২০২৬ (প্রতিষ্ঠান প্রধান/সহকারী প্রধান)", "Latest: 8th NTRCA Recruitment Exam 2026 (Head/Assistant Head)"),
+    window: { opens: "2026-03-28", closes: "2026-04-04" },
+    summary: L(
+      "এই মুহূর্তে এনটিআরসিএর কোনো আবেদন চলছে না। সর্বশেষ নিবন্ধন পরীক্ষা ১৮তম (২০২৩)। পরের সার্কুলার এলে নিয়ম সাধারণত একই থাকে — ছবি সাদা ব্যাকগ্রাউন্ডে এখনই বানিয়ে রাখুন, কারণ একবার আপলোড করলে আর বদলানো যায় না।",
+      "No NTRCA application is open right now. The latest registration exam was the 18th (2023). Rules usually stay the same — make your white-background photo now, because it can't be changed once uploaded.",
+    ),
+    portal: { url: "http://ngi.teletalk.com.bd", label: "ngi.teletalk.com.bd" },
+    haveReady: [
+      { id: "photo", text: L("সদ্য তোলা স্পষ্ট রঙিন ছবি ৩০০×৩০০, সাদা ব্যাকগ্রাউন্ড (১০০ KB-এর মধ্যে, .jpg)", "Recent clear colour photo 300×300 on white (within 100 KB, .jpg)"), tool: 0 },
+      { id: "sig", text: L("স্বাক্ষর ৩০০×৮০ (৬০ KB-এর মধ্যে)", "Signature 300×80 (within 60 KB)"), tool: 0 },
+      { id: "names", text: L("নিজের ও বাবা-মায়ের নাম ঠিক এসএসসি/সমমান সনদের মতো", "Your and your parents' names exactly as on the SSC/equivalent certificate") },
+      { id: "teletalk", text: L("৩৫০ টাকা ব্যালান্সসহ টেলিটক প্রি-পেইড নম্বর; চালু মোবাইল নম্বর (পরে বদলানো যায় না)", "A Teletalk prepaid number with Tk 350; an active mobile number (can't be changed later)") },
+    ],
+    tools: [{ kind: "preset" }],
+    steps: [
+      L("ntrca.gov.bd-তে সার্কুলার পড়ে যোগ্য পদ/বিষয় বাছুন; ngi.teletalk.com.bd-তে ফর্ম খুলুন।", "Read the circular on ntrca.gov.bd and choose your post/subject; open the form on ngi.teletalk.com.bd."),
+      L("ফর্ম পূরণ করে ছবি ও স্বাক্ষর আপলোড করুন, প্রিভিউ দেখে Submit করুন।", "Fill the form, upload photo and signature, check the preview and Submit."),
+      L("User ID-সহ Applicant's Copy রাখুন; নির্ধারিত সময়ে টেলিটক থেকে ১৬২২২-এ দুই এসএমএসে ৩৫০ টাকা দিন।", "Keep the Applicant's Copy with the User ID; pay Tk 350 by two SMSs to 16222 from Teletalk in time."),
+      L("ঘোষণা এলে প্রবেশপত্র নিন; পাস করলে মৌখিক পরীক্ষায় মূল কাগজ নিয়ে যান।", "Download the admit card when announced; if you pass, bring originals to the viva."),
+    ],
+    warnings: [
+      L("আপলোড করা ছবি কোনো অবস্থাতেই পরে বদলানো যায় না।", "The uploaded photo can never be changed later."),
+      L("Submit করার পর কোনো তথ্য সংশোধনযোগ্য নয়।", "Nothing can be corrected after Submit."),
+      L("এসএমএস কোড ও ফি জমার সময় প্রতিটি সার্কুলারে আলাদা (যেমন ৮ম নিয়োগে NTRCAH, ২৪ ঘণ্টা) — সার্কুলার মিলিয়ে নিন।", "The SMS code and payment window differ by circular (e.g. NTRCAH within 24 h for the 8th recruitment) — check the circular."),
+    ],
+    fees: {
+      rows: [{ item: L("পরীক্ষার ফি", "Exam fee"), fee: L("৩৫০ টাকা — টেলিটক প্রি-পেইডে", "Tk 350 — Teletalk prepaid") }],
+      note: L("৮ম নিয়োগ পরীক্ষা ২০২৬ ও ১৮তম নিবন্ধন পরীক্ষার সার্কুলার অনুযায়ী।", "Per the 8th recruitment exam 2026 and 18th registration exam circulars."),
+    },
+    sources: [
+      { url: "https://ntrca.gov.bd/pages/static-pages/6922e058933eb65569e269bf", label: "NTRCA registration exam notices (updated 15 Nov 2026)", checkedOn: C },
+    ],
+    keywords: ["ntrca", "এনটিআরসিএ", "শিক্ষক নিবন্ধন", "teacher registration", "গণবিজ্ঞপ্তি"],
+  },
+  {
+    slug: "primary-teacher-photo-signature",
+    title: L("প্রাথমিক সহকারী শিক্ষক নিয়োগ কিট — বয়স, যোগ্যতা, ফি ১১২, ছবি-স্বাক্ষর, সতর্কতা", "Primary Assistant Teacher Recruitment Kit — age, eligibility, Tk 112 fee, photo & signature"),
+    h1: L("প্রাথমিক সহকারী শিক্ষক নিয়োগ: যা লাগবে ও ছবি-স্বাক্ষর এক জায়গায়", "Primary assistant teacher recruitment: what you need, photo & signature"),
+    desc: L(
+      "সরকারি প্রাথমিক বিদ্যালয়ে সহকারী শিক্ষক নিয়োগ (ডিপিই): বয়স ২১–৩২, দ্বিতীয় শ্রেণির স্নাতক, উপজেলাভিত্তিক নির্বাচন, ফি ১১২ টাকা (DPER কোডে), ছবি ৩০০×৩০০ রঙিন ও স্বাক্ষর ৩০০×৮০ — সর্বশেষ (২০২৫) বিজ্ঞপ্তি অনুযায়ী।",
+      "Government primary assistant teacher recruitment (DPE): age 21–32, second-class bachelor's, upazila-based selection, Tk 112 fee (code DPER), colour photo 300×300 and signature 300×80 — per the latest (2025) circulars.",
+    ),
+    session: L("সর্বশেষ বিজ্ঞপ্তি: সহকারী শিক্ষক নিয়োগ ২০২৫", "Latest circular: Assistant Teacher Recruitment 2025"),
+    window: { opens: "2025-11-08", closes: "2025-11-27" },
+    summary: L(
+      "২০২৫ সালের নিয়োগের আবেদন শেষ, লিখিত পরীক্ষাও হয়ে গেছে; ২০২৬-এর বিজ্ঞপ্তি এখনো আসেনি। নিয়ম সাধারণত একই থাকে — ছবি-স্বাক্ষর এখনই বানিয়ে রাখুন। স্থায়ী ঠিকানার জেলা/উপজেলা ভুল হলে আবেদন বাতিল হয়।",
+      "The 2025 round is closed and its written exam is done; no 2026 circular yet. Rules usually stay the same — make your photo and signature now. A wrong home district/upazila cancels the application.",
+    ),
+    portal: { url: "http://dpe.teletalk.com.bd", label: "dpe.teletalk.com.bd" },
+    eligibility: [
+      L("বয়স ২১–৩২ (২০২৫-এ ৩০ নভেম্বর ২০২৫ তারিখ ধরে)।", "Age 21–32 (in 2025, counted on 30 Nov 2025)."),
+      L("স্বীকৃত বিশ্ববিদ্যালয় থেকে কমপক্ষে দ্বিতীয় শ্রেণির স্নাতক; কোনো স্তরে তৃতীয় বিভাগ নয়।", "At least a second-class bachelor's from a recognised university; no third division at any stage."),
+      L("সংশ্লিষ্ট বিভাগের স্থায়ী বাসিন্দা; স্থায়ী ঠিকানার উপজেলা/থানা অনুযায়ী নির্বাচন।", "Permanent resident of the divisions covered; selection by the upazila/thana of the permanent address."),
+    ],
+    haveReady: [
+      { id: "photo", text: L("রঙিন ছবি ৩০০×৩০০ পিক্সেল (রঙিন বাধ্যতামূলক)", "Colour photo 300×300 px (colour required)"), tool: 0 },
+      { id: "sig", text: L("স্বাক্ষর ৩০০×৮০ পিক্সেল", "Signature 300×80 px"), tool: 0 },
+      { id: "address", text: L("স্থায়ী ঠিকানার জেলা ও উপজেলা — সাবধানে বাছুন, পরে প্রমাণ লাগবে", "Permanent-address district and upazila — choose carefully; proof is needed later") },
+      { id: "teletalk", text: L("টেলিটক প্রি-পেইড নম্বর (ফি ১১২ টাকা) ও চালু মোবাইল", "A Teletalk prepaid number (fee Tk 112) and an active mobile") },
+      { id: "viva", text: L("মৌখিক পরীক্ষায়: সত্যায়িত সনদ, নাগরিকত্ব সনদ, এনআইডি/জন্মনিবন্ধন, ২ কপি ছবি", "For the viva: attested certificates, citizenship certificate, NID/birth registration, 2 photos"), tool: 1 },
+    ],
+    tools: [
+      { kind: "preset" },
+      { kind: "tool", slug: "document-scanner", title: L("সনদ স্ক্যান করে প্রিন্টের পিডিএফ", "Scan certificates into a printable PDF"), why: L("সত্যায়নের জন্য ফটোকপি নিতে পরিষ্কার পিডিএফ বানান।", "Make a clean PDF to photocopy for attestation.") },
+    ],
+    steps: [
+      L("dpe.teletalk.com.bd-তে নিজের বিভাগের লিংক বেছে শিক্ষাগত তথ্য যাচাই করুন, ফর্ম খুলুন।", "On dpe.teletalk.com.bd choose your division's link, pass the education check and open the form."),
+      L("ফর্ম পূরণ করে ছবি ও স্বাক্ষর আপলোড করুন; Submit করলে Draft Applicant's Copy (Unpaid) পাবেন।", "Fill the form, upload photo and signature; Submit to get the Draft Applicant's Copy (Unpaid)."),
+      L("ড্রাফট কপি মিলিয়ে নিন — ভুল থাকলে টাকা না দিয়ে নতুন ফর্ম পূরণ করুন।", "Check the draft — if anything is wrong, don't pay; fill a new form."),
+      L("৭২ ঘণ্টার মধ্যে টেলিটক থেকে ১৬২২২-এ DPER <User ID>, তারপর DPER YES <PIN> পাঠান; Final Applicant's Copy রাখুন।", "Within 72 hours send DPER <User ID> to 16222 from Teletalk, then DPER YES <PIN>; keep the Final Applicant's Copy."),
+    ],
+    warnings: [
+      L("ড্রাফটে ভুল থাকলে তার বিপরীতে টাকা দেবেন না; টাকা দেওয়ার পর কিছুই বদলানো যায় না।", "Don't pay against a wrong draft; nothing can change after payment."),
+      L("নিজ জেলা, থানা/উপজেলা ভুল করলে প্রার্থিতা বাতিল।", "A wrong home district or upazila cancels the candidacy."),
+      L("ধূমপান বা মাদকের অভ্যাস থাকলে আবেদনের প্রয়োজন নেই।", "Don't apply if you smoke or use drugs."),
+    ],
+    fees: {
+      rows: [{ item: L("আবেদন ফি", "Application fee"), fee: L("১০০ + ১২ (সার্ভিস চার্জ ও ভ্যাট) = ১১২ টাকা", "100 + 12 (service charge & VAT) = Tk 112") }],
+      note: L("সহকারী শিক্ষক নিয়োগ ২০২৫ বিজ্ঞপ্তি অনুযায়ী; পরের বিজ্ঞপ্তিতে বদলাতে পারে।", "Per the 2025 assistant teacher circular; may change in the next one."),
+    },
+    sources: [
+      { url: "http://dpe.teletalk.com.bd/docs/38.01.0000.143.11.010.25-207%20Dated%2005%20November%202025.pdf", label: "DPE assistant teacher recruitment circular (5 Nov 2025)", checkedOn: C, quote: "অফেরতযোগ্য ১০০.০০ (একশত) টাকা আবেদন ফি এবং টেলিটকের সার্ভিস চার্জ ও ভ্যাট ১২.০০ (বার) টাকাসহ একত্রে মোট ১১২.০০ (একশত বার) টাকা পরিশোধ করতে হবে;" },
+    ],
+    keywords: ["primary teacher", "প্রাথমিক শিক্ষক নিয়োগ", "dpe", "সহকারী শিক্ষক"],
+  },
 ];
 
 export function getKit(slug: string): Kit | undefined {
