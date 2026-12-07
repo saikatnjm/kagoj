@@ -126,7 +126,7 @@ function Page({ lang, slug, children }: { lang: Lang; slug?: string; children: R
   return (
     <>
       <Header lang={lang} slug={slug} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-8 pt-4">{children}</main>
+      <main className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-4 lg:pt-6">{children}</main>
       <Footer lang={lang} />
     </>
   );
@@ -362,13 +362,13 @@ function Tile({ lang, slug, icon, name, bg = "bg-slate-100" }: { lang: Lang; slu
 
 function MiniCard({ lang, slug, icon, name, sub }: { lang: Lang; slug: string; icon: string; name: string; sub?: string }) {
   return (
-    <Link href={href(lang, slug)} className="group flex min-w-0 items-start gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-emerald-400">
-      <span className="text-lg" aria-hidden>
+    <Link href={href(lang, slug)} className="group flex min-w-0 items-start gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-emerald-400 lg:gap-3 lg:p-4">
+      <span className="text-lg lg:text-2xl" aria-hidden>
         {icon}
       </span>
       <span className="min-w-0">
-        <span className="block text-sm font-semibold leading-snug text-slate-900 group-hover:text-emerald-700">{name}</span>
-        {sub && <span className="block truncate text-[11px] text-slate-500">{sub}</span>}
+        <span className="block text-sm font-semibold leading-snug text-slate-900 group-hover:text-emerald-700 lg:text-base">{name}</span>
+        {sub && <span className="block truncate text-[11px] text-slate-500 lg:text-xs">{sub}</span>}
       </span>
     </Link>
   );
@@ -400,7 +400,7 @@ export function HomePage({ lang }: { lang: Lang }) {
   return (
     <Page lang={lang}>
       <JsonLd data={ld} />
-      <section className="-mx-4 bg-gradient-to-b from-emerald-50 to-white px-4 pt-6 pb-4 text-center sm:pt-10">
+      <section className="-mx-4 bg-gradient-to-b from-emerald-50 to-white px-4 pt-6 pb-4 text-center sm:-mx-6 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8 lg:pt-14 lg:pb-8">
         <h1 className="text-[28px] font-extrabold leading-tight text-slate-900 sm:text-5xl">
           {bn ? (
             <>
@@ -425,17 +425,17 @@ export function HomePage({ lang }: { lang: Lang }) {
         <p className="mt-3 text-xs font-medium text-emerald-700 sm:text-sm">🔒 {ui.privacy[lang]}</p>
       </section>
 
-      <section aria-label={bn ? "জনপ্রিয় কাজ" : "Popular tasks"} className="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3">
+      <section aria-label={bn ? "জনপ্রিয় কাজ" : "Popular tasks"} className="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3 lg:mt-6 lg:gap-5">
         {QUICK.map((q) => (
           <Tile key={q.slug} lang={lang} slug={q.slug} icon={q.icon} name={q[lang]} bg={q.bg} />
         ))}
       </section>
 
       {KITS.length > 0 && (
-        <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
-          <h2 className="text-lg font-bold">📦 {bn ? "আবেদন কিট — কী লাগবে + টুল, এক পাতায়" : "Application kits — what you need + tools, on one page"}</h2>
+        <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 lg:mt-10 lg:p-6">
+          <h2 className="text-lg font-bold lg:text-xl">📦 {bn ? "আবেদন কিট — কী লাগবে + টুল, এক পাতায়" : "Application kits — what you need + tools, on one page"}</h2>
           <p className="mb-3 text-sm text-slate-600">{bn ? "তারিখ, যোগ্যতা, চেকলিস্ট আর ফাইল তৈরির টুল — অফিসিয়াল সূত্র থেকে।" : "Dates, eligibility, a checklist and the tools to make your files — from official sources."}</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3 xl:grid-cols-4">
             {KITS.map((k) => {
               const p = getPreset(k.slug);
               const g = getGuide(k.slug);
@@ -454,7 +454,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         ))}
       </nav>
 
-      <section id="forms" className="mt-6 scroll-mt-20">
+      <section id="forms" className="mt-6 scroll-mt-20 lg:mt-12">
         <h2 className="text-2xl font-bold">{bn ? "ফর্ম অনুযায়ী ছবি ও স্বাক্ষর" : "Photo & signature by form"}</h2>
         <p className="mb-4 text-sm text-slate-500">{bn ? "প্রতিটি মাপ অফিসিয়াল সার্কুলার/ওয়েবসাইট থেকে যাচাই করা, সূত্রসহ।" : "Every spec is checked against the official circular or website, with the source shown."}</p>
         {cats.map((c) => {
@@ -473,7 +473,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   </Link>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3 xl:grid-cols-4">
                 {list.map((p) => (
                   <MiniCard key={p.slug} lang={lang} slug={p.slug} icon={CAT_ICON[c]} name={p.name[lang]} sub={presetSub(lang, p)} />
                 ))}
@@ -483,12 +483,12 @@ export function HomePage({ lang }: { lang: Lang }) {
         })}
       </section>
 
-      <section id="tools" className="mt-10 scroll-mt-20">
+      <section id="tools" className="mt-10 scroll-mt-20 lg:mt-16">
         <h2 className="mb-4 text-2xl font-bold">{bn ? "সব টুল" : "All tools"}</h2>
         {groups.map((g) => (
           <div key={g} id={`grp-${g}`} className="mb-6 scroll-mt-20">
             <h3 className="mb-2 font-bold text-slate-700">{TOOL_GROUPS[g][lang]}</h3>
-            <div className="grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3">
+            <div className="grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3 lg:gap-5">
               {TOOLS.filter((t) => t.group === g && !t.variant).map((t) => (
                 <Tile key={t.slug} lang={lang} slug={t.slug} icon={t.icon} name={t.name[lang]} />
               ))}
@@ -575,7 +575,7 @@ function PresetPage({ p, lang }: { p: Preset; lang: Lang }) {
       {!p.infoOnly && <PresetTool lang={lang} photo={p.photo} signature={p.signature} slug={p.slug} />}
       <ShareBar lang={lang} title={p.h1[lang]} url={absUrl(lang, p.slug)} />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
         <div className="min-w-0">
           {!p.infoOnly && (
             <section className="prose-kagoj">
@@ -638,7 +638,7 @@ function ToolPageView({ t, lang }: { t: ToolPage; lang: Lang }) {
       <TrustBar lang={lang} />
       <ToolRenderer tool={t.tool} lang={lang} params={t.params} slug={t.slug} />
       <ShareBar lang={lang} title={t.h1[lang]} url={absUrl(lang, t.slug)} />
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
         <div className="min-w-0">
           {t.howto && <Steps lang={lang} steps={t.howto[lang]} />}
           {presets.length > 0 && (
@@ -766,7 +766,7 @@ function HubPage({ h, lang }: { h: Hub; lang: Lang }) {
       <p className="mt-2 text-xs text-slate-500">
         {bn ? "— = সূত্রে উল্লেখ নেই। প্রতিটি সারির সূত্র ফর্মের পাতায় দেওয়া আছে। আবেদনের আগে নিজের সার্কুলার মিলিয়ে নিন।" : "— = not stated by the source. Each row's source is on the form's page. Always check your own circular before applying."}
       </p>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
         <Faq lang={lang} faq={faq} />
         <aside>
           <h2 className="mb-3 text-lg font-bold">{ui.related[lang]}</h2>
@@ -815,7 +815,7 @@ function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           🔗 {bn ? "অফিসিয়াল পোর্টাল" : "Official portal"}: {g.portal.label}
         </a>
       )}
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
         <div className="min-w-0">
           {g.uploads && (
             <section className="mb-6 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
@@ -944,12 +944,13 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
       <Crumbs lang={lang} items={[...(hub ? [{ name: hub.name[lang], slug: hub.slug }] : []), { name }]} />
       <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{h1}</h1>
 
-      <section className="mt-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-white p-4 ring-1 ring-emerald-200">
+      <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <section className="rounded-2xl bg-gradient-to-br from-emerald-50 to-white p-4 ring-1 ring-emerald-200 lg:sticky lg:top-20 lg:p-5">
         <span className="inline-block rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">{k.session[lang]}</span>
         <KitStatus lang={lang} opens={k.window?.opens} closes={k.window?.closes} />
         <p className="mt-2 text-[15px] text-slate-700">{k.summary[lang]}</p>
         {k.dates && (
-          <dl className="mt-3 grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
+          <dl className="mt-3 grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {k.dates.map((d) => (
               <div key={d.label.en} className="flex justify-between gap-2 rounded-lg bg-white px-3 py-1.5 ring-1 ring-emerald-100">
                 <dt className="text-slate-600">{d.label[lang]}</dt>
@@ -963,12 +964,13 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
         </a>
       </section>
 
-      <div className="mt-4">
+      <div>
         <KitChecklist lang={lang} storeKey={k.slug} items={items} />
       </div>
+      </div>
 
-      <section className="mt-6">
-        <h2 className="text-xl font-bold">🛠️ {bn ? "ফাইলগুলো এখানেই তৈরি করুন" : "Prepare your files right here"}</h2>
+      <section className="mt-6 lg:mt-10">
+        <h2 className="text-xl font-bold lg:text-2xl">🛠️ {bn ? "ফাইলগুলো এখানেই তৈরি করুন" : "Prepare your files right here"}</h2>
         <p className="mb-3 text-sm text-slate-500">
           {bn ? "প্রতিটি ফাইল ডাউনলোড করলে নিচের “আমার ফাইল”-এ জমা হবে — শেষে একসাথে ZIP নিন। সব কাজ আপনার ফোনেই।" : "Every file you download is also collected in “My files” below — grab them all as one ZIP at the end. Everything stays on your phone."}
         </p>
@@ -998,7 +1000,7 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
 
       <ShareBar lang={lang} title={h1} url={absUrl(lang, k.slug)} />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
         <div className="min-w-0">
           <section className="prose-kagoj">
             <h2>{bn ? "আবেদনের ধাপ" : "How to apply"}</h2>

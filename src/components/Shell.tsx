@@ -6,7 +6,7 @@ export function Header({ lang, slug = "" }: { lang: Lang; slug?: string }) {
   const other: Lang = lang === "bn" ? "en" : "bn";
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2.5">
+      <div className="mx-auto flex max-w-5xl xl:max-w-6xl 2xl:max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8 py-2.5">
         <Link href={href(lang)} className="flex items-center gap-2 text-xl font-extrabold text-emerald-700">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-base text-white">ক</span>
           {SITE_NAME[lang]}
@@ -35,7 +35,7 @@ export function Header({ lang, slug = "" }: { lang: Lang; slug?: string }) {
 export function Footer({ lang }: { lang: Lang }) {
   return (
     <footer className="mt-16 border-t border-slate-200 bg-slate-50">
-      <div className="mx-auto max-w-5xl px-4 py-8 text-sm text-slate-600">
+      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-7xl px-4 sm:px-6 lg:px-8 py-8 text-sm text-slate-600">
         {SPONSOR && (
           <a href={SPONSOR.url} rel="sponsored noopener" target="_blank" className="mb-6 block rounded-xl bg-white p-4 ring-1 ring-slate-200">
             <span className="text-xs uppercase tracking-wide text-slate-400">{ui.sponsor[lang]}</span>

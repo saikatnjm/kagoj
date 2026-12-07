@@ -70,7 +70,7 @@ export default function FileTray({ lang, zipName }: { lang: Lang; zipName: strin
 
   return (
     <div ref={root} className="no-print kg-up fixed inset-x-0 bottom-0 z-40 border-t border-emerald-200 bg-white/95 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur">
-      <div className="mx-auto max-w-5xl px-4 py-2.5">
+      <div className="mx-auto max-w-5xl xl:max-w-6xl 2xl:max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5">
         {open && (
           <ul className="kg-in mb-2 max-h-48 space-y-1 overflow-auto text-sm">
             {files.map((f) => (
