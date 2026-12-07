@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Script from "next/script";
 import "@/app/globals.css";
 import { fontBn, fontLatin } from "@/lib/fonts";
-import { asset, SITE_URL, type Lang } from "@/lib/site";
+import { asset, GSC_VERIFICATION, SITE_URL, type Lang } from "@/lib/site";
 
 /** Shared <html> shell for the two root layouts (bn at /, en at /en/). */
 export default function RootLayout({ lang, children }: { lang: Lang; children: ReactNode }) {
@@ -25,7 +25,7 @@ export function baseMetadata(lang: Lang): import("next").Metadata {
     manifest: asset("/manifest.webmanifest"),
     icons: { icon: asset("/icon.svg"), apple: asset("/apple-icon.png") },
     formatDetection: { telephone: false },
-    ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } } : {}),
+    ...(GSC_VERIFICATION ? { verification: { google: GSC_VERIFICATION } } : {}),
   };
 }
 

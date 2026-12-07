@@ -26,3 +26,6 @@ export function absUrl(lang: Lang, slug = ""): string {
 export function asset(p: string): string {
   return BASE_PATH + p;
 }
+
+/** Google Search Console HTML-tag verification for https://kagoj.pages.dev (public by design). */
+export const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION || "276Sv_IONvRZdVlnNPs99A_nGS5O3Sn4w9RyAmufPQA";

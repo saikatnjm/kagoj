@@ -26,7 +26,7 @@ npm run build      # static export → out/
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Absolute site URL used in canonical links, sitemap, JSON-LD (no trailing slash) | `https://kagoj.pages.dev` |
 | `BASE_PATH` | Sub-path when served from `https://<user>.github.io/<repo>/` | empty |
-| `NEXT_PUBLIC_GSC_VERIFICATION` | Google Search Console verification token | empty |
+| `NEXT_PUBLIC_GSC_VERIFICATION` | Google Search Console verification token (overrides the one in `src/lib/site.ts`) | token for kagoj.pages.dev |
 
 ## Deploy
 
