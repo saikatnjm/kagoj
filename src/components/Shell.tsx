@@ -12,6 +12,9 @@ export function Header({ lang, slug = "" }: { lang: Lang; slug?: string }) {
           {SITE_NAME[lang]}
         </Link>
         <nav className="ml-auto flex items-center gap-1 text-sm">
+          <Link href={href(lang, "updates")} className="rounded-lg px-2 py-2 font-semibold text-rose-700 hover:bg-rose-50 sm:px-3">
+            🔔 {lang === "bn" ? "আপডেট" : "Updates"}
+          </Link>
           <Link href={href(lang) + "#forms"} className="hidden rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 sm:block">
             {ui.forms[lang]}
           </Link>

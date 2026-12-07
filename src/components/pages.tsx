@@ -8,7 +8,7 @@ import { n, ui, type L10n } from "@/lib/i18n";
 import { absUrl, href, REPO_URL, SITE_NAME, SITE_URL, type Lang } from "@/lib/site";
 import { Footer, Header } from "./Shell";
 import { PresetTool, ToolRenderer } from "./ToolRenderer";
-import HomeSearch, { type SearchItem } from "./HomeSearch";
+import HomeSearch from "./HomeSearch";
 import ShareBar from "./ShareBar";
 import { GUIDES, getGuide, type Guide } from "@/data/guides";
 import { HUBS, getHub, type Hub } from "@/data/hubs";
@@ -16,6 +16,8 @@ import { KITS, getKit, type Kit } from "@/data/kits";
 import FileTray from "./FileTray";
 import KitChecklist, { type CheckItem } from "./KitChecklist";
 import KitStatus from "./KitStatus";
+import LazyMount from "./LazyMount";
+import UpdatesBoard from "./UpdatesBoard";
 
 export { allSlugs } from "@/data/routes";
 
@@ -67,6 +69,15 @@ export function slugMeta(slug: string, lang: Lang): Metadata {
   if (h) return meta(lang, slug, h.title[lang], h.desc[lang]);
   const g = getGuide(slug);
   if (g) return meta(lang, slug, g.title[lang], g.desc[lang]);
+  if (slug === "updates")
+    return meta(
+      lang,
+      slug,
+      lang === "bn" ? "সার্কুলার ও ভর্তির নোটিশ — অফিসিয়াল সাইট থেকে, ফোনে অ্যালার্ট (ফ্রি)" : "Circulars & admission notices — from official sites, phone alerts (free)",
+      lang === "bn"
+        ? "বিসিএস, প্রাথমিক শিক্ষক, কারিগরি বোর্ড, বিইউপি, রাবি, রুয়েটসহ অফিসিয়াল সাইটের নতুন নোটিশ প্রতি ১৫ মিনিটে দেখা হয়। এক ট্যাপে ফোনে অ্যালার্ট — বিজ্ঞাপন নেই, সাইন-আপ নেই।"
+        : "New notices from official sites — BCS, primary teacher, technical board, BUP, RU, RUET — checked every 15 minutes. One-tap phone alerts — no ads, no sign-up.",
+    );
   if (slug === "about")
     return meta(lang, slug, lang === "bn" ? "আমাদের সম্পর্কে ও প্রাইভেসি" : "About & privacy", lang === "bn" ? "কাগজ কীভাবে কাজ করে, কেন ফাইল আপলোড হয় না, এবং মাপগুলো কোথা থেকে নেওয়া।" : "How Kagoj works, why files are never uploaded, and where the specs come from.");
   return {};
@@ -335,12 +346,12 @@ function photoSteps(lang: Lang, p: Preset): string[] {
 
 // ─────────────── Pages ───────────────
 const QUICK: { slug: string; icon: string; bg: string; bn: string; en: string }[] = [
+  { slug: "updates", icon: "🔔", bg: "bg-rose-100", bn: "সার্কুলার ও ভর্তি", en: "Notices & alerts" },
   { slug: "photo-signature-resize", icon: "🖼️", bg: "bg-emerald-100", bn: "ছবি রিসাইজ", en: "Resize photo" },
   { slug: "compress-image", icon: "🗜️", bg: "bg-sky-100", bn: "ছবি KB কমান", en: "Shrink image" },
   { slug: "image-to-pdf", icon: "📄", bg: "bg-rose-100", bn: "ছবি → পিডিএফ", en: "Image → PDF" },
   { slug: "compress-pdf", icon: "📉", bg: "bg-amber-100", bn: "পিডিএফ ছোট", en: "Shrink PDF" },
   { slug: "document-scanner", icon: "📷", bg: "bg-violet-100", bn: "ফোনে স্ক্যান", en: "Scan" },
-  { slug: "pdf-merge", icon: "🧩", bg: "bg-orange-100", bn: "পিডিএফ যুক্ত", en: "Merge PDF" },
   { slug: "application-letter", icon: "✉️", bg: "bg-teal-100", bn: "দরখাস্ত", en: "Letter" },
   { slug: "cv-maker", icon: "📋", bg: "bg-indigo-100", bn: "সিভি/বায়োডাটা", en: "CV maker" },
   { slug: "bangla-typing", icon: "⌨️", bg: "bg-lime-100", bn: "বাংলা টাইপ", en: "Bangla typing" },
@@ -378,12 +389,6 @@ export function HomePage({ lang }: { lang: Lang }) {
   const bn = lang === "bn";
   const cats = Object.keys(CATEGORIES) as Category[];
   const groups = Object.keys(TOOL_GROUPS) as ToolGroup[];
-  const items: SearchItem[] = [
-    ...PRESETS.map((p) => ({ href: href(lang, p.slug), icon: CAT_ICON[p.category], name: p.name[lang], hay: [p.name.bn, p.name.en, p.slug, ...p.keywords].join(" ").toLowerCase() })),
-    ...TOOLS.map((t) => ({ href: href(lang, t.slug), icon: t.icon, name: t.name[lang], hay: [t.name.bn, t.name.en, t.slug, ...t.keywords].join(" ").toLowerCase() })),
-    ...HUBS.map((h) => ({ href: href(lang, h.slug), icon: h.icon, name: h.name[lang], hay: [h.name.bn, h.name.en, h.slug, ...h.keywords].join(" ").toLowerCase() })),
-    ...GUIDES.map((g) => ({ href: href(lang, g.slug), icon: g.icon, name: g.name[lang], hay: [g.name.bn, g.name.en, g.slug, ...g.keywords].join(" ").toLowerCase() })),
-  ];
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -421,7 +426,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             ? "চাকরি, ভর্তি, ভিসার ছবি-স্বাক্ষর ঠিক মাপে · পিডিএফ বানানো ও ছোট করা · দরখাস্ত, সিভি · বাংলা টাইপ · জমির হিসাব — দোকানে যেতে হবে না।"
             : "Exact-size photos & signatures for jobs, admission, visas · make & shrink PDFs · letters, CVs · Bangla typing · land maths — no computer shop needed."}
         </p>
-        <HomeSearch lang={lang} items={items} />
+        <HomeSearch lang={lang} />
         <p className="mt-3 text-xs font-medium text-emerald-700 sm:text-sm">🔒 {ui.privacy[lang]}</p>
       </section>
 
@@ -555,6 +560,7 @@ export function SlugPage({ slug, lang }: { slug: string; lang: Lang }) {
   const g = getGuide(slug);
   if (g) return <GuidePage g={g} lang={lang} />;
   if (slug === "about") return <AboutPage lang={lang} />;
+  if (slug === "updates") return <UpdatesPage lang={lang} />;
   notFound();
 }
 
@@ -985,13 +991,21 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
                   {title}
                 </h3>
                 {t.kind === "tool" && <p className="mb-2 text-sm text-slate-600">{t.why[lang]}</p>}
-                {t.kind === "preset" && p && !p.infoOnly && <PresetTool lang={lang} photo={p.photo} signature={p.signature} slug={p.slug} />}
+                {t.kind === "preset" && p && !p.infoOnly && (
+                  <LazyMount>
+                    <PresetTool lang={lang} photo={p.photo} signature={p.signature} slug={p.slug} />
+                  </LazyMount>
+                )}
                 {t.kind === "preset" && p && !p.infoOnly && (
                   <div className="mt-2 text-sm">
                     <SpecTable lang={lang} p={p} />
                   </div>
                 )}
-                {tp && <ToolRenderer tool={tp.tool} lang={lang} params={{ ...(tp.params ?? {}), ...(t.kind === "tool" ? t.params ?? {} : {}) }} slug={k.slug} />}
+                {tp && (
+                  <LazyMount>
+                    <ToolRenderer tool={tp.tool} lang={lang} params={{ ...(tp.params ?? {}), ...(t.kind === "tool" ? t.params ?? {} : {}) }} slug={k.slug} />
+                  </LazyMount>
+                )}
               </li>
             );
           })}
@@ -1097,6 +1111,24 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
       </div>
       <div className="h-20" aria-hidden />
       <FileTray lang={lang} zipName={`kagoj-${k.slug}`} />
+    </Page>
+  );
+}
+
+// ─────────────── Updates (live notices + alerts) ───────────────
+function UpdatesPage({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  return (
+    <Page lang={lang} slug="updates">
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name: bn ? "আপডেট" : "Updates", slug: "updates" }])} />
+      <Crumbs lang={lang} items={[{ name: bn ? "আপডেট" : "Updates" }]} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{bn ? "🔔 সার্কুলার ও ভর্তির আপডেট" : "🔔 Circulars & admission notices"}</h1>
+      <p className="mb-5 mt-2 max-w-3xl text-slate-600">
+        {bn
+          ? "অফিসিয়াল সাইটগুলো আমরা প্রতি ১৫ মিনিটে দেখি। নতুন নোটিশ এলে এখানে “নতুন” চিহ্নসহ দেখাবে — আর 🔔 চাপলে আপনার ফোনে নোটিফিকেশন যাবে। ফ্রি, বিজ্ঞাপন নেই, সাইন-আপ নেই।"
+          : "We check the official sites every 15 minutes. New notices show here marked “NEW” — tap 🔔 and you'll get a phone notification. Free, no ads, no sign-up."}
+      </p>
+      <UpdatesBoard lang={lang} />
     </Page>
   );
 }

@@ -81,6 +81,10 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 
 **Application kits (phase 1):** DU 2026-27, GST 2026-27, MBBS/BDS 2026-27, BCS (latest circular) and e-Passport. Each kit upgrades its existing page in place: session/dates, eligibility, a tick-off checklist, the tools to make every file on the same page, steps, common mistakes, fees and sources. A "My files" tray collects every download for one ZIP. Data in `src/data/kits.ts`; research in `kits-phase1.md`.
 
+**Updates & alerts (`/updates/`):** a free Cloudflare Worker (`workers/watch`, README there) checks a short list of official notice pages every 15 minutes and shows new notices; visitors can tap 🔔 for a Web Push. Writes only on change, edge-cached status, no polling.
+
+**Lighter pages:** kit tools load only when scrolled into view (`LazyMount`), the home search index is fetched on first focus (`/search-bn.json`), and the install card loads when the browser is idle.
+
 **Hubs:** one table per category with every form's photo/signature spec (`src/data/hubs.ts`; rows generated from presets).
 
 **Maker signature:** the browser console prints the maker's ASCII name, a sloth, links to GitHub and Buy Me a Coffee (`src/lib/console-signature.ts`, `AUTHOR` in `src/lib/site.ts`); the footer has a small coffee link.

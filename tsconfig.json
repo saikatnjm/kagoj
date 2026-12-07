@@ -38,6 +38,7 @@
     "**/*.mts"
   ],
   "exclude": [
+    "workers",
     "node_modules"
   ]
 }

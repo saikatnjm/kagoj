@@ -1,0 +1,19 @@
+# Kagoj "updates" Worker: checks official notice pages, serves /status, sends Web Push alerts.
+# Free plan. Deploy from this folder: npx wrangler deploy (see README.md here).
+name = "kagoj-watch"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+keep_vars = true
+
+[triggers]
+# every 15 minutes: check pages, then send any alerts (96 runs a day, free plan)
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kagoj-watch"
+database_id = "9d821819-3236-4255-a5ff-f2d7355c82ea"
+
+[vars]
+VAPID_PUBLIC_KEY = "BO4fbfWDLzYfuUqlLB2IEDM2hVnjC9QfhBcFKFdOw5RE_6ZNxxDvTLlbFUWeJ-x-U94n82TAwN8yvdIZ4u89eOg"
+# VAPID_PRIVATE_JWK is a secret: npx wrangler secret put VAPID_PRIVATE_JWK

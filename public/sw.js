@@ -34,3 +34,28 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(req).then((hit) => hit || caches.match(new URL("./", self.registration.scope).href))),
   );
 });
+
+// Web Push from the updates Worker: { title, body, url }
+self.addEventListener("push", (e) => {
+  let d = {};
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch {
+    d = { body: e.data && e.data.text() };
+  }
+  const scope = self.registration.scope;
+  e.waitUntil(
+    self.registration.showNotification(d.title || "কাগজ — নতুন আপডেট", {
+      body: d.body || "",
+      icon: new URL("icon-192.png", scope).href,
+      badge: new URL("icon-192.png", scope).href,
+      data: { url: d.url || new URL("updates/", scope).href },
+      tag: d.url || "kagoj-update",
+    }),
+  );
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  e.waitUntil(self.clients.openWindow(url));
+});
