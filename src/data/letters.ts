@@ -224,4 +224,47 @@ export const LETTERS: LetterTemplate[] = [
             date: `Date: ${f(v, "date")}`,
           },
   },
+  {
+    id: "authorization",
+    name: { bn: "অনুমতিপত্র / ক্ষমতাপত্র (Authorization letter)", en: "Authorization letter" },
+    fields: [
+      { k: "to", bn: "প্রাপক (অফিস/কর্মকর্তা)", en: "To (office/officer)", ph: { bn: "উপপরিচালক, বিভাগীয় পাসপোর্ট ও ভিসা অফিস", en: "The Deputy Director, Regional Passport Office" } },
+      { k: "task", bn: "কোন কাজের জন্য", en: "For what", ph: { bn: "আমার পাসপোর্ট সংগ্রহ", en: "collecting my passport" } },
+      { k: "ref", bn: "আবেদন/রেফারেন্স নম্বর", en: "Application/reference number" },
+      { k: "rep", bn: "প্রতিনিধির নাম", en: "Representative's name" },
+      { k: "relation", bn: "সম্পর্ক", en: "Relationship", ph: { bn: "ভাই", en: "brother" } },
+      { k: "repnid", bn: "প্রতিনিধির এনআইডি নম্বর", en: "Representative's NID number" },
+      { k: "mynid", bn: "আপনার এনআইডি/পাসপোর্ট নম্বর", en: "Your NID/passport number" },
+      { k: "phone", bn: "আপনার মোবাইল", en: "Your mobile" },
+      ...commonSign,
+    ],
+    render: (v, lang) =>
+      lang === "bn"
+        ? {
+            to: ["বরাবর", f(v, "to")],
+            subject: `${f(v, "task")}-এর জন্য প্রতিনিধি নিয়োগের অনুমতিপত্র।`,
+            salutation: "জনাব,",
+            body: [
+              `আমি ${f(v, "name")} (এনআইডি/পাসপোর্ট নং: ${f(v, "mynid")}), বিশেষ কারণে নিজে উপস্থিত হতে না পারায় আমার ${f(v, "relation")} ${f(v, "rep")} (এনআইডি নং: ${f(v, "repnid")})-কে ${f(v, "task")}-এর জন্য আমার পক্ষে প্রতিনিধি হিসেবে মনোনীত করছি। আবেদন/রেফারেন্স নম্বর: ${f(v, "ref")}।`,
+              "তাঁর স্বাক্ষর নিচে সত্যায়িত করা হলো। অনুগ্রহপূর্বক তাঁর নিকট উক্ত কাজটি সম্পন্ন/হস্তান্তর করার জন্য অনুরোধ করছি।",
+              `প্রতিনিধির স্বাক্ষর: ____________________`,
+            ],
+            closing: "বিনীত,",
+            sign: [f(v, "name"), `মোবাইল: ${f(v, "phone")}`],
+            date: `তারিখ: ${f(v, "date")}`,
+          }
+        : {
+            to: ["To", f(v, "to")],
+            subject: `Authorization letter for ${f(v, "task")}.`,
+            salutation: "Dear Sir/Madam,",
+            body: [
+              `I, ${f(v, "name")} (NID/passport no. ${f(v, "mynid")}), am unable to attend in person and hereby authorize my ${f(v, "relation")}, ${f(v, "rep")} (NID no. ${f(v, "repnid")}), to act on my behalf for ${f(v, "task")}. Application/reference number: ${f(v, "ref")}.`,
+              "Their signature is attested below. Kindly complete/hand over the matter to them.",
+              "Representative's signature: ____________________",
+            ],
+            closing: "Sincerely,",
+            sign: [f(v, "name"), `Mobile: ${f(v, "phone")}`],
+            date: `Date: ${f(v, "date")}`,
+          },
+  },
 ];

@@ -339,6 +339,19 @@ export const MORE_TOOLS: ToolPage[] = [
     keywords: ["নাগরিকত্ব সনদ", "চারিত্রিক সনদ", "citizenship certificate", "character certificate"],
   }),
 
+  v({
+    slug: "authorization-letter",
+    tool: "letter",
+    group: "write",
+    icon: "🤝",
+    params: { template: "authorization" },
+    name: { bn: "অনুমতিপত্র (Authorization letter)", en: "Authorization letter" },
+    title: { bn: "অনুমতিপত্র / ক্ষমতাপত্র লেখার নিয়ম — পাসপোর্ট, পিসিসি, কাগজ সংগ্রহ (PDF)", en: "Authorization Letter format — passport, PCC, document collection (PDF)" },
+    h1: { bn: "অনুমতিপত্র (Authorization letter) লিখুন", en: "Write an authorization letter" },
+    desc: { bn: "নিজে যেতে না পারলে পাসপোর্ট, পুলিশ ক্লিয়ারেন্স বা কোনো কাগজ সংগ্রহের জন্য প্রতিনিধি মনোনয়নের অনুমতিপত্র — ঘর পূরণ করে প্রিন্ট বা PDF।", en: "Authorize someone to collect your passport, police clearance or documents when you can't go — fill in and print or save PDF." },
+    keywords: ["authorization letter", "অনুমতিপত্র", "ক্ষমতাপত্র", "authority letter", "passport collect"],
+  }),
+
   /* ── Biodata ── */
   {
     slug: "cv-maker",

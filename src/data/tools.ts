@@ -56,25 +56,27 @@ export const TOOL_GROUPS: Record<ToolGroup, L10n> = {
   text: { bn: "লেখা ও হিসাব", en: "Text & numbers" },
 };
 
-const kbVariants = [20, 30, 50, 100, 200, 300, 500].map(
+const lbl = (kb: number) => (kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`);
+
+const kbVariants = [20, 30, 50, 100, 150, 200, 300, 500, 600, 1000, 2000].map(
   (kb): ToolPage => ({
-    slug: `compress-image-to-${kb}kb`,
+    slug: kb >= 1000 ? `compress-image-to-${kb / 1000}mb` : `compress-image-to-${kb}kb`,
     tool: "compress",
     group: "image",
     icon: "🗜️",
     variant: true,
     params: { kb },
-    name: { bn: `ছবি ${B(kb)} KB করুন`, en: `Compress image to ${kb} KB` },
+    name: { bn: `ছবি ${B(lbl(kb))} করুন`, en: `Compress image to ${lbl(kb)}` },
     title: {
-      bn: `ছবি ${B(kb)} KB-এর নিচে করুন — ফ্রি, অনলাইন, আপলোড ছাড়া`,
-      en: `Compress Image to ${kb} KB — free, no upload`,
+      bn: `ছবি ${B(lbl(kb))}-এর নিচে করুন — ফ্রি, অনলাইন, আপলোড ছাড়া`,
+      en: `Compress Image to ${lbl(kb)} — free, no upload`,
     },
-    h1: { bn: `ছবির সাইজ ${B(kb)} KB-এর নিচে আনুন`, en: `Compress a photo to under ${kb} KB` },
+    h1: { bn: `ছবির সাইজ ${B(lbl(kb))}-এর নিচে আনুন`, en: `Compress a photo to under ${lbl(kb)}` },
     desc: {
-      bn: `যেকোনো ছবি (JPG/PNG) ${B(kb)} KB-এর নিচে করুন ভালো কোয়ালিটি রেখে। চাকরি, ভর্তি, ভিসা ফর্মের জন্য। সব কাজ আপনার ফোনেই — ছবি আপলোড হয় না।`,
-      en: `Shrink any JPG/PNG to under ${kb} KB while keeping the best quality possible. For job, admission and visa forms. Runs on your phone — nothing is uploaded.`,
+      bn: `যেকোনো ছবি (JPG/PNG) ${B(lbl(kb))}-এর নিচে করুন ভালো কোয়ালিটি রেখে। চাকরি, ভর্তি, ভিসা ফর্মের জন্য। সব কাজ আপনার ফোনেই — ছবি আপলোড হয় না।`,
+      en: `Shrink any JPG/PNG to under ${lbl(kb)} while keeping the best quality possible. For job, admission and visa forms. Runs on your phone — nothing is uploaded.`,
     },
-    keywords: [`${kb}kb`, `${kb} kb`, "compress", "ছবি ছোট", "kb কমানো"],
+    keywords: [`${kb}kb`, `${kb} kb`, lbl(kb).toLowerCase(), "compress", "ছবি ছোট", "kb কমানো"],
   }),
 );
 
@@ -83,6 +85,7 @@ const pdfVariants = [
   { kb: 200, label: "200 KB" },
   { kb: 300, label: "300 KB" },
   { kb: 500, label: "500 KB" },
+  { kb: 600, label: "600 KB" },
   { kb: 1000, label: "1 MB" },
   { kb: 2000, label: "2 MB" },
 ].map(

@@ -10,6 +10,8 @@ import { Footer, Header } from "./Shell";
 import { PresetTool, ToolRenderer } from "./ToolRenderer";
 import HomeSearch, { type SearchItem } from "./HomeSearch";
 import ShareBar from "./ShareBar";
+import { GUIDES, getGuide, type Guide } from "@/data/guides";
+import { HUBS, getHub, type Hub } from "@/data/hubs";
 
 export { allSlugs } from "@/data/routes";
 
@@ -43,8 +45,10 @@ export function homeMeta(lang: Lang): Metadata {
   return meta(
     lang,
     "",
-    lang === "bn" ? "ছবি, স্বাক্ষর ও ডকুমেন্ট রিসাইজ — সব বাংলাদেশি ফর্মের জন্য, ফ্রি" : "Photo, signature & document resizer for every Bangladeshi form — free",
-    ui.tagline[lang] + ". " + ui.privacy[lang] + ".",
+    lang === "bn" ? "ছবি-স্বাক্ষর রিসাইজ, পিডিএফ, দরখাস্ত, বাংলা টাইপ — সব কাগজপত্রের ফ্রি টুল" : "Photo & signature resizer, PDF, letters, Bangla typing — free paperwork tools for Bangladesh",
+    lang === "bn"
+      ? "চাকরি, ভর্তি ও ভিসার ছবি-স্বাক্ষর ঠিক মাপে, ছবি KB কমানো, পিডিএফ বানানো ও ছোট করা, দরখাস্ত ও সিভি, বাংলা টাইপ, ছবি থেকে লেখা, জমির হিসাব — ফোনেই, ফ্রি। " + ui.privacy[lang] + "।"
+      : "Exact-size photos & signatures for jobs, admission and visas, shrink images, make and compress PDFs, letters and CVs, Bangla typing, OCR, land maths — free on your phone. " + ui.privacy[lang] + ".",
   );
 }
 
@@ -53,6 +57,10 @@ export function slugMeta(slug: string, lang: Lang): Metadata {
   if (p) return meta(lang, slug, p.title[lang], p.desc[lang]);
   const t = getTool(slug);
   if (t) return meta(lang, slug, t.title[lang], t.desc[lang]);
+  const h = getHub(slug);
+  if (h) return meta(lang, slug, h.title[lang], h.desc[lang]);
+  const g = getGuide(slug);
+  if (g) return meta(lang, slug, g.title[lang], g.desc[lang]);
   if (slug === "about")
     return meta(lang, slug, lang === "bn" ? "আমাদের সম্পর্কে ও প্রাইভেসি" : "About & privacy", lang === "bn" ? "কাগজ কীভাবে কাজ করে, কেন ফাইল আপলোড হয় না, এবং মাপগুলো কোথা থেকে নেওয়া।" : "How Kagoj works, why files are never uploaded, and where the specs come from.");
   return {};
@@ -320,61 +328,133 @@ function photoSteps(lang: Lang, p: Preset): string[] {
 }
 
 // ─────────────── Pages ───────────────
+const QUICK: { slug: string; icon: string; bg: string; bn: string; en: string }[] = [
+  { slug: "photo-signature-resize", icon: "🖼️", bg: "bg-emerald-100", bn: "ছবি রিসাইজ", en: "Resize photo" },
+  { slug: "compress-image", icon: "🗜️", bg: "bg-sky-100", bn: "ছবি KB কমান", en: "Shrink image" },
+  { slug: "image-to-pdf", icon: "📄", bg: "bg-rose-100", bn: "ছবি → পিডিএফ", en: "Image → PDF" },
+  { slug: "compress-pdf", icon: "📉", bg: "bg-amber-100", bn: "পিডিএফ ছোট", en: "Shrink PDF" },
+  { slug: "document-scanner", icon: "📷", bg: "bg-violet-100", bn: "ফোনে স্ক্যান", en: "Scan" },
+  { slug: "pdf-merge", icon: "🧩", bg: "bg-orange-100", bn: "পিডিএফ যুক্ত", en: "Merge PDF" },
+  { slug: "application-letter", icon: "✉️", bg: "bg-teal-100", bn: "দরখাস্ত", en: "Letter" },
+  { slug: "cv-maker", icon: "📋", bg: "bg-indigo-100", bn: "সিভি/বায়োডাটা", en: "CV maker" },
+  { slug: "bangla-typing", icon: "⌨️", bg: "bg-lime-100", bn: "বাংলা টাইপ", en: "Bangla typing" },
+  { slug: "bangla-ocr", icon: "🔍", bg: "bg-cyan-100", bn: "ছবি থেকে লেখা", en: "Image to text" },
+  { slug: "passport-photo-print", icon: "🖨️", bg: "bg-pink-100", bn: "ছবি প্রিন্ট", en: "Photo print" },
+  { slug: "nid-card-print", icon: "🪪", bg: "bg-yellow-100", bn: "এনআইডি প্রিন্ট", en: "NID print" },
+];
+
+function Tile({ lang, slug, icon, name, bg = "bg-slate-100" }: { lang: Lang; slug: string; icon: string; name: string; bg?: string }) {
+  return (
+    <Link href={href(lang, slug)} className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition hover:bg-white hover:shadow-md">
+      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl shadow-sm ring-1 ring-black/5 transition group-hover:scale-105 sm:h-16 sm:w-16 sm:text-3xl ${bg}`} aria-hidden>
+        {icon}
+      </span>
+      <span className="text-[13px] font-medium leading-tight text-slate-800 sm:text-sm">{name}</span>
+    </Link>
+  );
+}
+
+function MiniCard({ lang, slug, icon, name, sub }: { lang: Lang; slug: string; icon: string; name: string; sub?: string }) {
+  return (
+    <Link href={href(lang, slug)} className="group flex min-w-0 items-start gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-emerald-400">
+      <span className="text-lg" aria-hidden>
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold leading-snug text-slate-900 group-hover:text-emerald-700">{name}</span>
+        {sub && <span className="block truncate text-[11px] text-slate-500">{sub}</span>}
+      </span>
+    </Link>
+  );
+}
+
 export function HomePage({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
   const cats = Object.keys(CATEGORIES) as Category[];
   const groups = Object.keys(TOOL_GROUPS) as ToolGroup[];
   const items: SearchItem[] = [
     ...PRESETS.map((p) => ({ href: href(lang, p.slug), icon: CAT_ICON[p.category], name: p.name[lang], hay: [p.name.bn, p.name.en, p.slug, ...p.keywords].join(" ").toLowerCase() })),
     ...TOOLS.map((t) => ({ href: href(lang, t.slug), icon: t.icon, name: t.name[lang], hay: [t.name.bn, t.name.en, t.slug, ...t.keywords].join(" ").toLowerCase() })),
+    ...HUBS.map((h) => ({ href: href(lang, h.slug), icon: h.icon, name: h.name[lang], hay: [h.name.bn, h.name.en, h.slug, ...h.keywords].join(" ").toLowerCase() })),
+    ...GUIDES.map((g) => ({ href: href(lang, g.slug), icon: g.icon, name: g.name[lang], hay: [g.name.bn, g.name.en, g.slug, ...g.keywords].join(" ").toLowerCase() })),
   ];
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME[lang],
     url: absUrl(lang),
-    inLanguage: lang === "bn" ? "bn-BD" : "en",
+    inLanguage: bn ? "bn-BD" : "en",
     description: ui.tagline[lang],
   };
+  const chips = [
+    ...cats.map((c) => ({ id: `cat-${c}`, label: `${CAT_ICON[c]} ${CATEGORIES[c][lang]}` })),
+    ...groups.map((g) => ({ id: `grp-${g}`, label: TOOL_GROUPS[g][lang] })),
+    ...(GUIDES.length ? [{ id: "guides", label: bn ? "📘 কীভাবে করবেন" : "📘 How-to guides" }] : []),
+  ];
   return (
     <Page lang={lang}>
       <JsonLd data={ld} />
-      <section className="py-8 text-center sm:py-12">
-        <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
-          {lang === "bn" ? (
+      <section className="-mx-4 bg-gradient-to-b from-emerald-50 to-white px-4 pt-6 pb-4 text-center sm:pt-10">
+        <h1 className="text-[28px] font-extrabold leading-tight text-slate-900 sm:text-5xl">
+          {bn ? (
             <>
-              ফর্মের <span className="text-emerald-600">ছবি, স্বাক্ষর ও কাগজপত্র</span>
-              <br className="hidden sm:block" /> ঠিক মাপে — ফোনেই, ফ্রি
+              সব <span className="text-emerald-600">কাগজপত্রের কাজ</span> এক জায়গায়
+              <br />
+              <span className="text-xl font-bold text-slate-700 sm:text-3xl">ফোনেই, ফ্রি, আপলোড ছাড়া</span>
             </>
           ) : (
             <>
-              <span className="text-emerald-600">Photos, signatures & documents</span>
-              <br className="hidden sm:block" /> sized right for every BD form
+              All your <span className="text-emerald-600">paperwork tools</span> in one place
+              <br />
+              <span className="text-xl font-bold text-slate-700 sm:text-3xl">on your phone, free, no upload</span>
             </>
           )}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">
-          {lang === "bn"
-            ? "টেলিটক, বিসিএস, ভর্তি, ডিভি লটারি, ভিসা — ফর্ম বাছুন, ছবি দিন, ডাউনলোড করুন। দোকানে যেতে হবে না।"
-            : "Teletalk, BCS, admission, DV lottery, visas — pick the form, add a photo, download. No computer shop needed."}
+        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-lg">
+          {bn
+            ? "চাকরি, ভর্তি, ভিসার ছবি-স্বাক্ষর ঠিক মাপে · পিডিএফ বানানো ও ছোট করা · দরখাস্ত, সিভি · বাংলা টাইপ · জমির হিসাব — দোকানে যেতে হবে না।"
+            : "Exact-size photos & signatures for jobs, admission, visas · make & shrink PDFs · letters, CVs · Bangla typing · land maths — no computer shop needed."}
         </p>
         <HomeSearch lang={lang} items={items} />
-        <p className="mt-4 text-sm font-medium text-emerald-700">🔒 {ui.privacy[lang]}</p>
+        <p className="mt-3 text-xs font-medium text-emerald-700 sm:text-sm">🔒 {ui.privacy[lang]}</p>
       </section>
 
-      <section id="forms" className="scroll-mt-20">
-        <h2 className="mb-1 text-2xl font-bold">{ui.forms[lang]}</h2>
-        <p className="mb-4 text-sm text-slate-500">{lang === "bn" ? "প্রতিটি মাপ অফিসিয়াল সার্কুলার/ওয়েবসাইট থেকে যাচাই করা, সূত্রসহ।" : "Every spec is checked against the official circular or website, with the source shown."}</p>
+      <section aria-label={bn ? "জনপ্রিয় কাজ" : "Popular tasks"} className="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3">
+        {QUICK.map((q) => (
+          <Tile key={q.slug} lang={lang} slug={q.slug} icon={q.icon} name={q[lang]} bg={q.bg} />
+        ))}
+      </section>
+
+      <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={bn ? "বিভাগ" : "Sections"}>
+        {chips.map((c) => (
+          <a key={c.id} href={`#${c.id}`} className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-emerald-50 hover:ring-emerald-400">
+            {c.label}
+          </a>
+        ))}
+      </nav>
+
+      <section id="forms" className="mt-6 scroll-mt-20">
+        <h2 className="text-2xl font-bold">{bn ? "ফর্ম অনুযায়ী ছবি ও স্বাক্ষর" : "Photo & signature by form"}</h2>
+        <p className="mb-4 text-sm text-slate-500">{bn ? "প্রতিটি মাপ অফিসিয়াল সার্কুলার/ওয়েবসাইট থেকে যাচাই করা, সূত্রসহ।" : "Every spec is checked against the official circular or website, with the source shown."}</p>
         {cats.map((c) => {
           const list = PRESETS.filter((p) => p.category === c);
           if (!list.length) return null;
+          const hub = HUBS.find((h) => h.category === c);
           return (
-            <div key={c} className="mb-6">
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
-                {CAT_ICON[c]} {CATEGORIES[c][lang]}
-              </h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div key={c} id={`cat-${c}`} className="mb-6 scroll-mt-20">
+              <div className="mb-2 flex items-baseline justify-between gap-2">
+                <h3 className="font-bold text-slate-700">
+                  {CAT_ICON[c]} {CATEGORIES[c][lang]}
+                </h3>
+                {hub && (
+                  <Link href={href(lang, hub.slug)} className="shrink-0 text-sm font-medium text-emerald-700 hover:underline">
+                    {bn ? "সব মাপের তালিকা →" : "All sizes table →"}
+                  </Link>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {list.map((p) => (
-                  <Card key={p.slug} lang={lang} slug={p.slug} icon={CAT_ICON[c]} name={p.name[lang]} sub={presetSub(lang, p)} />
+                  <MiniCard key={p.slug} lang={lang} slug={p.slug} icon={CAT_ICON[c]} name={p.name[lang]} sub={presetSub(lang, p)} />
                 ))}
               </div>
             </div>
@@ -383,18 +463,34 @@ export function HomePage({ lang }: { lang: Lang }) {
       </section>
 
       <section id="tools" className="mt-10 scroll-mt-20">
-        <h2 className="mb-4 text-2xl font-bold">{ui.tools[lang]}</h2>
+        <h2 className="mb-4 text-2xl font-bold">{bn ? "সব টুল" : "All tools"}</h2>
         {groups.map((g) => (
-          <div key={g} className="mb-6">
-            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{TOOL_GROUPS[g][lang]}</h3>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div key={g} id={`grp-${g}`} className="mb-6 scroll-mt-20">
+            <h3 className="mb-2 font-bold text-slate-700">{TOOL_GROUPS[g][lang]}</h3>
+            <div className="grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3">
               {TOOLS.filter((t) => t.group === g && !t.variant).map((t) => (
-                <Card key={t.slug} lang={lang} slug={t.slug} icon={t.icon} name={t.name[lang]} />
+                <Tile key={t.slug} lang={lang} slug={t.slug} icon={t.icon} name={t.name[lang]} />
               ))}
             </div>
           </div>
         ))}
-        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      </section>
+
+      {GUIDES.length > 0 && (
+        <section id="guides" className="mt-10 scroll-mt-20">
+          <h2 className="text-2xl font-bold">{bn ? "কীভাবে করবেন — অফিসিয়াল নিয়ম" : "How-to guides — official rules"}</h2>
+          <p className="mb-4 text-sm text-slate-500">{bn ? "সরকারি ওয়েবসাইট থেকে নেওয়া ধাপ ও কাগজপত্রের তালিকা, সূত্রসহ।" : "Steps and document lists from official government sites, with sources."}</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {GUIDES.map((g) => (
+              <MiniCard key={g.slug} lang={lang} slug={g.slug} icon={g.icon} name={g.name[lang]} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-10">
+        <h2 className="mb-3 text-lg font-bold">{bn ? "মানুষ যা খোঁজে" : "Popular searches"}</h2>
+        <div className="flex flex-wrap gap-2 text-sm">
           {TOOLS.filter((t) => t.variant).map((t) => (
             <Link key={t.slug} href={href(lang, t.slug)} className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-emerald-100">
               {t.name[lang]}
@@ -403,16 +499,18 @@ export function HomePage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="mt-12 grid gap-4 sm:grid-cols-3">
+      <section className="mt-12 grid gap-3 sm:grid-cols-3">
         {[
-          { i: "🔒", t: lang === "bn" ? "১০০% প্রাইভেট" : "100% private", d: lang === "bn" ? "এনআইডি, সার্টিফিকেট, ছবি — কিছুই সার্ভারে যায় না। সব কাজ আপনার ডিভাইসে।" : "NID, certificates, photos — nothing goes to a server. Everything runs on your device." },
-          { i: "✅", t: lang === "bn" ? "সঠিক মাপ, সূত্রসহ" : "Correct specs, with sources", d: lang === "bn" ? "প্রতিটি ফর্মের মাপ অফিসিয়াল উৎস থেকে যাচাই করা এবং তারিখসহ উল্লেখ করা।" : "Every form's spec is checked against the official source and dated." },
-          { i: "⚡", t: lang === "bn" ? "দ্রুত ও হালকা" : "Fast & light", d: lang === "bn" ? "সাধারণ ফোনে, ধীর নেটেও চলে। একবার খুললে অফলাইনেও কাজ করে।" : "Runs on basic phones and slow networks. Works offline after the first visit." },
+          { i: "🔒", t: bn ? "১০০% প্রাইভেট" : "100% private", d: bn ? "এনআইডি, সার্টিফিকেট, ছবি — কিছুই সার্ভারে যায় না। সব কাজ আপনার ডিভাইসে।" : "NID, certificates, photos — nothing goes to a server. Everything runs on your device." },
+          { i: "✅", t: bn ? "সঠিক মাপ, সূত্রসহ" : "Correct specs, with sources", d: bn ? "প্রতিটি ফর্মের মাপ অফিসিয়াল উৎস থেকে যাচাই করা এবং তারিখসহ উল্লেখ করা।" : "Every form's spec is checked against the official source and dated." },
+          { i: "⚡", t: bn ? "দ্রুত ও হালকা" : "Fast & light", d: bn ? "সাধারণ ফোনে, ধীর নেটেও চলে। একবার খুললে অফলাইনেও কাজ করে।" : "Runs on basic phones and slow networks. Works offline after the first visit." },
         ].map((f) => (
-          <div key={f.t} className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
+          <div key={f.t} className="flex gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
             <p className="text-2xl">{f.i}</p>
-            <p className="mt-2 font-bold">{f.t}</p>
-            <p className="mt-1 text-sm text-slate-600">{f.d}</p>
+            <div>
+              <p className="font-bold">{f.t}</p>
+              <p className="mt-1 text-sm text-slate-600">{f.d}</p>
+            </div>
           </div>
         ))}
       </section>
@@ -429,6 +527,10 @@ export function SlugPage({ slug, lang }: { slug: string; lang: Lang }) {
   if (p) return <PresetPage p={p} lang={lang} />;
   const t = getTool(slug);
   if (t) return <ToolPageView t={t} lang={lang} />;
+  const h = getHub(slug);
+  if (h) return <HubPage h={h} lang={lang} />;
+  const g = getGuide(slug);
+  if (g) return <GuidePage g={g} lang={lang} />;
   if (slug === "about") return <AboutPage lang={lang} />;
   notFound();
 }
@@ -443,7 +545,7 @@ function PresetPage({ p, lang }: { p: Preset; lang: Lang }) {
       {!p.infoOnly && <JsonLd data={appLd(lang, p.slug, p.h1[lang], p.desc[lang])} />}
       {steps.length > 0 && <JsonLd data={howToLd(lang, p.h1[lang], steps)} />}
       <JsonLd data={faqLd(lang, faq)} />
-      <Crumbs lang={lang} items={[{ name: CATEGORIES[p.category][lang], slug: "" }, { name: p.name[lang] }]} />
+      <Crumbs lang={lang} items={[{ name: CATEGORIES[p.category][lang], slug: HUBS.find((x) => x.category === p.category)?.slug ?? "" }, { name: p.name[lang] }]} />
       <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{p.h1[lang]}</h1>
       <p className="mb-4 mt-2 text-slate-600">{p.desc[lang]}</p>
       <TrustBar lang={lang} />
@@ -572,6 +674,220 @@ function AboutPage({ lang }: { lang: Lang }) {
           </a>
         </p>
       </article>
+    </Page>
+  );
+}
+
+// ─────────────── Hub & guide pages ───────────────
+function specCell(lang: Lang, s?: Spec): string {
+  if (!s) return "—";
+  const kb = s.maxKB ? ` · ≤${n(s.maxKB, lang)} KB` : "";
+  return `${n(s.width, lang)}×${n(s.height, lang)}${kb}${s.exact ? (lang === "bn" ? " (ঠিক)" : " (exact)") : ""}`;
+}
+
+function HubPage({ h, lang }: { h: Hub; lang: Lang }) {
+  const bn = lang === "bn";
+  const list = PRESETS.filter((p) => p.category === h.category && !p.infoOnly);
+  const faq = [...h.faq, ...GENERIC_FAQ.slice(0, 1)];
+  const others = HUBS.filter((x) => x.slug !== h.slug);
+  return (
+    <Page lang={lang} slug={h.slug}>
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name: h.name[lang], slug: h.slug }])} />
+      <JsonLd data={faqLd(lang, faq)} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: h.h1[lang],
+          itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absUrl(lang, p.slug), name: p.name[lang] })),
+        }}
+      />
+      <Crumbs lang={lang} items={[{ name: h.name[lang] }]} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{h.h1[lang]}</h1>
+      <p className="mb-4 mt-2 text-slate-600">{h.intro[lang]}</p>
+      <TrustBar lang={lang} />
+      <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-slate-200">
+        <table className="w-full min-w-[560px] bg-white text-sm">
+          <thead className="bg-slate-50 text-left text-slate-600">
+            <tr>
+              <th className="px-3 py-2">{bn ? "ফর্ম" : "Form"}</th>
+              <th className="px-3 py-2">{ui.photo[lang]} (px)</th>
+              <th className="px-3 py-2">{ui.signature[lang]} (px)</th>
+              <th className="px-3 py-2">{ui.background[lang]}</th>
+              <th className="px-3 py-2"></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {list.map((p) => (
+              <tr key={p.slug} className="align-top">
+                <td className="px-3 py-2 font-medium">
+                  <Link href={href(lang, p.slug)} className="text-emerald-700 hover:underline">
+                    {p.name[lang]}
+                  </Link>
+                </td>
+                <td className="px-3 py-2 tabular-nums">{specCell(lang, p.photo)}</td>
+                <td className="px-3 py-2 tabular-nums">{specCell(lang, p.signature)}</td>
+                <td className="px-3 py-2">{p.photo?.bg === "white" ? (bn ? "সাদা" : "White") : p.photo?.bg === "white-offwhite" ? (bn ? "সাদা/অফ-হোয়াইট" : "White/off-white") : "—"}</td>
+                <td className="px-3 py-2">
+                  <Link href={href(lang, p.slug)} className="whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                    {bn ? "বানান →" : "Make →"}
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        {bn ? "— = সূত্রে উল্লেখ নেই। প্রতিটি সারির সূত্র ফর্মের পাতায় দেওয়া আছে। আবেদনের আগে নিজের সার্কুলার মিলিয়ে নিন।" : "— = not stated by the source. Each row's source is on the form's page. Always check your own circular before applying."}
+      </p>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+        <Faq lang={lang} faq={faq} />
+        <aside>
+          <h2 className="mb-3 text-lg font-bold">{ui.related[lang]}</h2>
+          <div className="grid gap-2">
+            {others.map((o) => (
+              <Card key={o.slug} lang={lang} slug={o.slug} icon={o.icon} name={o.name[lang]} />
+            ))}
+            {["photo-signature-resize", "photo-background-white", "compress-image"].map((s) => {
+              const t = getTool(s);
+              return t ? <Card key={s} lang={lang} slug={s} icon={t.icon} name={t.name[lang]} /> : null;
+            })}
+          </div>
+        </aside>
+      </div>
+    </Page>
+  );
+}
+
+function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
+  const bn = lang === "bn";
+  const faq = [...(g.faq ?? []), ...GENERIC_FAQ.slice(0, 1)];
+  const steps = g.lists.find((l) => l.ordered);
+  const others = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 6);
+  return (
+    <Page lang={lang} slug={g.slug}>
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name: g.name[lang], slug: g.slug }])} />
+      {steps && <JsonLd data={howToLd(lang, g.h1[lang], steps.items.map((i) => i[lang]))} />}
+      <JsonLd data={faqLd(lang, faq)} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: g.title[lang],
+          description: g.desc[lang],
+          inLanguage: bn ? "bn-BD" : "en",
+          dateModified: g.sources.map((s) => s.checkedOn).sort().at(-1) ?? "2026-12-07",
+          mainEntityOfPage: absUrl(lang, g.slug),
+          publisher: { "@type": "Organization", name: SITE_NAME[lang], url: absUrl(lang) },
+        }}
+      />
+      <Crumbs lang={lang} items={[{ name: bn ? "কীভাবে করবেন" : "Guides" }, { name: g.name[lang] }]} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{g.h1[lang]}</h1>
+      <p className="mt-2 text-slate-600">{g.intro[lang]}</p>
+      {g.sources.length > 0 && (
+        <a href={g.portal.url} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700">
+          🔗 {bn ? "অফিসিয়াল পোর্টাল" : "Official portal"}: {g.portal.label}
+        </a>
+      )}
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div>
+          {g.uploads && (
+            <section className="mb-6 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+              <h2 className="mb-2 font-bold text-emerald-900">📤 {bn ? "আপলোডের মাপ ও কাগজের টুল" : "Upload limits & the right tool"}</h2>
+              <ul className="space-y-2">
+                {g.uploads.map((u) => {
+                  const t = u.tool ? getTool(u.tool) : undefined;
+                  return (
+                    <li key={u.what.en} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3 text-sm ring-1 ring-emerald-100">
+                      <span>
+                        <b>{u.what[lang]}</b> — {u.spec[lang]}
+                      </span>
+                      {t && (
+                        <Link href={href(lang, t.slug)} className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                          {t.icon} {t.name[lang]} →
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+          {g.lists.map((l) => (
+            <section key={l.h.en} className="prose-kagoj">
+              <h2>{l.h[lang]}</h2>
+              {l.ordered ? (
+                <ol className="list-decimal space-y-1.5 pl-6">
+                  {l.items.map((i) => (
+                    <li key={i.en}>{i[lang]}</li>
+                  ))}
+                </ol>
+              ) : (
+                <ul className="list-disc space-y-1.5 pl-6">
+                  {l.items.map((i) => (
+                    <li key={i.en}>{i[lang]}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+          {g.fees && (
+            <section className="prose-kagoj">
+              <h2>{bn ? "ফি" : "Fees"}</h2>
+              <div className="overflow-x-auto rounded-xl ring-1 ring-slate-200">
+                <table className="w-full bg-white text-sm">
+                  <tbody className="divide-y divide-slate-100">
+                    {g.fees.rows.map((r) => (
+                      <tr key={r.item.en}>
+                        <td className="px-3 py-2 font-medium">{r.item[lang]}</td>
+                        <td className="px-3 py-2">{r.fee[lang]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">{g.fees.note[lang]}</p>
+            </section>
+          )}
+          {g.sources.length > 0 && (
+            <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+              <h2 className="mb-2 font-bold text-amber-900">📌 {ui.source[lang]}</h2>
+              <ul className="space-y-2 text-sm">
+                {g.sources.map((s) => (
+                  <li key={s.url}>
+                    <a href={s.url} target="_blank" rel="noopener" className="font-medium text-amber-900 underline">
+                      {s.label}
+                    </a>
+                    <span className="text-amber-800">
+                      {" "}
+                      · {ui.checkedOn[lang]} {n(s.checkedOn, lang)}
+                    </span>
+                    {s.quote && <blockquote className="mt-1 border-l-2 border-amber-300 pl-2 text-amber-900/80">“{s.quote}”</blockquote>}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-amber-800">{bn ? "কাগজ কোনো সরকারি প্রতিষ্ঠান নয়। নিয়ম ও ফি বদলাতে পারে — আবেদনের আগে অফিসিয়াল পোর্টালে মিলিয়ে নিন।" : "Kagoj is not a government service. Rules and fees can change — check the official portal before applying."}</p>
+            </section>
+          )}
+          <Faq lang={lang} faq={faq} />
+        </div>
+        <aside>
+          <h2 className="mb-3 text-lg font-bold">{bn ? "যে টুলগুলো কাজে লাগবে" : "Tools that help"}</h2>
+          <div className="grid gap-2">
+            {g.tools.map((s) => {
+              const t = getTool(s);
+              return t ? <Card key={s} lang={lang} slug={s} icon={t.icon} name={t.name[lang]} /> : null;
+            })}
+          </div>
+          <h2 className="mb-3 mt-6 text-lg font-bold">{bn ? "আরও গাইড" : "More guides"}</h2>
+          <div className="grid gap-2">
+            {others.map((o) => (
+              <Card key={o.slug} lang={lang} slug={o.slug} icon={o.icon} name={o.name[lang]} />
+            ))}
+          </div>
+        </aside>
+      </div>
     </Page>
   );
 }
