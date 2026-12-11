@@ -5,6 +5,82 @@ import type { ToolPage } from "./tools";
 const v = (o: Omit<ToolPage, "variant">): ToolPage => ({ ...o, variant: true });
 
 export const MORE_TOOLS: ToolPage[] = [
+  /* ── GPA / CGPA (admission season) ── */
+  v({
+    slug: "hsc-gpa-calculator",
+    tool: "gpa",
+    group: "text",
+    icon: "🎓",
+    params: { level: "hsc" },
+    name: { bn: "এইচএসসি জিপিএ ক্যালকুলেটর", en: "HSC GPA calculator" },
+    title: { bn: "এইচএসসি জিপিএ ক্যালকুলেটর — নম্বর বা গ্রেড দিয়ে, ৪র্থ বিষয়সহ ও ছাড়া", en: "HSC GPA Calculator — by marks or grades, with and without the 4th subject" },
+    h1: { bn: "এইচএসসি জিপিএ হিসাব করুন", en: "Calculate your HSC GPA" },
+    desc: {
+      bn: "এইচএসসির বিষয়ভিত্তিক নম্বর বা মার্কশিটের গ্রেড দিন — ৪র্থ বিষয়সহ ও ৪র্থ বিষয় ছাড়া জিপিএ একসাথে দেখুন। ভর্তির যোগ্যতা মেলাতে কাজে লাগে।",
+      en: "Enter HSC subject marks or the grades on your mark sheet — see GPA with and without the 4th subject side by side. Handy for admission eligibility.",
+    },
+    keywords: ["hsc gpa calculator", "এইচএসসি জিপিএ", "hsc result", "gpa calculator hsc", "hsc gpa"],
+  }),
+  v({
+    slug: "ssc-gpa-calculator",
+    tool: "gpa",
+    group: "text",
+    icon: "🎓",
+    params: { level: "ssc" },
+    name: { bn: "এসএসসি জিপিএ ক্যালকুলেটর", en: "SSC GPA calculator" },
+    title: { bn: "এসএসসি জিপিএ ক্যালকুলেটর — নম্বর বা গ্রেড দিয়ে, ৪র্থ বিষয়সহ", en: "SSC GPA Calculator — by marks or grades, with the 4th subject" },
+    h1: { bn: "এসএসসি জিপিএ হিসাব করুন", en: "Calculate your SSC GPA" },
+    desc: {
+      bn: "এসএসসির প্রতিটি বিষয়ের নম্বর বা গ্রেড দিন — গ্রেড পয়েন্ট, ৪র্থ বিষয়ের বোনাস আর মোট জিপিএ সাথে সাথে।",
+      en: "Enter each SSC subject's marks or grade — grade points, the 4th-subject bonus and your GPA instantly.",
+    },
+    keywords: ["ssc gpa calculator", "এসএসসি জিপিএ", "gpa calculator ssc", "ssc result"],
+  }),
+  v({
+    slug: "gpa-calculator-without-4th-subject",
+    tool: "gpa",
+    group: "text",
+    icon: "🎓",
+    params: { mode: "no4th" },
+    name: { bn: "৪র্থ বিষয় ছাড়া জিপিএ", en: "GPA without 4th subject" },
+    title: { bn: "৪র্থ বিষয় ছাড়া জিপিএ ক্যালকুলেটর — এসএসসি ও এইচএসসি", en: "GPA Without 4th Subject Calculator — SSC & HSC" },
+    h1: { bn: "৪র্থ বিষয় ছাড়া জিপিএ কত?", en: "What's your GPA without the 4th subject?" },
+    desc: {
+      bn: "কিছু ভর্তি ও চাকরির শর্তে ৪র্থ বিষয় ছাড়া জিপিএ চায়। বিষয়ের নম্বর বা গ্রেড দিন — ৪র্থ বিষয়সহ ও ছাড়া দুটো জিপিএ পাশাপাশি দেখুন।",
+      en: "Some admission and job rules ask for GPA without the 4th subject. Enter marks or grades — see both GPAs side by side.",
+    },
+    keywords: ["gpa without 4th subject", "৪র্থ বিষয় ছাড়া জিপিএ", "without optional subject", "চতুর্থ বিষয় ছাড়া"],
+  }),
+  {
+    slug: "cgpa-calculator",
+    tool: "gpa",
+    group: "text",
+    icon: "🎓",
+    params: { mode: "cgpa" },
+    name: { bn: "সিজিপিএ ক্যালকুলেটর (বিশ্ববিদ্যালয়)", en: "CGPA calculator (university)" },
+    title: { bn: "সিজিপিএ ক্যালকুলেটর — ক্রেডিট ও গ্রেড দিয়ে সেমিস্টার ও মোট সিজিপিএ (৪.০০ স্কেল)", en: "CGPA Calculator — semester and cumulative CGPA by credits & grades (4.00 scale)" },
+    h1: { bn: "বিশ্ববিদ্যালয়ের সিজিপিএ হিসাব করুন", en: "Calculate your university CGPA" },
+    desc: {
+      bn: "কোর্সের ক্রেডিট ও গ্রেড দিন — সেমিস্টারের জিপিএ আর আগের সিজিপিএসহ মোট সিজিপিএ দেখুন। ইউজিসির অভিন্ন ৪.০০ স্কেল, নম্বর থেকে গ্রেডও।",
+      en: "Enter course credits and grades — see your term GPA and cumulative CGPA with your previous one. UGC uniform 4.00 scale, plus marks-to-grade.",
+    },
+    keywords: ["cgpa calculator", "সিজিপিএ", "cgpa", "university gpa", "semester gpa", "cgpa calculator bd", "honours cgpa"],
+  },
+  v({
+    slug: "nu-cgpa-calculator",
+    tool: "gpa",
+    group: "text",
+    icon: "🎓",
+    params: { mode: "cgpa" },
+    name: { bn: "জাতীয় বিশ্ববিদ্যালয় সিজিপিএ", en: "National University CGPA" },
+    title: { bn: "জাতীয় বিশ্ববিদ্যালয় (NU) সিজিপিএ ক্যালকুলেটর — অনার্স ও ডিগ্রি, ৪.০০ স্কেল", en: "National University (NU) CGPA Calculator — Honours, 4.00 scale" },
+    h1: { bn: "জাতীয় বিশ্ববিদ্যালয়ের সিজিপিএ হিসাব", en: "Calculate your National University CGPA" },
+    desc: {
+      bn: "অনার্সের প্রতিটি কোর্সের ক্রেডিট ও গ্রেড দিন — বর্ষের জিপিএ আর আগের বর্ষের সিজিপিএসহ মোট সিজিপিএ। নম্বর (%) থেকে গ্রেডও দেখুন।",
+      en: "Enter each Honours course's credits and grade — your year's GPA and cumulative CGPA with previous years. Marks (%) to grade too.",
+    },
+    keywords: ["nu cgpa calculator", "জাতীয় বিশ্ববিদ্যালয় সিজিপিএ", "nu result", "honours cgpa", "cgpa calculator nu"],
+  }),
   /* ── PDF pages ── */
   {
     slug: "pdf-page-organizer",

@@ -115,6 +115,7 @@ const sizeVariants: ToolPage[] = [
   { w: 120, h: 150, kb: 50, kind: "photo" },
   { w: 450, h: 550, kb: 200, kind: "photo" },
   { w: 200, h: 80, kb: 50, kind: "signature" },
+  { w: 300, h: 100, kb: 60, kind: "signature" },
 ].map(({ w, h, kb, kind }) => ({
   slug: `${kind}-resize-${w}x${h}`,
   tool: "photo-custom" as const,

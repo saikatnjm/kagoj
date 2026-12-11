@@ -19,6 +19,8 @@ export function searchItems(lang: Lang): SearchItem[] {
   });
   return [
     { href: href(lang, "updates"), icon: "🔔", name: lang === "bn" ? "সার্কুলার ও ভর্তির আপডেট" : "Circulars & admission notices", hay: "updates আপডেট circular সার্কুলার result ফলাফল notice নোটিশ alert" },
+    { href: href(lang, "admission-calendar"), icon: "📅", name: lang === "bn" ? "ভর্তি ও চাকরির ক্যালেন্ডার ২০২৬-২৭" : "Admission & job calendar 2026-27", hay: "admission calendar ভর্তি ক্যালেন্ডার ভর্তি পরীক্ষা কবে exam date পরীক্ষার তারিখ আবেদনের শেষ তারিখ deadline সময়সূচি" },
+    { href: href(lang, "admission-eligibility-checker"), icon: "✅", name: lang === "bn" ? "ভর্তি যোগ্যতা যাচাই (জিপিএ দিয়ে)" : "Admission eligibility checker (by GPA)", hay: "admission eligibility checker ভর্তি যোগ্যতা যাচাই ক্যালকুলেটর gpa জিপিএ কোথায় আবেদন করতে পারব unit ইউনিট" },
     ...PRESETS.map((p) => row(p.slug, CAT_ICON[p.category], p.name, p.keywords)),
     ...TOOLS.map((t) => row(t.slug, t.icon, t.name, t.keywords)),
     ...HUBS.map((h) => row(h.slug, h.icon, h.name, h.keywords)),

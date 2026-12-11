@@ -70,7 +70,7 @@ export function ToolRenderer({ tool, lang, params, slug }: { tool: ToolId; lang:
     case "digits":
       return <Digits lang={lang} />;
     case "gpa":
-      return <GpaCalc lang={lang} />;
+      return <GpaCalc lang={lang} mode={params?.mode === "cgpa" ? "cgpa" : params?.mode === "no4th" ? "no4th" : "marks"} level={params?.level === "ssc" ? "ssc" : params?.level === "hsc" ? "hsc" : undefined} />;
     case "pdf-organize":
       return <PdfOrganize lang={lang} mode={params?.mode === "split" ? "split" : params?.mode === "rotate" ? "rotate" : "organize"} />;
     case "watermark":

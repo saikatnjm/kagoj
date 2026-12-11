@@ -81,6 +81,12 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 
 **Application kits (phase 1):** DU 2026-27, GST 2026-27, MBBS/BDS 2026-27, BCS (latest circular) and e-Passport. Each kit upgrades its existing page in place: session/dates, eligibility, a tick-off checklist, the tools to make every file on the same page, steps, common mistakes, fees and sources. A "My files" tray collects every download for one ZIP. Data in `src/data/kits.ts`; research in `kits-phase1.md`.
 
+**Admission season (Dec 2026):**
+- `/admission-calendar/`: every kit's application window plus its dated events (exams, admit cards, results) in one list, with days left, a ☆ "my list" kept in localStorage, and `.ics` export built on the phone (`src/data/calendar.ts`, `src/lib/ics.ts`). The dated events copy the kits' official `dates`, so update both when a circular changes. Institutions without a kit go in `EXTRA`, each with its own source.
+- `/admission-eligibility-checker/`: stream + SSC/HSC GPA + years (+ optional HSC subject grades) checked against each unit's minimum rules (`src/data/admission-rules.ts`, numbers from the kits' circulars). Department-level rules are shown as notes, not checked.
+- An Army Sainik 2027 kit, GPA variants (HSC, SSC, without 4th subject, university CGPA on the UGC 4.00 scale, NU CGPA), and a 300×100 signature page.
+- Social preview images per kit and seasonal page: `npm run og` (Pillow + libraqm for Bangla shaping) writes `public/og/{bn,en}/<slug>.png` and `src/data/og.json`. The images are committed. Rerun it when a kit's title or deadline changes; the badge shows "apply by …" only while the window is open on the day you run it.
+
 **Updates & alerts (`/updates/`):** a free Cloudflare Worker (`workers/watch`, README there) checks a short list of official notice pages every 15 minutes and shows new notices; visitors can tap 🔔 for a Web Push. Writes only on change, edge-cached status, no polling.
 
 **Lighter pages:** kit tools load only when scrolled into view (`LazyMount`), the home search index is fetched on first focus (`/search-bn.json`), and the install card loads when the browser is idle.
@@ -97,7 +103,7 @@ Where a source doesn't state something (KB limit, format), the preset says so in
 - **Smarter photo:** face detection to auto-centre the crop and check head size/eye line; shadow/lighting fixes; blue/red background option for forms that ask for it.
 - **Documents:** password removal (with the password), JPG → PDF with an OCR text layer, PDF sign/fill.
 - **Text:** Bangla spell check, Avro dictionary suggestions, more letter templates (অঙ্গীকারনামা, NOC).
-- **Calculators:** govt pay scale/grade lookup, job circular deadline countdowns, CGPA for universities.
+- **Calculators:** govt pay scale/grade lookup.
 - **Monetisation (later):** a sponsor slot (`SPONSOR` in `src/lib/site.ts`, renders in the footer only when set) and a donate link (`DONATE_URL`). A paid "shop" tier could add white-label batch processing for computer shops/coaching centres — still fully client-side, licensed via a signed key, no server.
 - **Privacy-friendly analytics** (e.g. self-hosted Plausible/Umami) only if needed, behind an opt-in.
 

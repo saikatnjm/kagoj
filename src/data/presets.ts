@@ -385,6 +385,35 @@ export const PRESETS: Preset[] = [
     ],
     keywords: ["police", "পুলিশ", "constable", "কনস্টেবল", "si", "এসআই", "trc"],
   },
+  {
+    slug: "army-sainik-photo",
+    category: "govt-job",
+    popular: true,
+    name: { bn: "সেনাবাহিনী সৈনিক নিয়োগ", en: "Army soldier (sainik) recruitment" },
+    title: {
+      bn: "সেনাবাহিনী সৈনিক নিয়োগ আবেদনের ছবি — ৩০০×৩০০ পিক্সেল, ১০০ KB",
+      en: "Bangladesh Army Sainik Application Photo — 300×300 px, 100 KB",
+    },
+    h1: { bn: "সেনাবাহিনী সৈনিক নিয়োগ আবেদনের ছবি", en: "Bangladesh Army soldier application photo" },
+    desc: {
+      bn: "sainik.teletalk.com.bd-তে আবেদনের রঙিন ছবি ৩০০×৩০০ পিক্সেল, সর্বোচ্চ ১০০ KB — ফোনেই ঠিক মাপে তৈরি করুন, ফ্রি।",
+      en: "Colour photo 300×300 px, max 100 KB, for the sainik.teletalk.com.bd application — make it on your phone, free.",
+    },
+    photo: { ...TELETALK_PHOTO },
+    notes: {
+      bn: ["সার্কুলারে শুধু ৩০০×৩০০ পিক্সেল, রঙিন, সর্বোচ্চ ১০০ KB বলা আছে; ফাইল ফরম্যাট লেখা নেই — আমরা JPG দিই, যা টেলিটকের সব ফর্মে চলে।", "স্বাক্ষর আপলোডের কথা সার্কুলারে নেই।"],
+      en: ["The circular only says 300×300 px, colour, max 100 KB; no file format is given — we output JPG, which every Teletalk form accepts.", "The circular asks for no signature upload."],
+    },
+    sources: [
+      {
+        url: "https://www.army.mil.bd/UserFile/LatestJobCirculation/job-circular-for-soldier-recuritment.pdf",
+        label: "Bangladesh Army — soldier recruitment circular 2027 (army.mil.bd, 25 Nov 2026)",
+        checkedOn: "2026-12-11",
+        quote: "আবেদনের ক্ষেত্রে প্রার্থীর ৩০০x৩০০ (দৈর্ঘ্য ও প্রস্থ) pixel এর রঙিন ছবি আপলোড করতে হবে। ফাইল সাইজ সর্বোচ্চ ১০০ কেবি (kb) এর মধ্যে হবে।",
+      },
+    ],
+    keywords: ["army", "সেনাবাহিনী", "sainik", "সৈনিক", "army job circular", "সেনাবাহিনী নিয়োগ", "army circular 2026", "300x300"],
+  },
 
   // ───────────── Admission ─────────────
   {

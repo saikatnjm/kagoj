@@ -18,6 +18,10 @@ import KitChecklist, { type CheckItem } from "./KitChecklist";
 import KitStatus from "./KitStatus";
 import LazyMount from "./LazyMount";
 import UpdatesBoard from "./UpdatesBoard";
+import AdmissionCalendar, { type CalMeta } from "./AdmissionCalendar";
+import EligibilityChecker, { type EligMeta } from "./tools/EligibilityChecker";
+import OG_SLUGS from "@/data/og.json";
+import { CAL_NAMES, calendarEvents, calendarFaq, calendarWindows } from "@/data/calendar";
 
 export { allSlugs } from "@/data/routes";
 
@@ -27,6 +31,8 @@ function alternates(lang: Lang, slug = ""): Metadata["alternates"] {
     languages: { bn: absUrl("bn", slug), en: absUrl("en", slug), "x-default": absUrl("bn", slug) },
   };
 }
+
+const OG = new Set<string>(OG_SLUGS);
 
 function meta(lang: Lang, slug: string, title: string, description: string): Metadata {
   const full = `${title} | ${SITE_NAME[lang]}`;
@@ -41,9 +47,9 @@ function meta(lang: Lang, slug: string, title: string, description: string): Met
       siteName: SITE_NAME[lang],
       locale: lang === "bn" ? "bn_BD" : "en_US",
       type: "website",
-      images: [{ url: SITE_URL + "/og.png", width: 1200, height: 630 }],
+      images: [{ url: OG.has(slug) ? `${SITE_URL}/og/${lang}/${slug}.png` : SITE_URL + "/og.png", width: 1200, height: 630 }],
     },
-    twitter: { card: "summary_large_image", title: full, description },
+    twitter: { card: "summary_large_image", title: full, description, images: [OG.has(slug) ? `${SITE_URL}/og/${lang}/${slug}.png` : SITE_URL + "/og.png"] },
   };
 }
 
@@ -77,6 +83,24 @@ export function slugMeta(slug: string, lang: Lang): Metadata {
       lang === "bn"
         ? "বিসিএস, প্রাথমিক শিক্ষক, কারিগরি বোর্ড, বিইউপি, রাবি, রুয়েটসহ অফিসিয়াল সাইটের নতুন নোটিশ প্রতি ১৫ মিনিটে দেখা হয়। এক ট্যাপে ফোনে অ্যালার্ট — বিজ্ঞাপন নেই, সাইন-আপ নেই।"
         : "New notices from official sites — BCS, primary teacher, technical board, BUP, RU, RUET — checked every 15 minutes. One-tap phone alerts — no ads, no sign-up.",
+    );
+  if (slug === "admission-calendar")
+    return meta(
+      lang,
+      slug,
+      lang === "bn" ? "ভর্তি পরীক্ষার তারিখ ২০২৬-২৭ — সব বিশ্ববিদ্যালয়ের আবেদন ও পরীক্ষার ক্যালেন্ডার" : "Admission Calendar 2026-27 — application deadlines & exam dates for every university",
+      lang === "bn"
+        ? "ঢাবি, গুচ্ছ, মেডিকেল, বুয়েট, রুয়েট, কুয়েট, কৃষি গুচ্ছ, জাবি, রাবি, বিইউপি — কবে আবেদন শেষ, কবে পরীক্ষা, কত দিন বাকি। এক চাপে ফোনের ক্যালেন্ডারে রিমাইন্ডার। চাকরির শেষ তারিখও।"
+        : "DU, GST, medical, BUET, RUET, KUET, agriculture cluster, JU, RU, BUP — application deadlines, exam dates and days left. Add reminders to your phone calendar in one tap. Job deadlines too.",
+    );
+  if (slug === "admission-eligibility-checker")
+    return meta(
+      lang,
+      slug,
+      lang === "bn" ? "ভর্তি যোগ্যতা যাচাই ২০২৬-২৭ — জিপিএ দিয়ে দেখুন কোন বিশ্ববিদ্যালয়ে আবেদন করতে পারবেন" : "Admission Eligibility Checker 2026-27 — see which universities you can apply to by GPA",
+      lang === "bn"
+        ? "এসএসসি ও এইচএসসি জিপিএ, বিভাগ আর সাল দিন — ঢাবি, গুচ্ছ, মেডিকেল, বুয়েট, রুয়েট, কুয়েট, জাবি, রাবি, বিইউপি, কৃষি গুচ্ছের কোন ইউনিটে আবেদনের যোগ্যতা আছে, না থাকলে কেন — অফিসিয়াল সার্কুলার অনুযায়ী।"
+        : "Enter your SSC & HSC GPA, stream and years — see which units of DU, GST, medical, BUET, RUET, KUET, JU, RU, BUP and the agriculture cluster you qualify for, and why not — per the official circulars.",
     );
   if (slug === "about")
     return meta(lang, slug, lang === "bn" ? "আমাদের সম্পর্কে ও প্রাইভেসি" : "About & privacy", lang === "bn" ? "কাগজ কীভাবে কাজ করে, কেন ফাইল আপলোড হয় না, এবং মাপগুলো কোথা থেকে নেওয়া।" : "How Kagoj works, why files are never uploaded, and where the specs come from.");
@@ -436,6 +460,33 @@ export function HomePage({ lang }: { lang: Lang }) {
         ))}
       </section>
 
+      <section aria-label={bn ? "ভর্তি মৌসুম" : "Admission season"} className="mt-6 grid gap-2 sm:grid-cols-2 lg:mt-10 lg:gap-4">
+        <Link href={href(lang, "admission-calendar")} className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 p-4 text-white shadow-md transition hover:shadow-lg lg:p-5">
+          <span className="text-3xl lg:text-4xl" aria-hidden>
+            📅
+          </span>
+          <span className="min-w-0">
+            <span className="block text-lg font-bold leading-snug lg:text-xl">{bn ? "ভর্তি পরীক্ষা কবে? ২০২৬-২৭ ক্যালেন্ডার" : "When are the exams? 2026-27 calendar"}</span>
+            <span className="block text-sm text-white/85">{bn ? "আবেদনের শেষ দিন, পরীক্ষা, কত দিন বাকি — ফোনে রিমাইন্ডার" : "Deadlines, exams, days left — phone reminders"}</span>
+          </span>
+          <span className="ml-auto text-xl transition group-hover:translate-x-1" aria-hidden>
+            →
+          </span>
+        </Link>
+        <Link href={href(lang, "admission-eligibility-checker")} className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 p-4 text-white shadow-md transition hover:shadow-lg lg:p-5">
+          <span className="text-3xl lg:text-4xl" aria-hidden>
+            ✅
+          </span>
+          <span className="min-w-0">
+            <span className="block text-lg font-bold leading-snug lg:text-xl">{bn ? "কোথায় আবেদন করতে পারবেন?" : "Where can you apply?"}</span>
+            <span className="block text-sm text-white/85">{bn ? "জিপিএ দিন — সব বিশ্ববিদ্যালয়ের যোগ্যতা এক চাপে" : "Enter your GPA — every university's rules at once"}</span>
+          </span>
+          <span className="ml-auto text-xl transition group-hover:translate-x-1" aria-hidden>
+            →
+          </span>
+        </Link>
+      </section>
+
       {KITS.length > 0 && (
         <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 lg:mt-10 lg:p-6">
           <h2 className="text-lg font-bold lg:text-xl">📦 {bn ? "আবেদন কিট — কী লাগবে + টুল, এক পাতায়" : "Application kits — what you need + tools, on one page"}</h2>
@@ -561,6 +612,8 @@ export function SlugPage({ slug, lang }: { slug: string; lang: Lang }) {
   if (g) return <GuidePage g={g} lang={lang} />;
   if (slug === "about") return <AboutPage lang={lang} />;
   if (slug === "updates") return <UpdatesPage lang={lang} />;
+  if (slug === "admission-calendar") return <CalendarPage lang={lang} />;
+  if (slug === "admission-eligibility-checker") return <EligibilityPage lang={lang} />;
   notFound();
 }
 
@@ -968,6 +1021,7 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
         <a href={k.portal.url} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700">
           🔗 {bn ? "অফিসিয়াল আবেদন" : "Apply officially"}: {k.portal.label}
         </a>
+        {CAL_NAMES[k.slug]?.track === "admission" && <SeasonLinks lang={lang} />}
       </section>
 
       <div>
@@ -1129,6 +1183,161 @@ function UpdatesPage({ lang }: { lang: Lang }) {
           : "We check the official sites every 15 minutes. New notices show here marked “NEW” — tap 🔔 and you'll get a phone notification. Free, no ads, no sign-up."}
       </p>
       <UpdatesBoard lang={lang} />
+    </Page>
+  );
+}
+
+// ─────────────── Admission season: calendar + eligibility ───────────────
+function calMeta(lang: Lang): CalMeta {
+  const out: CalMeta = {};
+  for (const [slug, m] of Object.entries(CAL_NAMES)) {
+    if (!getKit(slug) && !getPreset(slug)) continue;
+    out[slug] = { name: m.name[lang], track: m.track, icon: m.icon, href: href(lang, slug), url: absUrl(lang, slug) };
+  }
+  return out;
+}
+
+function SeasonLinks({ lang, here }: { lang: Lang; here?: string }) {
+  const bn = lang === "bn";
+  const links = [
+    { slug: "admission-calendar", icon: "📅", t: bn ? "সব ভর্তির তারিখ" : "All admission dates" },
+    { slug: "admission-eligibility-checker", icon: "✅", t: bn ? "জিপিএ দিয়ে যোগ্যতা যাচাই" : "Check eligibility by GPA" },
+    { slug: "gpa-calculator", icon: "🎓", t: bn ? "জিপিএ ক্যালকুলেটর" : "GPA calculator" },
+    { slug: "admission-photo-signature-size", icon: "🖼️", t: bn ? "সব ভর্তির ছবির মাপ" : "All admission photo sizes" },
+  ].filter((l) => l.slug !== here);
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {links.map((l) => (
+        <Link key={l.slug} href={href(lang, l.slug)} className="rounded-full bg-white px-3 py-1.5 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 hover:ring-emerald-500">
+          {l.icon} {l.t}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function CalendarPage({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  const slug = "admission-calendar";
+  const name = bn ? "ভর্তি ও চাকরির ক্যালেন্ডার" : "Admission & job calendar";
+  const h1 = bn ? "📅 ভর্তি পরীক্ষার তারিখ ২০২৬-২৭: আবেদনের শেষ দিন ও পরীক্ষা এক পাতায়" : "📅 Admission calendar 2026-27: deadlines and exam dates on one page";
+  const faq = [
+    ...calendarFaq(),
+    {
+      q: { bn: "তারিখগুলো কোথা থেকে নেওয়া?", en: "Where do these dates come from?" },
+      a: {
+        bn: "প্রতিটি তারিখ সংশ্লিষ্ট বিশ্ববিদ্যালয় বা প্রতিষ্ঠানের অফিসিয়াল সার্কুলার/ওয়েবসাইট থেকে নেওয়া — সূত্রের লিংক ও উদ্ধৃতি প্রতিটির কিট পাতায় আছে। তারিখ বদলালে আমরা হালনাগাদ করি, তবু আবেদনের আগে অফিসিয়াল সাইট মিলিয়ে নিন।",
+        en: "Every date is taken from the institution's official circular or website — the source link and quote are on each kit page. We update when dates change, but check the official site before applying.",
+      },
+    },
+    {
+      q: { bn: "ফোনে রিমাইন্ডার পাব কীভাবে?", en: "How do I get reminders on my phone?" },
+      a: {
+        bn: "📅 চাপলে একটি ক্যালেন্ডার ফাইল (.ics) নামবে — খুললেই ফোনের ক্যালেন্ডারে (Google Calendar ইত্যাদি) তারিখটি যোগ হবে, শেষ দিন ও পরীক্ষার আগের দিন রিমাইন্ডারসহ। ☆ দিয়ে নিজের তালিকা বানিয়ে সবগুলো একসাথে নিতে পারেন। কোনো অ্যাকাউন্ট লাগে না।",
+        en: "Tap 📅 to download a calendar file (.ics) — open it and the date is added to your phone calendar (Google Calendar etc.) with a reminder the day before deadlines and exams. Star ☆ the ones you're applying to and add them all at once. No account needed.",
+      },
+    },
+  ];
+  return (
+    <Page lang={lang} slug={slug}>
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name, slug }])} />
+      <JsonLd data={faqLd(lang, faq)} />
+      <Crumbs lang={lang} items={[{ name }]} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{h1}</h1>
+      <p className="mt-2 max-w-3xl text-slate-600">
+        {bn
+          ? "কোন বিশ্ববিদ্যালয়ের আবেদন কবে শেষ, কবে প্রবেশপত্র, কবে পরীক্ষা — সব তারিখ অফিসিয়াল সার্কুলার থেকে, কত দিন বাকি সহ। ☆ দিয়ে নিজের তালিকা বানান, 📅 চাপলে ফোনের ক্যালেন্ডারে রিমাইন্ডার।"
+          : "When each university's applications close, admit cards open and exams happen — every date from the official circular, with days left. Star ☆ your list, tap 📅 for a phone-calendar reminder."}
+      </p>
+      <SeasonLinks lang={lang} here={slug} />
+      <div className="mt-5">
+        <AdmissionCalendar lang={lang} events={calendarEvents()} meta={calMeta(lang)} windows={calendarWindows()} />
+      </div>
+      <ShareBar lang={lang} title={h1.replace(/^📅 /, "")} url={absUrl(lang, slug)} />
+      <div className="mt-8 max-w-3xl">
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          {bn
+            ? "যে প্রতিষ্ঠানের ২০২৬-২৭ সার্কুলার এখনো আসেনি (যেমন শাবিপ্রবি, চুয়েট, জাতীয় বিশ্ববিদ্যালয়, নার্সিং), সেগুলো সার্কুলার প্রকাশের পর যোগ হবে। নতুন নোটিশের অ্যালার্ট পেতে "
+            : "Institutions whose 2026-27 circular isn't out yet (e.g. SUST, CUET, National University, nursing) are added once it's published. For alerts on new notices, see "}
+          <Link href={href(lang, "updates")} className="font-semibold underline">
+            {bn ? "আপডেট পাতা" : "the updates page"}
+          </Link>
+          {bn ? " দেখুন।" : "."}
+        </p>
+        <Faq lang={lang} faq={faq} />
+      </div>
+    </Page>
+  );
+}
+
+function EligibilityPage({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  const slug = "admission-eligibility-checker";
+  const name = bn ? "ভর্তি যোগ্যতা যাচাই" : "Admission eligibility checker";
+  const h1 = bn ? "✅ ভর্তি যোগ্যতা যাচাই ২০২৬-২৭: জিপিএ দিন, দেখুন কোথায় আবেদন করতে পারবেন" : "✅ Admission eligibility checker 2026-27: enter your GPA, see where you can apply";
+  const cm = calMeta(lang);
+  const meta: EligMeta = {};
+  for (const [s, m] of Object.entries(cm)) {
+    const k = getKit(s);
+    meta[s] = { name: m.name, icon: m.icon, href: m.href, opens: k?.window?.opens, closes: k?.window?.closes };
+  }
+  const faq: { q: L10n; a: L10n }[] = [
+    {
+      q: { bn: "গুচ্ছে (GST) আবেদন করতে কত জিপিএ লাগে?", en: "What GPA do I need for the GST cluster?" },
+      a: {
+        bn: "A ইউনিট (বিজ্ঞান): এসএসসি ও এইচএসসি প্রতিটিতে ন্যূনতম ৩.০০, মোট ৬.৫০। B (মানবিক) ও C (বাণিজ্য): প্রতিটিতে ২.৭৫, মোট ৬.০০ — ৪র্থ বিষয়সহ।",
+        en: "Unit A (Science): at least 3.00 in each of SSC and HSC, total 6.50. Units B (Humanities) and C (Commerce): 2.75 each, total 6.00 — 4th subject included.",
+      },
+    },
+    {
+      q: { bn: "মেডিকেলে আবেদনের যোগ্যতা কত?", en: "What's the eligibility for medical (MBBS)?" },
+      a: {
+        bn: "বিজ্ঞান বিভাগ, এসএসসি ও এইচএসসি মিলিয়ে মোট জিপিএ ন্যূনতম ৮.৫০ এবং এইচএসসিতে জীববিজ্ঞানে ৩.৫০ (উপজাতি/পার্বত্য কোটায় ৮.০০ ও ৩.০০)। এইচএসসি ২০২৫ বা ২০২৬; ২০২৩-এর আগের এসএসসি চলবে না।",
+        en: "Science stream, SSC + HSC total GPA at least 8.50 and HSC Biology 3.50 (tribal/hill quota 8.00 and 3.00). HSC 2025 or 2026; SSC before 2023 is not eligible.",
+      },
+    },
+    {
+      q: { bn: "বুয়েটে আবেদন করতে কী লাগে?", en: "What do I need to apply to BUET?" },
+      a: {
+        bn: "এসএসসি ২০২৩ বা ২০২৪ (বিজ্ঞান, জিপিএ ৪.০০+) এবং এইচএসসি ২০২৬-এ জিপিএ ৫.০০, সাথে উচ্চতর গণিত, পদার্থ ও রসায়ন প্রতিটিতে জিপি ৫.০০। এই তিন বিষয়ের নম্বরে সেরা ১০,০০০ জন পরীক্ষা দিতে পারে।",
+        en: "SSC 2023 or 2024 (science, GPA 4.00+) and HSC 2026 with GPA 5.00 and GP 5.00 in each of Higher Maths, Physics and Chemistry. The top 10,000 by those subjects' marks may sit.",
+      },
+    },
+    {
+      q: { bn: "ঢাবির বিজ্ঞান ইউনিটে কত জিপিএ লাগে?", en: "What GPA does DU's Science unit need?" },
+      a: {
+        bn: "বিজ্ঞান বিভাগ থেকে মোট ৮.০০ (প্রতিটিতে ৩.৫০); মানবিক/ব্যবসায় থেকে মোট ৭.৫০ (প্রতিটিতে ৩.০০)। এসএসসি ২০২১–২০২৪ ও এইচএসসি ২০২৬। ২০২৬-২৭ এর আবেদন শেষ হয়েছে।",
+        en: "From Science: total 8.00 (3.50 each); from Humanities/Commerce: total 7.50 (3.00 each). SSC 2021–2024 and HSC 2026. 2026-27 applications have closed.",
+      },
+    },
+    {
+      q: { bn: "জিপিএ ৪র্থ বিষয়সহ দেব নাকি ছাড়া?", en: "Should I enter GPA with or without the 4th subject?" },
+      a: {
+        bn: "মার্কশিটে যে জিপিএ লেখা (৪র্থ বিষয়সহ) সেটাই দিন — গুচ্ছ, রাবি, জাবি ও কৃষি গুচ্ছের সার্কুলারে ৪র্থ বিষয়সহ জিপিএ ধরা হয়। ৪র্থ বিষয় ছাড়া জিপিএ জানতে জিপিএ ক্যালকুলেটর ব্যবহার করুন।",
+        en: "Enter the GPA on your mark sheet (with the 4th subject) — the GST, RU, JU and agriculture-cluster circulars count it that way. To see your GPA without the 4th subject, use the GPA calculator.",
+      },
+    },
+  ];
+  return (
+    <Page lang={lang} slug={slug}>
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name, slug }])} />
+      <JsonLd data={appLd(lang, slug, h1, bn ? "জিপিএ দিয়ে ভর্তির যোগ্যতা যাচাই" : "Check admission eligibility by GPA")} />
+      <JsonLd data={faqLd(lang, faq)} />
+      <Crumbs lang={lang} items={[{ name }]} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{h1}</h1>
+      <p className="mt-2 max-w-3xl text-slate-600">
+        {bn
+          ? "বিভাগ, এসএসসি ও এইচএসসি জিপিএ আর পাসের সাল দিন — ঢাবি, গুচ্ছ, মেডিকেল, বুয়েট, রুয়েট, কুয়েট, জাবি, রাবি, বিইউপি, কৃষি গুচ্ছসহ কোন ইউনিটে শর্ত মিলছে আর কোথায় মিলছে না (কারণসহ) দেখুন। শর্তগুলো অফিসিয়াল সার্কুলার থেকে।"
+          : "Enter your stream, SSC and HSC GPA and pass years — see which units of DU, GST, medical, BUET, RUET, KUET, JU, RU, BUP, the agriculture cluster and more you meet, and why not where you don't. Rules are from the official circulars."}
+      </p>
+      <SeasonLinks lang={lang} here={slug} />
+      <div className="mt-5">
+        <EligibilityChecker lang={lang} meta={meta} />
+      </div>
+      <ShareBar lang={lang} title={h1.replace(/^✅ /, "")} url={absUrl(lang, slug)} />
+      <div className="mt-8 max-w-3xl">
+        <Faq lang={lang} faq={faq} />
+      </div>
     </Page>
   );
 }

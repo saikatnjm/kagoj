@@ -1384,6 +1384,93 @@ export const KITS: Kit[] = [
     keywords: ["police si", "পুলিশ এসআই", "cadet si", "police recruitment", "পুলিশ নিয়োগ", "trc", "কনস্টেবল"],
   },
   {
+    slug: "army-sainik-photo",
+    title: L("সেনাবাহিনী সৈনিক নিয়োগ ২০২৭ কিট — আবেদন ৩১ জানুয়ারি পর্যন্ত, যোগ্যতা, এসএমএস নিয়ম, ছবি", "Army Soldier Recruitment 2027 Kit — apply by 31 Jan, eligibility, SMS steps, photo"),
+    h1: L("সেনাবাহিনীতে সৈনিক পদে ভর্তি ২০২৭: আবেদনের আগে যা লাগবে", "Bangladesh Army soldier recruitment 2027: what you need before applying"),
+    desc: L(
+      "সেনাবাহিনী সৈনিক নিয়োগ ২০২৭: আবেদন ১ ডিসেম্বর ২০২৬ – ৩১ জানুয়ারি ২০২৭, এসএসসি জিপিএ ৩.০০, বয়স ১৭–২২ (১২ মার্চ ২০২৮-এ), উচ্চতা, ফি ৩০০ টাকা টেলিটকে, ছবি ৩০০×৩০০ ১০০ KB, ভর্তির দিনের কাগজের তালিকা — টুল এই পাতাতেই।",
+      "Army soldier recruitment 2027: apply 1 Dec 2026 – 31 Jan 2027, SSC GPA 3.00, age 17–22 (on 12 Mar 2028), height rules, Tk 300 via Teletalk, photo 300×300 100 KB, documents for the selection day — tools on this page.",
+    ),
+    session: L("সৈনিক পদে ভর্তি ২০২৭ (পুরুষ ও মহিলা)", "Soldier intake 2027 (men and women)"),
+    window: { opens: "2026-12-01", closes: "2027-01-31" },
+    summary: L(
+      "সব জেলার পুরুষ ও মহিলা প্রার্থী সাধারণ (GD) ও টেকনিক্যাল (TT) ট্রেডে আবেদন করতে পারবেন। প্রথমে টেলিটক প্রি-পেইড থেকে ১৬২২২-এ দুটি এসএমএস (৩০০ টাকা কাটবে), তারপর sainik.teletalk.com.bd-তে অনলাইন ফর্ম ও ছবি আপলোড। পরীক্ষার স্থান ও তারিখ পরীক্ষার ৭২ ঘণ্টা আগে এসএমএসে জানানো হবে।",
+      "Men and women from every district can apply for General (GD) and Technical (TT) trades. First two SMS from a Teletalk prepaid SIM to 16222 (Tk 300 is deducted), then the online form and photo on sainik.teletalk.com.bd. The test place and date arrive by SMS 72 hours before.",
+    ),
+    portal: { url: "http://sainik.teletalk.com.bd/", label: "sainik.teletalk.com.bd" },
+    dates: [
+      { label: L("এসএমএস ও অনলাইন আবেদন", "SMS & online application"), value: L("১ ডিসেম্বর ২০২৬ – ৩১ জানুয়ারি ২০২৭", "1 Dec 2026 – 31 Jan 2027") },
+      { label: L("প্রবেশপত্র প্রিন্ট", "Admit card print"), value: L("আবেদনের ৭ দিনের মধ্যে", "Within 7 days of applying") },
+      { label: L("পরীক্ষার স্থান ও তারিখ", "Test place & date"), value: L("পরীক্ষার ৭২ ঘণ্টা আগে এসএমএসে", "By SMS 72 hours before") },
+    ],
+    eligibility: [
+      L("সাধারণ (GD): এসএসসি/সমমান (মাদ্রাসা/কারিগরি/উন্মুক্ত) ন্যূনতম জিপিএ ৩.০০।", "General (GD): SSC/equivalent (madrasa/technical/open) with at least GPA 3.00."),
+      L("টেকনিক্যাল (TT): সংশ্লিষ্ট বিষয়ে এসএসসি ভোকেশনাল জিপিএ ৩.০০, অথবা এসএসসি জিপিএ ৩.০০ + কারিগরি বোর্ড অনুমোদিত ৩ মাসের ট্রেড কোর্স।", "Technical (TT): SSC vocational in the trade with GPA 3.00, or SSC GPA 3.00 plus a 3-month board-approved trade course."),
+      L("বয়স ১২ মার্চ ২০২৮ তারিখে: GD ১৭–২২, TT ১৭–২৩ বছর — এফিডেভিট গ্রহণযোগ্য নয়।", "Age on 12 Mar 2028: GD 17–22, TT 17–23 — affidavits are not accepted."),
+      L("অবিবাহিত; সাঁতার জানা আবশ্যক (ন্যূনতম ৩৫ মিটার); চোখ ৬/৬।", "Unmarried; must swim at least 35 m; eyesight 6/6."),
+      L("উচ্চতা: পুরুষ ৫'৫\" (ক্ষুদ্র নৃ-গোষ্ঠী ৫'৪\"), মহিলা ৫'১\" (৫'০\")। ওজন: পুরুষ ৪৯.৯০ কেজি, মহিলা ৪৭ কেজি। বুক: পুরুষ ৩০/৩২\", মহিলা ২৮/৩০\"।", "Height: men 5'5\" (small ethnic groups 5'4\"), women 5'1\" (5'0\"). Weight: men 49.90 kg, women 47 kg. Chest: men 30/32\", women 28/30\"."),
+    ],
+    haveReady: [
+      { id: "photo", text: L("রঙিন ছবি ৩০০×৩০০ পিক্সেল, সর্বোচ্চ ১০০ KB (অনলাইন ফর্মের জন্য)", "Colour photo 300×300 px, max 100 KB (for the online form)"), tool: 0 },
+      { id: "teletalk", text: L("৩০০ টাকার বেশি ব্যালান্সসহ টেলিটক প্রি-পেইড সিম", "A Teletalk prepaid SIM with more than Tk 300 balance") },
+      { id: "ssc", text: L("এসএসসির বোর্ড, রোল, পাসের সাল, রেজিস্ট্রেশন নম্বর ও নিজ জেলার কোড (প্রথম এসএমএসে লাগে)", "SSC board, roll, pass year, registration number and your district code (needed in the first SMS)") },
+      { id: "age", text: L("১২ মার্চ ২০২৮ তারিখে বয়স ১৭–২২ (TT ২৩) কিনা যাচাই", "Check your age is 17–22 (TT 23) on 12 Mar 2028"), tool: 1 },
+      { id: "prints", text: L("নীল/আকাশী ব্যাকগ্রাউন্ডে পাসপোর্ট সাইজ (৫×৪ সেমি) ৬ কপি ও স্ট্যাম্প সাইজ (২.৫×২ সেমি) ২ কপি সত্যায়িত ছবি, হালকা রঙের পোশাকে", "6 passport-size (5×4 cm) and 2 stamp-size (2.5×2 cm) attested photos on a blue/sky-blue background, in light-coloured clothes"), tool: 2 },
+      { id: "docs", text: L("মূল সনদ/মার্কশিট, প্রশংসাপত্র ও এসএসসি প্রবেশপত্র, অভিভাবকের সম্মতিপত্র (চেয়ারম্যান সত্যায়িত), নাগরিকত্ব ও চারিত্রিক সনদ", "Original certificates/mark sheets, testimonial and SSC admit card, guardian's consent letter (attested by the chairman), citizenship and character certificates"), tool: 3 },
+      { id: "nid", text: L("নিজের জন্মনিবন্ধন ও এনআইডি (থাকলে), বাবা-মায়ের এনআইডির সত্যায়িত ফটোকপি", "Your birth certificate and NID (if any), attested copies of parents' NIDs"), tool: 4 },
+      { id: "kit", text: L("সাঁতারের পোশাক এবং লিখিত পরীক্ষার কলম, জ্যামিতি বক্স, পেন্সিল, স্কেল ও ক্লিপবোর্ড", "Swimming clothes, and pens, geometry box, pencil, ruler and clipboard for the written test") },
+    ],
+    tools: [
+      { kind: "preset" },
+      { kind: "tool", slug: "age-calculator", title: L("১২ মার্চ ২০২৮-এ আপনার বয়স কত?", "Your age on 12 Mar 2028"), why: L("জন্মতারিখ দিন আর হিসাবের তারিখে ২০২৮-০৩-১২ বসান — ১৭ বছরের কম বা ২২ (TT ২৩) বছরের বেশি হলে আবেদন করা যাবে না।", "Enter your date of birth and set the reference date to 2028-03-12 — under 17 or over 22 (TT 23) can't apply.") },
+      { kind: "tool", slug: "passport-photo-print", title: L("পাসপোর্ট সাইজ ছবি এক পাতায় প্রিন্ট", "Print passport-size photos on one sheet"), why: L("৫×৪ সেমি মাপের ৬ কপি এক পাতায় সাজিয়ে প্রিন্ট করুন। ছবি নীল/আকাশী ব্যাকগ্রাউন্ডে তোলা হতে হবে।", "Arrange 6 copies at 5×4 cm on one sheet to print. The photo must be taken on a blue/sky-blue background.") },
+      { kind: "tool", slug: "document-scanner", title: L("সনদ ও কাগজ স্ক্যান করে রাখুন", "Scan your certificates"), why: L("সত্যায়নের জন্য ফটোকপি নিতে পরিষ্কার পিডিএফ বানান — দোকানে গিয়ে প্রিন্ট সহজ।", "Make a clean PDF for photocopies to attest — easy to print at a shop.") },
+      { kind: "tool", slug: "nid-card-print", title: L("বাবা-মায়ের এনআইডি এক পাতায় প্রিন্ট", "Print parents' NIDs on one page"), why: L("সামনে-পেছনে আসল মাপে A4-এ, সত্যায়িত ফটোকপির জন্য।", "Front and back at actual size on A4, for attested copies.") },
+    ],
+    steps: [
+      L("টেলিটক প্রি-পেইড থেকে ১৬২২২-এ পাঠান: SAINIK <এসএসসি বোর্ডের প্রথম ৩ অক্ষর> <রোল> <পাসের সাল> <রেজিস্ট্রেশন নম্বর> <জেলা কোড> (যেমন SAINIK DHA 236098 2018 2022123456 40)। মহিলারা SAINIK-এর বদলে FSAINIK লিখবেন।", "From Teletalk prepaid send to 16222: SAINIK <first 3 letters of SSC board> <roll> <pass year> <registration no> <district code> (e.g. SAINIK DHA 236098 2018 2022123456 40). Women type FSAINIK instead of SAINIK."),
+      L("টেকনিক্যাল ট্রেডে শেষে যোগ করুন: TT <ট্রেড কোড> <পরীক্ষা কেন্দ্রের কোড>। বিএনসিসি, সেনাসন্তান ও TTTI প্রার্থীদের আলাদা কোড সার্কুলারে আছে।", "For a technical trade add at the end: TT <trade code> <exam centre code>. BNCC, army-children and TTTI applicants have their own codes in the circular."),
+      L("ফিরতি এসএমএসে পিন আসবে — পাঠান: SAINIK YES <PIN> <যোগাযোগের মোবাইল নম্বর>। এ সময় ৩০০ টাকা কাটবে, তারপর USER ID ও পাসওয়ার্ড আসবে।", "You'll get a PIN — send: SAINIK YES <PIN> <contact mobile>. Tk 300 is deducted now, then you get a USER ID and password."),
+      L("sainik.teletalk.com.bd-তে লগইন করে অনলাইন ফর্ম পূরণ করুন ও ৩০০×৩০০ ছবি আপলোড করুন।", "Log in at sainik.teletalk.com.bd, fill the online form and upload the 300×300 photo."),
+      L("আবেদনের ৭ দিনের মধ্যে প্রবেশপত্র প্রিন্ট করুন — পরে আর করা যাবে না, আর প্রবেশপত্র ছাড়া পরীক্ষা দেওয়া যাবে না।", "Print the admit card within 7 days — it can't be printed later, and there's no test without it."),
+      L("পরীক্ষার ৭২ ঘণ্টা আগে এসএমএসে স্থান ও তারিখ আসবে; স্বাস্থ্য ও শারীরিক পরীক্ষা, লিখিত পরীক্ষা (বাংলা, ইংরেজি, গণিত, সাধারণ জ্ঞান ও বুদ্ধিমত্তা) ও সাক্ষাৎকার হবে।", "The place and date arrive by SMS 72 hours before; there's a health and physical test, a written test (Bangla, English, Maths, GK & intelligence) and an interview."),
+    ],
+    warnings: [
+      L("সেনাবাহিনীতে টাকার বিনিময়ে ভর্তির কোনো সুযোগ নেই — টাকা দিয়ে বা প্রতারণা করে ভর্তি হলে চাকরির যেকোনো পর্যায়ে বহিষ্কার।", "There is no way into the army for money — anyone who gets in by paying or cheating is dismissed at any stage."),
+      L("যেকোনো সুপারিশ প্রার্থীর অযোগ্যতা হিসেবে ধরা হয়।", "Any recommendation counts as disqualification."),
+      L("প্রবেশপত্রে পরীক্ষার স্থান ও তারিখ থাকে না — শুধু টেলিটকের এসএমএস বিশ্বাস করুন।", "The admit card doesn't show the test place or date — trust only Teletalk's SMS."),
+      L("বয়স প্রমাণে এফিডেভিট চলবে না; বৈবাহিক অবস্থা নিয়ে ভুল তথ্যে আইনি ব্যবস্থা।", "Affidavits are not accepted for age; false marital information means legal action."),
+    ],
+    fees: {
+      rows: [{ item: L("পরীক্ষার ফি ২০০ + অনলাইন রেজিস্ট্রেশন ১০০", "Exam fee 200 + online registration 100"), fee: L("মোট ৩০০ টাকা", "Tk 300 in total") }],
+      note: L("দ্বিতীয় এসএমএস পাঠানোর সময় টেলিটক প্রি-পেইড ব্যালান্স থেকে কাটা হয় — তাই ৩০০ টাকার বেশি ব্যালান্স রাখুন।", "Deducted from the Teletalk prepaid balance when you send the second SMS — keep more than Tk 300."),
+    },
+    sources: [
+      { url: "https://www.army.mil.bd/UserFile/LatestJobCirculation/job-circular-for-soldier-recuritment.pdf", label: "Bangladesh Army soldier recruitment circular 2027 (army.mil.bd)", checkedOn: "2026-12-11", quote: "এসএমএস ও অনলাইন এর মাধ্যমে আবেদন শুরুর তারিখ ০১ ডিসেম্বর ২০২৬ এবং শেষ তারিখ ৩১ জানুয়ারি ২০২৭" },
+      { url: "https://www.army.mil.bd/Job-Circulation-Details/job-circular-for-soldier-recuritment-137", label: "army.mil.bd — Job Circular for Soldier Recruitment (25 Nov 2026)", checkedOn: "2026-12-11", quote: "বয়স। ১২ মার্চ ২০২৮ তারিখে ১৭ বছর এর কম এবং ২২ বছরের বেশি হবে না (এফিডেভিট গ্রহণযোগ্য নয়)।" },
+      { url: "http://sainik.teletalk.com.bd/", label: "Teletalk — Bangladesh Army Sainik Recruitment 2027 portal", checkedOn: "2026-12-11" },
+    ],
+    faq: [
+      {
+        q: L("সেনাবাহিনীর সৈনিক পদে আবেদনের শেষ তারিখ কবে?", "When is the last date to apply for army soldier?"),
+        a: L("৩১ জানুয়ারি ২০২৭। আবেদন শুরু হয়েছে ১ ডিসেম্বর ২০২৬ থেকে, এসএমএস ও অনলাইনে।", "31 January 2027. Applications opened on 1 December 2026, by SMS and online."),
+      },
+      {
+        q: L("সেনাবাহিনী সৈনিক আবেদনের ছবির সাইজ কত?", "What photo size does the army soldier application need?"),
+        a: L("রঙিন ৩০০×৩০০ পিক্সেল, ফাইল সাইজ সর্বোচ্চ ১০০ KB। এই পাতার টুলে ঠিক মাপে তৈরি করুন।", "Colour, 300×300 pixels, at most 100 KB. Make it at the right size with the tool on this page."),
+      },
+      {
+        q: L("আবেদন ফি কত, কীভাবে দেব?", "What's the fee and how do I pay?"),
+        a: L("মোট ৩০০ টাকা (পরীক্ষা ২০০ + রেজিস্ট্রেশন ১০০)। দ্বিতীয় এসএমএস পাঠানোর সময় টেলিটক প্রি-পেইড ব্যালান্স থেকে কাটা হয়।", "Tk 300 in total (exam 200 + registration 100), deducted from the Teletalk prepaid balance when you send the second SMS."),
+      },
+      {
+        q: L("ইউজার আইডি/পাসওয়ার্ড হারালে কী করব?", "What if I lose my user ID or password?"),
+        a: L("টেলিটক থেকে ৬৫৯৬-এ পাঠান: SAINIK HELP <বোর্ড> <রোল> <সাল> <রেজিস্ট্রেশন> <জেলা কোড>, অথবা SAINIK HELP PIN <পিন> — চার্জ লাগে না। জরুরি প্রয়োজনে যেকোনো নম্বর থেকে ০১৫০০১২১১২১।", "From Teletalk send to 6596: SAINIK HELP <board> <roll> <year> <registration> <district code>, or SAINIK HELP PIN <pin> — free. For urgent help call 01500121121 from any operator."),
+      },
+    ],
+    keywords: ["army job circular 2026", "সেনাবাহিনী নিয়োগ ২০২৬", "সৈনিক নিয়োগ", "army sainik", "army circular", "sainik teletalk", "সেনাবাহিনী সার্কুলার"],
+  },
+  {
     slug: "bangladesh-bank-photo-signature",
     title: L("বাংলাদেশ ব্যাংক এডি নিয়োগ ২০২৬ কিট — আবেদন ২৭ ডিসেম্বর পর্যন্ত, বাংলা কিউআরে ফি, সাদা ব্যাকগ্রাউন্ডের ছবি", "Bangladesh Bank AD Recruitment 2026 Kit — apply by 27 Dec, Bangla QR fee, white-background photo"),
     h1: L("বাংলাদেশ ব্যাংক সহকারী পরিচালক নিয়োগ ২০২৬: সব এক জায়গায়", "Bangladesh Bank Assistant Director 2026: everything in one place"),

@@ -3,7 +3,7 @@ import { TOOLS } from "./tools";
 import { HUBS } from "./hubs";
 import { GUIDES } from "./guides";
 
-export const STATIC_PAGES = ["about", "updates"] as const;
+export const STATIC_PAGES = ["about", "updates", "admission-calendar", "admission-eligibility-checker"] as const;
 
 /** Every slug that gets a page in both languages. */
 export function allSlugs(): string[] {
