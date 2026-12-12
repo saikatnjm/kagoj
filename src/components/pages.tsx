@@ -178,7 +178,7 @@ function Page({ lang, slug, children }: { lang: Lang; slug?: string; children: R
   return (
     <>
       <Header lang={lang} slug={slug} />
-      <main className="kg-page mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-4 lg:pt-6">{children}</main>
+      <main className="kg-page mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-3 sm:pt-4 lg:pt-6">{children}</main>
       <Footer lang={lang} />
       <TabBar lang={lang} slug={slug} />
     </>
@@ -187,7 +187,7 @@ function Page({ lang, slug, children }: { lang: Lang; slug?: string; children: R
 
 function Crumbs({ lang, items }: { lang: Lang; items: { name: string; slug?: string }[] }) {
   return (
-    <nav aria-label="breadcrumb" className="mb-3 text-xs text-slate-500">
+    <nav aria-label="breadcrumb" className="mb-3 hidden text-xs text-slate-500 sm:block">
       <Link href={href(lang)} className="hover:underline">
         {ui.home[lang]}
       </Link>
@@ -209,9 +209,9 @@ function Crumbs({ lang, items }: { lang: Lang; items: { name: string; slug?: str
 
 function TrustBar({ lang }: { lang: Lang }) {
   return (
-    <ul className="mb-5 flex flex-wrap gap-2 text-xs font-medium">
+    <ul className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 text-xs font-medium sm:mx-0 sm:mb-5 sm:flex-wrap sm:px-0">
       {[`🔒 ${lang === "bn" ? "আপলোড হয় না" : "No upload"}`, `🆓 ${ui.free[lang]}`, `👤 ${ui.noSignup[lang]}`, `📱 ${lang === "bn" ? "মোবাইলে চলে" : "Works on mobile"}`].map((x) => (
-        <li key={x} className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800 ring-1 ring-emerald-200">
+        <li key={x} className="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-3 py-1 text-emerald-800 ring-1 ring-emerald-200">
           {x}
         </li>
       ))}
@@ -442,29 +442,29 @@ export function HomePage({ lang }: { lang: Lang }) {
   return (
     <Page lang={lang}>
       <JsonLd data={ld} />
-      <section className="-mx-4 bg-gradient-to-b from-emerald-50 to-white px-4 pt-6 pb-4 text-center sm:-mx-6 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8 lg:pt-14 lg:pb-8">
-        <h1 className="text-[28px] font-extrabold leading-tight text-slate-900 sm:text-5xl">
+      <section className="-mx-4 bg-gradient-to-b from-emerald-50 to-white px-4 pt-4 pb-3 text-center sm:-mx-6 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8 lg:pt-14 lg:pb-8">
+        <h1 className="text-[23px] font-extrabold leading-tight text-slate-900 sm:text-5xl">
           {bn ? (
             <>
               সব <span className="text-emerald-600">কাগজপত্রের কাজ</span> এক জায়গায়
               <br />
-              <span className="text-xl font-bold text-slate-700 sm:text-3xl">ফোনেই, ফ্রি, আপলোড ছাড়া</span>
+              <span className="text-base font-bold text-slate-700 sm:text-3xl">ফোনেই, ফ্রি, আপলোড ছাড়া</span>
             </>
           ) : (
             <>
               All your <span className="text-emerald-600">paperwork tools</span> in one place
               <br />
-              <span className="text-xl font-bold text-slate-700 sm:text-3xl">on your phone, free, no upload</span>
+              <span className="text-base font-bold text-slate-700 sm:text-3xl">on your phone, free, no upload</span>
             </>
           )}
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-lg">
+        <p className="mx-auto mt-3 hidden max-w-2xl text-slate-600 sm:block sm:text-lg">
           {bn
             ? "চাকরি, ভর্তি, ভিসার ছবি-স্বাক্ষর ঠিক মাপে · পিডিএফ বানানো ও ছোট করা · দরখাস্ত, সিভি · বাংলা টাইপ · জমির হিসাব — দোকানে যেতে হবে না।"
             : "Exact-size photos & signatures for jobs, admission, visas · make & shrink PDFs · letters, CVs · Bangla typing · land maths — no computer shop needed."}
         </p>
         <HomeSearch lang={lang} />
-        <p className="mt-3 text-xs font-medium text-emerald-700 sm:text-sm">🔒 {ui.privacy[lang]}</p>
+        <p className="mt-2 text-xs font-medium text-emerald-700 sm:mt-3 sm:text-sm">🔒 {ui.privacy[lang]}</p>
       </section>
 
       <section aria-label={bn ? "জনপ্রিয় কাজ" : "Popular tasks"} className="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3 lg:mt-6 lg:gap-5">
@@ -1138,8 +1138,11 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
             ))}
           </dl>
         )}
-        <a href={k.portal.url} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700">
+        <a href={k.portal.url} target="_blank" rel="noopener" className="kg-tap mt-3 flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700 sm:inline-flex">
           🔗 {bn ? "অফিসিয়াল আবেদন" : "Apply officially"}: {k.portal.label}
+        </a>
+        <a href="#kit-tools" className="kg-tap mt-2 flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold text-emerald-800 ring-1 ring-emerald-300 lg:hidden">
+          🛠️ {bn ? "ছবি-স্বাক্ষর এখানেই বানান" : "Make your files here"} ↓
         </a>
         {CAL_NAMES[k.slug]?.track === "admission" && <SeasonLinks lang={lang} />}
       </section>
@@ -1149,7 +1152,7 @@ function KitPage({ k, lang }: { k: Kit; lang: Lang }) {
       </div>
       </div>
 
-      <section className="mt-6 lg:mt-10">
+      <section id="kit-tools" className="mt-6 scroll-mt-16 lg:mt-10">
         <h2 className="text-xl font-bold lg:text-2xl">🛠️ {bn ? "ফাইলগুলো এখানেই তৈরি করুন" : "Prepare your files right here"}</h2>
         <p className="mb-3 text-sm text-slate-500">
           {bn ? "প্রতিটি ফাইল ডাউনলোড করলে নিচের “আমার ফাইল”-এ জমা হবে — শেষে একসাথে ZIP নিন। সব কাজ আপনার ফোনেই।" : "Every file you download is also collected in “My files” below — grab them all as one ZIP at the end. Everything stays on your phone."}

@@ -15,7 +15,7 @@ export default function HomeSearch({ lang }: { lang: Lang }) {
   };
   const hits = useMemo(() => (items ? searchItems(items, q, 8) : []), [q, items]);
   return (
-    <div className="relative mx-auto mt-6 max-w-xl">
+    <div className="relative mx-auto mt-3 max-w-xl sm:mt-6">
       <input
         type="search"
         value={q}
@@ -23,7 +23,7 @@ export default function HomeSearch({ lang }: { lang: Lang }) {
         onChange={(e) => (setQ(e.target.value), warm())}
         placeholder={ui.searchPlaceholder[lang]}
         enterKeyHint="search"
-        className="w-full rounded-2xl border border-slate-300 bg-white px-5 py-4 text-base shadow-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+        className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base shadow-sm sm:px-5 sm:py-4 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
         aria-label={ui.searchPlaceholder[lang]}
       />
       {q && (
