@@ -30,6 +30,22 @@
 .kg-tap:active {
   transform: scale(0.96);
 }
+/* new page slides in a little, like an Android activity (transform + opacity only) */
+.kg-page {
+  animation: kg-page 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes kg-page {
+  from {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+}
+.kg-pending {
+  transition: opacity 150ms ease-out;
+}
+.kg-pending.opacity-100 {
+  animation: kg-pulse 0.9s ease-in-out infinite;
+}
 /* long lists below the fold: the browser skips their layout until they scroll near */
 .kg-defer {
   content-visibility: auto;
@@ -258,6 +274,9 @@ body {
   }
   .kg-tap:active {
     transform: none;
+  }
+  .kg-page {
+    animation: none;
   }
   /* still show that work is going on, without movement */
   .kg-spin,

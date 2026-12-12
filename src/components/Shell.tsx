@@ -8,6 +8,7 @@ import { getHub } from "@/data/hubs";
 import { getGuide } from "@/data/guides";
 import { CAL_NAMES } from "@/data/calendar";
 import SearchButton from "./ui/SearchButton";
+import TabPending from "./ui/TabPending";
 
 export type Tab = "home" | "forms" | "tools" | "admission" | "updates";
 
@@ -123,8 +124,9 @@ export function TabBar({ lang, slug = "" }: { lang: Lang; slug?: string }) {
                 <Link
                   href={href(lang, TAB_ROOT[t])}
                   aria-current={on ? "page" : undefined}
-                  className={`kg-tap flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold leading-none ${on ? "text-emerald-700" : "text-slate-500"}`}
+                  className={`kg-tap relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold leading-none ${on ? "text-emerald-700" : "text-slate-500"}`}
                 >
+                  <TabPending />
                   <span className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors ${on ? "bg-emerald-100" : ""}`}>
                     <Icon d={TAB_ICON[t]} className="h-[22px] w-[22px]" />
                   </span>

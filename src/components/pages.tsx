@@ -178,7 +178,7 @@ function Page({ lang, slug, children }: { lang: Lang; slug?: string; children: R
   return (
     <>
       <Header lang={lang} slug={slug} />
-      <main className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-4 lg:pt-6">{children}</main>
+      <main className="kg-page mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-4 lg:pt-6">{children}</main>
       <Footer lang={lang} />
       <TabBar lang={lang} slug={slug} />
     </>
@@ -404,7 +404,7 @@ const QUICK: { slug: string; icon: string; bg: string; bn: string; en: string }[
 
 function Tile({ lang, slug, icon, name, bg = "bg-slate-100" }: { lang: Lang; slug: string; icon: string; name: string; bg?: string }) {
   return (
-    <Link href={href(lang, slug)} className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition hover:bg-white hover:shadow-md">
+    <Link href={href(lang, slug)} className="kg-tap group flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center hover:bg-white hover:shadow-md active:bg-slate-100">
       <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl shadow-sm ring-1 ring-black/5 transition group-hover:scale-105 sm:h-16 sm:w-16 sm:text-3xl ${bg}`} aria-hidden>
         {icon}
       </span>
@@ -415,7 +415,7 @@ function Tile({ lang, slug, icon, name, bg = "bg-slate-100" }: { lang: Lang; slu
 
 function MiniCard({ lang, slug, icon, name, sub }: { lang: Lang; slug: string; icon: string; name: string; sub?: string }) {
   return (
-    <Link href={href(lang, slug)} className="group flex min-w-0 items-start gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-emerald-400 lg:gap-3 lg:p-4">
+    <Link href={href(lang, slug)} className="kg-tap group flex min-w-0 items-start gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 hover:shadow-md hover:ring-emerald-400 active:bg-emerald-50 lg:gap-3 lg:p-4">
       <span className="text-lg lg:text-2xl" aria-hidden>
         {icon}
       </span>
@@ -502,7 +502,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
       <KitStrip lang={lang} />
 
-      <section className="mt-8 lg:mt-12" aria-labelledby="browse-forms">
+      <section id="forms" className="mt-8 scroll-mt-20 lg:mt-12" aria-labelledby="browse-forms">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2 id="browse-forms" className="text-xl font-bold lg:text-2xl">{bn ? "ফর্ম অনুযায়ী ছবি ও স্বাক্ষর" : "Photo & signature by form"}</h2>
           <Link href={href(lang, "forms")} className="shrink-0 text-sm font-semibold text-emerald-700 hover:underline">
@@ -524,7 +524,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="mt-8 lg:mt-12" aria-labelledby="browse-tools">
+      <section id="tools" className="mt-8 scroll-mt-20 lg:mt-12" aria-labelledby="browse-tools">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2 id="browse-tools" className="text-xl font-bold lg:text-2xl">{bn ? "টুলের ধরন" : "Tool types"}</h2>
           <Link href={href(lang, "tools")} className="shrink-0 text-sm font-semibold text-emerald-700 hover:underline">
