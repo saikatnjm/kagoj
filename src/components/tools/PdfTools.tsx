@@ -98,7 +98,7 @@ function LimitInput({ lang, value, onChange }: { lang: Lang; value: number; onCh
   return (
     <label className="text-sm text-slate-700">
       {lang === "bn" ? "সর্বোচ্চ সাইজ (KB, ০ = সীমা নেই)" : "Max size (KB, 0 = no limit)"}
-      <input type="number" min={0} max={50000} value={value} onChange={(e) => onChange(Math.max(0, +e.target.value || 0))} className={sel} />
+      <input type="number" inputMode="numeric" min={0} max={50000} value={value} onChange={(e) => onChange(Math.max(0, +e.target.value || 0))} className={sel} />
     </label>
   );
 }
@@ -147,7 +147,7 @@ export function ImageToPdf({ lang, kb = 0 }: { lang: Lang; kb?: number }) {
             </label>
             <label className="text-sm text-slate-700">
               {lang === "bn" ? "মার্জিন (মিমি)" : "Margin (mm)"}
-              <input type="number" min={0} max={40} value={margin} onChange={(x) => setMargin(+x.target.value || 0)} className={sel} />
+              <input type="number" inputMode="numeric" min={0} max={40} value={margin} onChange={(x) => setMargin(+x.target.value || 0)} className={sel} />
             </label>
             <LimitInput lang={lang} value={limit} onChange={setLimit} />
           </div>
@@ -245,7 +245,7 @@ export function PdfCompress({ lang, kb = 1000 }: { lang: Lang; kb?: number }) {
     <section className={box}>
       <div className="mb-4 grid grid-cols-2 gap-3">
         <LimitInput lang={lang} value={limit} onChange={setLimit} />
-        <label className="mt-6 flex items-center gap-2 text-sm">
+        <label className="mt-6 flex min-h-10 items-center gap-2 text-sm">
           <input type="checkbox" checked={gray} onChange={(x) => setGray(x.target.checked)} className="h-4 w-4 accent-emerald-600" />
           {lang === "bn" ? "সাদা-কালো (আরও ছোট)" : "Grayscale (smaller)"}
         </label>

@@ -65,7 +65,7 @@ export default function PhotoTool({ lang, photo, signature, prefix, custom, init
               {k === "photo" ? "🧑 " + ui.photo[lang] : "✍️ " + ui.signature[lang]}
             </button>
           ))}
-        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+        <label className="ml-auto flex min-h-10 items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={batch} onChange={(e) => setBatch(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
           {ui.batch[lang]}
         </label>
@@ -324,7 +324,7 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
         <div className="mx-auto mt-4 max-w-[360px] space-y-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">
           {kind === "photo" && (
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
                 <input type="checkbox" checked={whiteBg} onChange={(e) => toggleWhite(e.target.checked)} className="h-5 w-5 accent-emerald-600" disabled={bg.status === "loading" || bg.status === "running"} />
                 {ui.whiteBg[lang]}
                 {spec.bg && spec.bg !== "any" && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-800">{lang === "bn" ? "প্রয়োজন" : "required"}</span>}
@@ -357,14 +357,14 @@ function Editor({ lang, spec, kind, prefix }: { lang: Lang; spec: Spec; kind: Ki
           )}
           {kind === "signature" && (
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
                 <input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} className="h-5 w-5 accent-emerald-600" />
                 {ui.cleanPaper[lang]}
               </label>
               {clean && (
                 <>
                   <Slider label={ui.strength[lang]} value={strength} min={0} max={100} onChange={setStrength} />
-                  <label className="mt-1 flex items-center gap-2 text-sm">
+                  <label className="mt-1 flex min-h-10 items-center gap-2 text-sm">
                     <input type="checkbox" checked={inkBlack} onChange={(e) => setInkBlack(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
                     {ui.inkBlack[lang]}
                   </label>

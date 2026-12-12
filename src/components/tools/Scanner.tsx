@@ -240,7 +240,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
           <div className="mt-3 grid grid-cols-2 gap-3">
             <label className="text-sm text-slate-700">
               {lang === "bn" ? "পিডিএফ সর্বোচ্চ (KB)" : "PDF max (KB)"}
-              <input type="number" value={limit} min={0} onChange={(e) => setLimit(Math.max(0, +e.target.value || 0))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5" />
+              <input type="number" inputMode="numeric" value={limit} min={0} onChange={(e) => setLimit(Math.max(0, +e.target.value || 0))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5" />
             </label>
             <BusyButton lang={lang} busy={task === "pdf"} busyLabel={bn ? "PDF হচ্ছে…" : "Making PDF…"} onClick={makePdf} disabled={busy} className="mt-5 rounded-xl bg-slate-800 py-3 font-bold text-white disabled:opacity-50">
               📄 PDF ({n(pages.length, lang)})

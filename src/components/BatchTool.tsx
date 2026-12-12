@@ -103,7 +103,7 @@ export default function BatchTool({ lang, spec, kind, prefix }: { lang: Lang; sp
           : `Add many images — each becomes ${spec.width}×${spec.height} px${spec.maxKB ? ` under ${spec.maxKB} KB` : ""}, all in one ZIP. Handy for computer shops and coaching centres. Images are auto-cropped from the centre.`}
       </p>
       {kind === "photo" && (
-        <label className="mb-3 flex items-center gap-2 text-sm">
+        <label className="mb-3 flex min-h-10 items-center gap-2 text-sm">
           <input type="checkbox" checked={whiteBg} onChange={(e) => setWhiteBg(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
           {ui.whiteBg[lang]}
         </label>

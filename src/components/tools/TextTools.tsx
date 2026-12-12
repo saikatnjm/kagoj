@@ -112,7 +112,7 @@ export function AgeCalc({ lang }: { lang: Lang }) {
             {L(y)}
           </button>
         ))}
-        <input type="number" value={limit} min={1} max={80} onChange={(e) => setLimit(Math.max(1, Math.min(80, +e.target.value || 30)))} className="w-20 rounded-lg border border-slate-300 px-2 py-1" aria-label="limit" />
+        <input type="number" inputMode="numeric" value={limit} min={1} max={80} onChange={(e) => setLimit(Math.max(1, Math.min(80, +e.target.value || 30)))} className="min-h-10 w-20 rounded-lg border border-slate-300 px-2 py-1 text-base" aria-label="limit" />
       </div>
       {age && a && b && (
         <div className="mt-4 space-y-3">
@@ -179,7 +179,7 @@ export function BanglaDate({ lang }: { lang: Lang }) {
       <hr className="my-5 border-slate-200" />
       <p className="text-sm font-medium text-slate-700">{lang === "bn" ? "বাংলা তারিখ → ইংরেজি" : "Bangla date → English"}</p>
       <div className="mt-1 grid grid-cols-3 gap-2">
-        <input type="number" value={bd} min={1} max={31} onChange={(e) => setBd(+e.target.value)} className={input} aria-label="day" />
+        <input type="number" inputMode="numeric" value={bd} min={1} max={31} onChange={(e) => setBd(+e.target.value)} className={input} aria-label="day" />
         <select value={bm} onChange={(e) => setBm(+e.target.value)} className={input} aria-label="month">
           {BN_MONTHS.map((m, i) => (
             <option key={m} value={i}>
@@ -187,7 +187,7 @@ export function BanglaDate({ lang }: { lang: Lang }) {
             </option>
           ))}
         </select>
-        <input type="number" value={by} min={1300} max={1600} onChange={(e) => setBy(+e.target.value)} className={input} aria-label="year" />
+        <input type="number" inputMode="numeric" value={by} min={1300} max={1600} onChange={(e) => setBy(+e.target.value)} className={input} aria-label="year" />
       </div>
       <div className="mt-3">
         {back ? (
@@ -318,7 +318,7 @@ function SchoolGpa({ lang, focusNo4th, level }: { lang: Lang; focusNo4th: boolea
         + {bn ? "বিষয় যোগ করুন" : "Add subject"}
       </button>
       <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200">
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={useOpt} onChange={(e) => setUseOpt(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
           {bn ? "৪র্থ / ঐচ্ছিক বিষয়" : "4th / optional subject"}
         </label>

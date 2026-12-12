@@ -284,7 +284,7 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
           </p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {(["image/jpeg", "image/png", "image/webp"] as OutFmt[]).map((f) => (
-              <button key={f} type="button" onClick={() => setFmtOut(f)} className={`rounded-xl px-3 py-2 font-semibold ring-1 ${fmtOut === f ? "bg-emerald-600 text-white ring-emerald-600" : "bg-white ring-slate-300"}`}>
+              <button key={f} type="button" onClick={() => setFmtOut(f)} className={`min-h-10 rounded-xl px-3 py-2 font-semibold ring-1 ${fmtOut === f ? "bg-emerald-600 text-white ring-emerald-600" : "bg-white ring-slate-300"}`}>
                 {f === "image/jpeg" ? "JPG" : f === "image/png" ? "PNG" : "WebP"}
               </button>
             ))}
@@ -316,11 +316,11 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <label className="text-sm text-slate-700">
                   {ui.width[lang]} ({mode === "mm" ? "mm" : "px"})
-                  <input type="number" min={1} value={w} onChange={(e) => setW(Math.max(1, +e.target.value || 1))} className={inp} />
+                  <input type="number" inputMode="numeric" min={1} value={w} onChange={(e) => setW(Math.max(1, +e.target.value || 1))} className={inp} />
                 </label>
                 <label className="text-sm text-slate-700">
                   {ui.height[lang]} ({mode === "mm" ? "mm" : "px"})
-                  <input type="number" min={1} value={h} onChange={(e) => setH(Math.max(1, +e.target.value || 1))} className={inp} />
+                  <input type="number" inputMode="numeric" min={1} value={h} onChange={(e) => setH(Math.max(1, +e.target.value || 1))} className={inp} />
                 </label>
                 {mode === "mm" ? (
                   <label className="text-sm text-slate-700">
@@ -342,7 +342,7 @@ export function ImageConvert({ lang, to = "image/jpeg", mode: initialMode = "kee
                   = {n(targetPx.w, lang)}×{n(targetPx.h, lang)} {ui.px[lang]} @ {n(dpi, lang)} DPI
                 </p>
               )}
-              <label className="mt-2 flex items-center gap-2 text-sm">
+              <label className="mt-2 flex min-h-10 items-center gap-2 text-sm">
                 <input type="checkbox" checked={crop} onChange={(e) => setCrop(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
                 {bn ? "মাপ মেলাতে কেটে নিন (না হলে সাদা বর্ডার)" : "Crop to fill (otherwise white borders)"}
               </label>

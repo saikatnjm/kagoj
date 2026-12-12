@@ -37,4 +37,4 @@ export function baseMetadata(lang: Lang): import("next").Metadata {
   };
 }
 
-export const baseViewport: import("next").Viewport = { themeColor: "#059669", width: "device-width", initialScale: 1 };
+export const baseViewport: import("next").Viewport = { themeColor: "#059669", width: "device-width", initialScale: 1, viewportFit: "cover" };

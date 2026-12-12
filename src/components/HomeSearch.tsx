@@ -1,20 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BASE_PATH, type Lang } from "@/lib/site";
-import { ui, toEnDigits } from "@/lib/i18n";
+import type { Lang } from "@/lib/site";
+import { ui } from "@/lib/i18n";
+import { loadIndex, searchItems } from "@/lib/search-index";
 import type { SearchItem } from "@/data/search";
-
-const cache: Partial<Record<Lang, Promise<SearchItem[]>>> = {};
-function loadIndex(lang: Lang) {
-  cache[lang] ??= fetch(`${BASE_PATH}/search-${lang}.json`)
-    .then((r) => (r.ok ? r.json() : []))
-    .catch(() => {
-      delete cache[lang];
-      return [];
-    });
-  return cache[lang]!;
-}
 
 /** Search box; its index (~all pages) downloads only when the box is focused or typed into. */
 export default function HomeSearch({ lang }: { lang: Lang }) {
@@ -23,12 +13,7 @@ export default function HomeSearch({ lang }: { lang: Lang }) {
   const warm = () => {
     if (!items) loadIndex(lang).then(setItems);
   };
-  const hits = useMemo(() => {
-    const s = toEnDigits(q.trim().toLowerCase());
-    if (!s || !items) return [];
-    const words = s.split(/\s+/);
-    return items.filter((i) => words.every((w) => i.hay.includes(w))).slice(0, 8);
-  }, [q, items]);
+  const hits = useMemo(() => (items ? searchItems(items, q, 8) : []), [q, items]);
   return (
     <div className="relative mx-auto mt-6 max-w-xl">
       <input
@@ -37,6 +22,7 @@ export default function HomeSearch({ lang }: { lang: Lang }) {
         onFocus={warm}
         onChange={(e) => (setQ(e.target.value), warm())}
         placeholder={ui.searchPlaceholder[lang]}
+        enterKeyHint="search"
         className="w-full rounded-2xl border border-slate-300 bg-white px-5 py-4 text-base shadow-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
         aria-label={ui.searchPlaceholder[lang]}
       />

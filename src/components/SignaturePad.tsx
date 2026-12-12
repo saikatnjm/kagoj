@@ -106,13 +106,13 @@ export default function SignaturePad({ lang, onDone, onCancel }: { lang: Lang; o
         }}
       />
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <button type="button" onClick={onCancel} className="rounded-xl bg-white py-2.5 text-sm ring-1 ring-slate-300">
+        <button type="button" onClick={onCancel} className="rounded-xl bg-white min-h-10 py-2.5 text-sm ring-1 ring-slate-300">
           {lang === "bn" ? "বাতিল" : "Cancel"}
         </button>
-        <button type="button" onClick={clear} className="rounded-xl bg-white py-2.5 text-sm ring-1 ring-slate-300">
+        <button type="button" onClick={clear} className="rounded-xl bg-white min-h-10 py-2.5 text-sm ring-1 ring-slate-300">
           {lang === "bn" ? "মুছুন" : "Clear"}
         </button>
-        <button type="button" onClick={done} className="rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white">
+        <button type="button" onClick={done} className="rounded-xl bg-emerald-600 min-h-10 py-2.5 text-sm font-semibold text-white">
           ✓ {lang === "bn" ? "হয়েছে" : "Done"}
         </button>
       </div>

@@ -12,7 +12,7 @@ import { toast } from "../ui/toast";
 const box = "rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5";
 const inp = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base";
 const bigBtn = "w-full rounded-xl bg-emerald-600 px-5 py-3.5 text-lg font-bold text-white shadow hover:bg-emerald-700 disabled:opacity-50";
-const smBtn = "rounded-lg bg-white px-2 py-1 text-sm ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-30";
+const smBtn = "min-h-10 min-w-0 rounded-lg bg-white px-2 py-1 text-sm ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-30";
 
 type Pg = { key: number; i: number; rot: number; thumb?: string };
 export type OrganizeMode = "organize" | "split" | "rotate";
@@ -164,7 +164,7 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
                   )}
                 </div>
                 <p className="text-center text-xs font-bold text-slate-600">{n(k + 1, lang)}</p>
-                <div className="mt-1 grid grid-cols-5 gap-0.5 text-xs">
+                <div className="mt-1 grid grid-cols-3 gap-1 text-xs sm:grid-cols-5 sm:gap-0.5">
                   <button type="button" aria-label="move left" className={smBtn} disabled={k === 0} onClick={() => move(k, -1)}>
                     ←
                   </button>
@@ -194,7 +194,7 @@ export default function PdfOrganize({ lang, mode = "organize" }: { lang: Lang; m
                 {bn ? "পাতার নম্বর (উপরের ক্রম অনুযায়ী), যেমন ১-৩, ৫" : "Page numbers (as numbered above), e.g. 1-3, 5"}
                 <input value={ranges} onChange={(e) => setRanges(e.target.value)} inputMode="numeric" placeholder={bn ? "১-৩, ৫" : "1-3, 5"} className={inp} />
               </label>
-              <label className="mt-2 flex items-center gap-2 text-sm">
+              <label className="mt-2 flex min-h-10 items-center gap-2 text-sm">
                 <input type="checkbox" checked={splitEvery} onChange={(e) => setSplitEvery(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
                 {bn ? "ভাগ করার সময় প্রতিটি পাতা আলাদা ফাইল" : "When splitting, every page as its own file"}
               </label>

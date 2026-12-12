@@ -17,7 +17,7 @@ export default function ShareBar({ lang, title, url }: { lang: Lang; title: stri
 
   const text = lang === "bn" ? `${title} — ফ্রি, ফোনেই, ছবি আপলোড ছাড়া:` : `${title} — free, on your phone, nothing uploaded:`;
   const enc = encodeURIComponent;
-  const btn = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium";
+  const btn = "inline-flex items-center min-h-10 gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium";
   return (
     <div className="no-print mt-6 flex flex-wrap items-center gap-2 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200">
       <span className="mr-1 text-sm text-slate-600">{lang === "bn" ? "বন্ধুদের জানান:" : "Tell a friend:"}</span>

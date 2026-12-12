@@ -160,15 +160,15 @@ export default function Watermark({ lang }: { lang: Lang }) {
             ))}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <label className="flex items-center gap-2">
+            <label className="flex min-h-10 items-center gap-2">
               <input type="checkbox" checked={withDate} onChange={(e) => setWithDate(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
               {bn ? "আজকের তারিখ" : "Today's date"}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex min-h-10 items-center gap-2">
               <input type="checkbox" checked={tiled} onChange={(e) => setTiled(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
               {bn ? "পুরো পাতায় বারবার" : "Repeat across page"}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex min-h-10 items-center gap-2">
               <input type="checkbox" checked={asPdf} onChange={(e) => setAsPdf(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
               {bn ? "পিডিএফ হিসেবে" : "Save as PDF"}
             </label>

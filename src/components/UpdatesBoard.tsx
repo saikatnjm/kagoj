@@ -194,7 +194,7 @@ export default function UpdatesBoard({ lang, initialTab = "all" }: { lang: Lang;
                 ) : (
                   <span />
                 )}
-                <a href={w.link ?? w.url} target="_blank" rel="noopener" className="rounded-xl bg-slate-100 px-2 py-2 text-center font-semibold text-slate-700 hover:bg-slate-200">
+                <a href={w.link ?? w.url} target="_blank" rel="noopener" className="flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-2 py-2 text-center font-semibold text-slate-700 hover:bg-slate-200">
                   {bn ? "অফিসিয়াল ↗" : "Official ↗"}
                 </a>
               </div>

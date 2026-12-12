@@ -118,7 +118,7 @@ export default function IdCardPrint({ lang }: { lang: Lang }) {
       ) : (
         <>
           <Cropper src={side.src} aspect={ASPECT} guide="document" rect={rectOf(side)} onChange={(r) => set({ ...side, crop: { r } })} zoomLabel={ui.zoom[lang]} hint={lang === "bn" ? "টেনে ও জুম করে কার্ডটি ফ্রেমে বসান" : "Drag and zoom so the card fills the frame"} />
-          <button type="button" onClick={() => set(null)} className="mt-2 rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-300">
+          <button type="button" onClick={() => set(null)} className="mt-2 min-h-10 rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-300">
             ✕ {ui.remove[lang]}
           </button>
         </>

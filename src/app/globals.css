@@ -6,6 +6,49 @@
 
 :root {
   color-scheme: light;
+  /* height of the bottom tab bar (phones/tablets); trays and cards sit above it */
+  --kg-nav-h: 0px;
+}
+@media (max-width: 1023.98px) {
+  :root {
+    --kg-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- App shell ---------- */
+.kg-tabbar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.kg-appbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* press feedback on links and buttons, like a native app (transform only) */
+.kg-tap {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+.kg-tap:active {
+  transform: scale(0.96);
+}
+/* long lists below the fold: the browser skips their layout until they scroll near */
+.kg-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+/* phones zoom into inputs with text under 16px; keep them at 16px on touch screens */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+/* installed app: no rubber-band bounce revealing white above the app bar */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
 }
 
 html {
@@ -37,6 +80,7 @@ body {
 @media print {
   header,
   footer,
+  .kg-tabbar,
   .no-print {
     display: none !important;
   }
@@ -211,6 +255,9 @@ body {
   .kg-down,
   .kg-bump {
     animation: none;
+  }
+  .kg-tap:active {
+    transform: none;
   }
   /* still show that work is going on, without movement */
   .kg-spin,

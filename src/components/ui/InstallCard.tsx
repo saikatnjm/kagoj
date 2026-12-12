@@ -67,7 +67,7 @@ export default function InstallCard({ lang }: { lang: Lang }) {
     <aside
       aria-label={bn ? "অ্যাপ ইনস্টল" : "Install app"}
       className={`no-print fixed inset-x-3 z-40 mx-auto max-w-md rounded-2xl bg-white p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] ring-1 ring-emerald-200 ${state === "closing" ? "kg-down" : "kg-up"}`}
-      style={{ bottom: "calc(var(--kagoj-tray-h, 0px) + env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
+      style={{ bottom: "calc(var(--kagoj-tray-h, 0px) + var(--kg-nav-h, 0px) + 0.75rem)" }}
     >
       <div className="flex items-start gap-3">
         <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-xl font-extrabold text-white">

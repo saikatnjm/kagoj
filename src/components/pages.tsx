@@ -6,20 +6,19 @@ import { CATEGORIES, PRESETS, getPreset, type Category, type Preset, type Spec }
 import { TOOLS, TOOL_GROUPS, getTool, type ToolGroup, type ToolPage } from "@/data/tools";
 import { n, ui, type L10n } from "@/lib/i18n";
 import { absUrl, href, REPO_URL, SITE_NAME, SITE_URL, type Lang } from "@/lib/site";
-import { Footer, Header } from "./Shell";
+import { Footer, Header, TabBar } from "./Shell";
 import { PresetTool, ToolRenderer } from "./ToolRenderer";
 import HomeSearch from "./HomeSearch";
 import ShareBar from "./ShareBar";
 import { GUIDES, getGuide, type Guide } from "@/data/guides";
 import { HUBS, getHub, type Hub } from "@/data/hubs";
 import { KITS, getKit, type Kit } from "@/data/kits";
-import FileTray from "./FileTray";
-import KitChecklist, { type CheckItem } from "./KitChecklist";
+import type { CheckItem } from "./KitChecklist";
 import KitStatus from "./KitStatus";
 import LazyMount from "./LazyMount";
-import UpdatesBoard from "./UpdatesBoard";
-import AdmissionCalendar, { type CalMeta } from "./AdmissionCalendar";
-import EligibilityChecker, { type EligMeta } from "./tools/EligibilityChecker";
+import type { CalMeta } from "./AdmissionCalendar";
+import { AdmissionCalendar, EligibilityChecker, FileTray, KitChecklist, UpdatesBoard } from "./lazy";
+import type { EligMeta } from "./tools/EligibilityChecker";
 import OG_SLUGS from "@/data/og.json";
 import { CAL_NAMES, calendarEvents, calendarFaq, calendarWindows } from "@/data/calendar";
 
@@ -102,6 +101,24 @@ export function slugMeta(slug: string, lang: Lang): Metadata {
         ? "এসএসসি ও এইচএসসি জিপিএ, বিভাগ আর সাল দিন — ঢাবি, গুচ্ছ, মেডিকেল, বুয়েট, রুয়েট, কুয়েট, জাবি, রাবি, বিইউপি, কৃষি গুচ্ছের কোন ইউনিটে আবেদনের যোগ্যতা আছে, না থাকলে কেন — অফিসিয়াল সার্কুলার অনুযায়ী।"
         : "Enter your SSC & HSC GPA, stream and years — see which units of DU, GST, medical, BUET, RUET, KUET, JU, RU, BUP and the agriculture cluster you qualify for, and why not — per the official circulars.",
     );
+  if (slug === "forms")
+    return meta(
+      lang,
+      slug,
+      lang === "bn" ? "সব ফর্মের ছবি ও স্বাক্ষরের মাপ — চাকরি, ভর্তি, ভিসা, এনআইডি (অফিসিয়াল)" : "Photo & signature sizes for every Bangladeshi form — jobs, admission, visa, NID",
+      lang === "bn"
+        ? "টেলিটক, বিসিএস, পুলিশ, সেনাবাহিনী, ঢাবি, গুচ্ছ, মেডিকেল, পাসপোর্ট, ডিভি লটারি — প্রতিটি ফর্মের ছবি ও স্বাক্ষরের মাপ অফিসিয়াল সূত্রসহ, আর এক চাপে ঠিক মাপে বানানোর টুল। ফ্রি, আপলোড ছাড়া।"
+        : "Teletalk, BCS, police, army, DU, GST, medical, passport, DV lottery — every form's photo & signature spec with the official source, and a one-tap tool to make it. Free, no upload.",
+    );
+  if (slug === "tools")
+    return meta(
+      lang,
+      slug,
+      lang === "bn" ? "সব ফ্রি টুল — ছবি রিসাইজ, পিডিএফ, বাংলা টাইপ, দরখাস্ত, জিপিএ, হিসাব" : "All free tools — image resize, PDF, Bangla typing, letters, GPA, calculators",
+      lang === "bn"
+        ? "ছবির KB কমানো, ছবি থেকে পিডিএফ, পিডিএফ ছোট ও জোড়া, ফোনে স্ক্যান, বাংলা টাইপ ও ওসিআর, দরখাস্ত ও সিভি, জিপিএ, বয়স ও জমির হিসাব — সব ফোনেই, ফ্রি, ফাইল আপলোড ছাড়া।"
+        : "Shrink image KB, image to PDF, compress and merge PDF, phone scanner, Bangla typing and OCR, letters and CVs, GPA, age and land calculators — all on your phone, free, no upload.",
+    );
   if (slug === "about")
     return meta(lang, slug, lang === "bn" ? "আমাদের সম্পর্কে ও প্রাইভেসি" : "About & privacy", lang === "bn" ? "কাগজ কীভাবে কাজ করে, কেন ফাইল আপলোড হয় না, এবং মাপগুলো কোথা থেকে নেওয়া।" : "How Kagoj works, why files are never uploaded, and where the specs come from.");
   return {};
@@ -163,6 +180,7 @@ function Page({ lang, slug, children }: { lang: Lang; slug?: string; children: R
       <Header lang={lang} slug={slug} />
       <main className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-4 lg:pt-6">{children}</main>
       <Footer lang={lang} />
+      <TabBar lang={lang} slug={slug} />
     </>
   );
 }
@@ -421,11 +439,6 @@ export function HomePage({ lang }: { lang: Lang }) {
     inLanguage: bn ? "bn-BD" : "en",
     description: ui.tagline[lang],
   };
-  const chips = [
-    ...cats.map((c) => ({ id: `cat-${c}`, label: `${CAT_ICON[c]} ${CATEGORIES[c][lang]}` })),
-    ...groups.map((g) => ({ id: `grp-${g}`, label: TOOL_GROUPS[g][lang] })),
-    ...(GUIDES.length ? [{ id: "guides", label: bn ? "📘 কীভাবে করবেন" : "📘 How-to guides" }] : []),
-  ];
   return (
     <Page lang={lang}>
       <JsonLd data={ld} />
@@ -487,83 +500,50 @@ export function HomePage({ lang }: { lang: Lang }) {
         </Link>
       </section>
 
-      {KITS.length > 0 && (
-        <section className="mt-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 lg:mt-10 lg:p-6">
-          <h2 className="text-lg font-bold lg:text-xl">📦 {bn ? "আবেদন কিট — কী লাগবে + টুল, এক পাতায়" : "Application kits — what you need + tools, on one page"}</h2>
-          <p className="mb-3 text-sm text-slate-600">{bn ? "তারিখ, যোগ্যতা, চেকলিস্ট আর ফাইল তৈরির টুল — অফিসিয়াল সূত্র থেকে।" : "Dates, eligibility, a checklist and the tools to make your files — from official sources."}</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3 xl:grid-cols-4">
-            {KITS.map((k) => {
-              const p = getPreset(k.slug);
-              const g = getGuide(k.slug);
-              const icon = p ? CAT_ICON[p.category] : (g?.icon ?? "📦");
-              return <MiniCard key={k.slug} lang={lang} slug={k.slug} icon={icon} name={(p?.name ?? g?.name ?? k.session)[lang]} sub={k.session[lang]} />;
-            })}
-          </div>
-        </section>
-      )}
+      <KitStrip lang={lang} />
 
-      <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={bn ? "বিভাগ" : "Sections"}>
-        {chips.map((c) => (
-          <a key={c.id} href={`#${c.id}`} className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-emerald-50 hover:ring-emerald-400">
-            {c.label}
-          </a>
-        ))}
-      </nav>
-
-      <section id="forms" className="mt-6 scroll-mt-20 lg:mt-12">
-        <h2 className="text-2xl font-bold">{bn ? "ফর্ম অনুযায়ী ছবি ও স্বাক্ষর" : "Photo & signature by form"}</h2>
-        <p className="mb-4 text-sm text-slate-500">{bn ? "প্রতিটি মাপ অফিসিয়াল সার্কুলার/ওয়েবসাইট থেকে যাচাই করা, সূত্রসহ।" : "Every spec is checked against the official circular or website, with the source shown."}</p>
-        {cats.map((c) => {
-          const list = PRESETS.filter((p) => p.category === c);
-          if (!list.length) return null;
-          const hub = HUBS.find((h) => h.category === c);
-          return (
-            <div key={c} id={`cat-${c}`} className="mb-6 scroll-mt-20">
-              <div className="mb-2 flex items-baseline justify-between gap-2">
-                <h3 className="font-bold text-slate-700">
-                  {CAT_ICON[c]} {CATEGORIES[c][lang]}
-                </h3>
-                {hub && (
-                  <Link href={href(lang, hub.slug)} className="shrink-0 text-sm font-medium text-emerald-700 hover:underline">
-                    {bn ? "সব মাপের তালিকা →" : "All sizes table →"}
-                  </Link>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3 xl:grid-cols-4">
-                {list.map((p) => (
-                  <MiniCard key={p.slug} lang={lang} slug={p.slug} icon={CAT_ICON[c]} name={p.name[lang]} sub={presetSub(lang, p)} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      <section className="mt-8 lg:mt-12" aria-labelledby="browse-forms">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 id="browse-forms" className="text-xl font-bold lg:text-2xl">{bn ? "ফর্ম অনুযায়ী ছবি ও স্বাক্ষর" : "Photo & signature by form"}</h2>
+          <Link href={href(lang, "forms")} className="shrink-0 text-sm font-semibold text-emerald-700 hover:underline">
+            {bn ? "সব ফর্ম →" : "All forms →"}
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
+          {cats.map((c) => (
+            <Link key={c} href={href(lang, "forms") + `#cat-${c}`} className="kg-tap flex items-center gap-2 rounded-2xl bg-white p-3 ring-1 ring-slate-200 hover:ring-emerald-400 lg:p-4">
+              <span className="text-2xl" aria-hidden>
+                {CAT_ICON[c]}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold leading-snug text-slate-900 lg:text-base">{CATEGORIES[c][lang]}</span>
+                <span className="block text-xs text-slate-500">{bn ? `${n(PRESETS.filter((p) => p.category === c).length, lang)}টি ফর্ম` : `${PRESETS.filter((p) => p.category === c).length} forms`}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </section>
 
-      <section id="tools" className="mt-10 scroll-mt-20 lg:mt-16">
-        <h2 className="mb-4 text-2xl font-bold">{bn ? "সব টুল" : "All tools"}</h2>
-        {groups.map((g) => (
-          <div key={g} id={`grp-${g}`} className="mb-6 scroll-mt-20">
-            <h3 className="mb-2 font-bold text-slate-700">{TOOL_GROUPS[g][lang]}</h3>
-            <div className="grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3 lg:gap-5">
-              {TOOLS.filter((t) => t.group === g && !t.variant).map((t) => (
-                <Tile key={t.slug} lang={lang} slug={t.slug} icon={t.icon} name={t.name[lang]} />
-              ))}
-            </div>
-          </div>
-        ))}
+      <section className="mt-8 lg:mt-12" aria-labelledby="browse-tools">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 id="browse-tools" className="text-xl font-bold lg:text-2xl">{bn ? "টুলের ধরন" : "Tool types"}</h2>
+          <Link href={href(lang, "tools")} className="shrink-0 text-sm font-semibold text-emerald-700 hover:underline">
+            {bn ? "সব টুল →" : "All tools →"}
+          </Link>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {groups.map((g) => (
+            <Link key={g} href={href(lang, "tools") + `#grp-${g}`} className="kg-tap rounded-full bg-white px-3.5 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-emerald-50 hover:ring-emerald-400">
+              {TOOL_GROUPS[g][lang]}
+            </Link>
+          ))}
+          {GUIDES.length > 0 && (
+            <Link href={href(lang, "forms") + "#guides"} className="kg-tap rounded-full bg-white px-3.5 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-emerald-50 hover:ring-emerald-400">
+              {bn ? "📘 কীভাবে করবেন" : "📘 How-to guides"}
+            </Link>
+          )}
+        </div>
       </section>
-
-      {GUIDES.length > 0 && (
-        <section id="guides" className="mt-10 scroll-mt-20">
-          <h2 className="text-2xl font-bold">{bn ? "কীভাবে করবেন — অফিসিয়াল নিয়ম" : "How-to guides — official rules"}</h2>
-          <p className="mb-4 text-sm text-slate-500">{bn ? "সরকারি ওয়েবসাইট থেকে নেওয়া ধাপ ও কাগজপত্রের তালিকা, সূত্রসহ।" : "Steps and document lists from official government sites, with sources."}</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {GUIDES.map((g) => (
-              <MiniCard key={g.slug} lang={lang} slug={g.slug} icon={g.icon} name={g.name[lang]} />
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="mt-10">
         <h2 className="mb-3 text-lg font-bold">{bn ? "মানুষ যা খোঁজে" : "Popular searches"}</h2>
@@ -599,6 +579,144 @@ export function HomePage({ lang }: { lang: Lang }) {
   );
 }
 
+/** Application kits: a swipeable row on phones, a grid from tablet width up. */
+function KitStrip({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  if (!KITS.length) return null;
+  return (
+    <section className="mt-8 lg:mt-12" aria-labelledby="kits">
+      <h2 id="kits" className="text-xl font-bold lg:text-2xl">📦 {bn ? "আবেদন কিট" : "Application kits"}</h2>
+      <p className="mb-3 text-sm text-slate-600">{bn ? "তারিখ, যোগ্যতা, চেকলিস্ট আর ফাইল তৈরির টুল — অফিসিয়াল সূত্র থেকে, এক পাতায়।" : "Dates, eligibility, a checklist and the tools to make your files — from official sources, on one page."}</p>
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:gap-3 xl:grid-cols-4">
+        {KITS.map((k) => {
+          const p = getPreset(k.slug);
+          const g = getGuide(k.slug);
+          const icon = p ? CAT_ICON[p.category] : (g?.icon ?? "📦");
+          return (
+            <div key={k.slug} className="w-[44%] shrink-0 snap-start sm:w-auto [&>a]:h-full">
+              <MiniCard lang={lang} slug={k.slug} icon={icon} name={(p?.name ?? g?.name ?? k.session)[lang]} sub={k.session[lang]} />
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** Sticky, swipeable section chips for the long Forms / Tools tab pages. */
+function JumpChips({ lang, chips }: { lang: Lang; chips: { id: string; label: string }[] }) {
+  return (
+    <nav
+      className="no-scrollbar sticky top-[calc(3.25rem+env(safe-area-inset-top,0px))] z-20 -mx-4 mb-4 flex gap-2 overflow-x-auto border-b border-slate-100 bg-white/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-14 lg:-mx-8 lg:px-8"
+      aria-label={lang === "bn" ? "বিভাগ" : "Sections"}
+    >
+      {chips.map((c) => (
+        <a key={c.id} href={`#${c.id}`} className="kg-tap shrink-0 rounded-full bg-slate-100 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+          {c.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function FormsPage({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  const cats = Object.keys(CATEGORIES) as Category[];
+  const chips = [
+    ...cats.map((c) => ({ id: `cat-${c}`, label: `${CAT_ICON[c]} ${CATEGORIES[c][lang]}` })),
+    ...(GUIDES.length ? [{ id: "guides", label: bn ? "📘 কীভাবে করবেন" : "📘 How-to guides" }] : []),
+  ];
+  const title = bn ? "সব ফর্মের ছবি ও স্বাক্ষরের মাপ" : "Photo & signature sizes for every form";
+  return (
+    <Page lang={lang} slug="forms">
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name: title, slug: "forms" }])} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{title}</h1>
+      <p className="mb-3 mt-1 text-sm text-slate-600 sm:text-base">{bn ? "চাকরি, ভর্তি, ভিসা ও পরিচয়পত্র — প্রতিটি মাপ অফিসিয়াল সূত্র থেকে, এক চাপে ঠিক মাপে বানান।" : "Jobs, admission, visas and ID — every spec from the official source, made to size in one tap."}</p>
+      <JumpChips lang={lang} chips={chips} />
+      <KitStrip lang={lang} />
+      <section id="forms" className="mt-8 scroll-mt-32 lg:mt-12">
+        <h2 className="text-xl font-bold lg:text-2xl">{bn ? "ফর্ম অনুযায়ী ছবি ও স্বাক্ষর" : "Photo & signature by form"}</h2>
+        <p className="mb-4 text-sm text-slate-500">{bn ? "প্রতিটি মাপ অফিসিয়াল সার্কুলার/ওয়েবসাইট থেকে যাচাই করা, সূত্রসহ।" : "Every spec is checked against the official circular or website, with the source shown."}</p>
+        {cats.map((c) => {
+          const list = PRESETS.filter((p) => p.category === c);
+          if (!list.length) return null;
+          const hub = HUBS.find((h) => h.category === c);
+          return (
+            <div key={c} id={`cat-${c}`} className="mb-6 scroll-mt-32">
+              <div className="mb-2 flex items-baseline justify-between gap-2">
+                <h3 className="font-bold text-slate-700">
+                  {CAT_ICON[c]} {CATEGORIES[c][lang]}
+                </h3>
+                {hub && (
+                  <Link href={href(lang, hub.slug)} className="shrink-0 text-sm font-medium text-emerald-700 hover:underline">
+                    {bn ? "সব মাপের তালিকা →" : "All sizes table →"}
+                  </Link>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3 xl:grid-cols-4">
+                {list.map((p) => (
+                  <MiniCard key={p.slug} lang={lang} slug={p.slug} icon={CAT_ICON[c]} name={p.name[lang]} sub={presetSub(lang, p)} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {GUIDES.length > 0 && (
+        <section id="guides" className="mt-10 scroll-mt-32">
+          <h2 className="text-2xl font-bold">{bn ? "কীভাবে করবেন — অফিসিয়াল নিয়ম" : "How-to guides — official rules"}</h2>
+          <p className="mb-4 text-sm text-slate-500">{bn ? "সরকারি ওয়েবসাইট থেকে নেওয়া ধাপ ও কাগজপত্রের তালিকা, সূত্রসহ।" : "Steps and document lists from official government sites, with sources."}</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {GUIDES.map((g) => (
+              <MiniCard key={g.slug} lang={lang} slug={g.slug} icon={g.icon} name={g.name[lang]} />
+            ))}
+          </div>
+        </section>
+      )}
+
+    </Page>
+  );
+}
+
+function ToolsPage({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  const groups = Object.keys(TOOL_GROUPS) as ToolGroup[];
+  const chips = groups.map((g) => ({ id: `grp-${g}`, label: TOOL_GROUPS[g][lang] }));
+  const title = bn ? "সব টুল — ছবি, পিডিএফ, লেখা, হিসাব" : "All tools — photo, PDF, writing, calculators";
+  return (
+    <Page lang={lang} slug="tools">
+      <JsonLd data={crumbsLd(lang, [{ name: ui.home[lang], slug: "" }, { name: title, slug: "tools" }])} />
+      <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">{title}</h1>
+      <p className="mb-3 mt-1 text-sm text-slate-600 sm:text-base">{bn ? "সব কাজ আপনার ফোনেই হয় — কোনো ফাইল আপলোড হয় না, সাইন-আপ লাগে না।" : "Everything runs on your phone — no file is uploaded, no sign-up."}</p>
+      <JumpChips lang={lang} chips={chips} />
+      <section id="tools" className="scroll-mt-32">
+                {groups.map((g) => (
+          <div key={g} id={`grp-${g}`} className="mb-6 scroll-mt-32">
+            <h3 className="mb-2 font-bold text-slate-700">{TOOL_GROUPS[g][lang]}</h3>
+            <div className="grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-3 lg:gap-5">
+              {TOOLS.filter((t) => t.group === g && !t.variant).map((t) => (
+                <Tile key={t.slug} lang={lang} slug={t.slug} icon={t.icon} name={t.name[lang]} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-lg font-bold">{bn ? "মানুষ যা খোঁজে" : "Popular searches"}</h2>
+        <div className="flex flex-wrap gap-2 text-sm">
+          {TOOLS.filter((t) => t.variant).map((t) => (
+            <Link key={t.slug} href={href(lang, t.slug)} className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-emerald-100">
+              {t.name[lang]}
+            </Link>
+          ))}
+        </div>
+      </section>
+    </Page>
+  );
+}
+
 export function SlugPage({ slug, lang }: { slug: string; lang: Lang }) {
   const k = getKit(slug);
   if (k) return <KitPage k={k} lang={lang} />;
@@ -612,6 +730,8 @@ export function SlugPage({ slug, lang }: { slug: string; lang: Lang }) {
   if (g) return <GuidePage g={g} lang={lang} />;
   if (slug === "about") return <AboutPage lang={lang} />;
   if (slug === "updates") return <UpdatesPage lang={lang} />;
+  if (slug === "forms") return <FormsPage lang={lang} />;
+  if (slug === "tools") return <ToolsPage lang={lang} />;
   if (slug === "admission-calendar") return <CalendarPage lang={lang} />;
   if (slug === "admission-eligibility-checker") return <EligibilityPage lang={lang} />;
   notFound();

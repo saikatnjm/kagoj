@@ -54,16 +54,16 @@ export default function CompressTool({ lang, kb: initialKB = 100 }: { lang: Lang
       <div className="mb-4 grid grid-cols-2 gap-3">
         <label className="text-sm text-slate-700">
           {ui.maxSize[lang]} (KB)
-          <input type="number" min={5} max={20000} value={kb} onChange={(e) => setKb(Math.max(5, +e.target.value || 100))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-lg" />
+          <input type="number" inputMode="numeric" min={5} max={20000} value={kb} onChange={(e) => setKb(Math.max(5, +e.target.value || 100))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-lg" />
         </label>
         <label className="text-sm text-slate-700">
           {lang === "bn" ? "সর্বোচ্চ প্রস্থ/উচ্চতা (px, ঐচ্ছিক)" : "Max width/height (px, optional)"}
-          <input type="number" min={0} max={8000} value={maxSide || ""} placeholder={lang === "bn" ? "যেমন আছে" : "keep"} onChange={(e) => setMaxSide(Math.max(0, +e.target.value || 0))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-lg" />
+          <input type="number" inputMode="numeric" min={0} max={8000} value={maxSide || ""} placeholder={lang === "bn" ? "যেমন আছে" : "keep"} onChange={(e) => setMaxSide(Math.max(0, +e.target.value || 0))} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-lg" />
         </label>
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {[20, 50, 100, 200, 500].map((k) => (
-          <button key={k} type="button" onClick={() => setKb(k)} className={`rounded-full px-3 py-1 text-sm ${kb === k ? "bg-emerald-600 text-white" : "bg-white ring-1 ring-slate-300"}`}>
+          <button key={k} type="button" onClick={() => setKb(k)} className={`min-h-10 rounded-full px-3 py-1 text-sm ${kb === k ? "bg-emerald-600 text-white" : "bg-white ring-1 ring-slate-300"}`}>
             {n(k, lang)} KB
           </button>
         ))}

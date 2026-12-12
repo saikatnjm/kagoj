@@ -224,14 +224,14 @@ export function BiodataMaker({ lang, kind: initialKind = "job" }: { lang: Lang; 
       </div>
       <h3 className="mt-4 text-sm font-bold text-slate-700">{bn ? "শিক্ষাগত যোগ্যতা" : "Education"}</h3>
       {rows.map((r, i) => (
-        <div key={i} className="mt-2 grid grid-cols-4 gap-1">
+        <div key={i} className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4">
           {(["exam", "board", "year", "result"] as (keyof Row)[]).map((k) => (
             <input
               key={k}
               value={r[k]}
               onChange={(e) => setRow(i, k, phon && bn && k !== "year" && k !== "result" ? phoneticLive(e.target.value) : e.target.value)}
               placeholder={{ exam: bn ? "পরীক্ষা" : "Exam", board: bn ? "বোর্ড/প্রতিষ্ঠান" : "Board/Inst.", year: bn ? "সাল" : "Year", result: bn ? "ফল" : "Result" }[k]}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-base sm:text-sm"
             />
           ))}
         </div>
@@ -343,11 +343,11 @@ export function PhoneticPad({ lang }: { lang: Lang }) {
         <span>
           {n(words, lang)} {bn ? "শব্দ" : "words"} · {n(text.length, lang)} {bn ? "অক্ষর" : "characters"}
         </span>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setText((t) => phonetic(t))} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-slate-300">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setText((t) => phonetic(t))} className="min-h-10 rounded-lg bg-white px-3 py-1.5 ring-1 ring-slate-300">
             {bn ? "শেষ শব্দও বাংলা" : "Convert last word"}
           </button>
-          <button type="button" onClick={() => setText("")} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-slate-300">
+          <button type="button" onClick={() => setText("")} className="min-h-10 rounded-lg bg-white px-3 py-1.5 ring-1 ring-slate-300">
             {bn ? "মুছুন" : "Clear"}
           </button>
         </div>
