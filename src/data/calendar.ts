@@ -29,6 +29,9 @@ export const CAL_NAMES: Record<string, { name: L10n; track: CalTrack; icon: stri
   "medical-admission-photo-signature": { name: L("মেডিকেল (MBBS/BDS)", "Medical (MBBS/BDS)"), track: "admission", icon: "🩺" },
   "ru-admission-photo": { name: L("রাজশাহী বিশ্ববিদ্যালয়", "Rajshahi University"), track: "admission", icon: "🎓" },
   "ju-admission-photo-signature": { name: L("জাহাঙ্গীরনগর বিশ্ববিদ্যালয়", "Jahangirnagar University"), track: "admission", icon: "🎓" },
+  "jnu-admission-photo-signature": { name: L("জগন্নাথ বিশ্ববিদ্যালয়", "Jagannath University"), track: "admission", icon: "🎓" },
+  "ku-admission-photo-signature": { name: L("খুলনা বিশ্ববিদ্যালয়", "Khulna University"), track: "admission", icon: "🎓" },
+  "sust-admission-photo": { name: L("শাবিপ্রবি (SUST)", "SUST"), track: "admission", icon: "🎓" },
   "bup-admission-photo-signature": { name: L("বিইউপি", "BUP"), track: "admission", icon: "🎓" },
   "buet-admission-photo-signature": { name: L("বুয়েট", "BUET"), track: "admission", icon: "⚙️" },
   "ruet-admission-photo-signature": { name: L("রুয়েট", "RUET"), track: "admission", icon: "⚙️" },
@@ -53,6 +56,9 @@ const GST = "gst-admission-photo";
 const MED = "medical-admission-photo-signature";
 const RU = "ru-admission-photo";
 const JU = "ju-admission-photo-signature";
+const JNU = "jnu-admission-photo-signature";
+const KU = "ku-admission-photo-signature";
+const SUST = "sust-admission-photo";
 const BUP = "bup-admission-photo-signature";
 const BUET = "buet-admission-photo-signature";
 const RUET = "ruet-admission-photo-signature";
@@ -79,6 +85,26 @@ const DATED: CalEvent[] = [
   E(RU, "2027-02-20", "exam", "A ইউনিট (মানবিক) পরীক্ষা", "Unit A (Humanities) exam"),
   E(JU, "2026-12-25", "admit", "প্রবেশপত্র ডাউনলোড শুরু", "Admit cards from"),
   E(JU, "2027-01-10", "exam", "ভর্তি পরীক্ষা (সম্ভাব্য)", "Admission tests (expected)", { until: "2027-01-21", tentative: true }),
+  E(JNU, "2026-12-11", "other", "রেজিস্ট্রেশন করা প্রার্থীদের বাকি ফি জমার শেষ সময় (রাত ১১:৫৯)", "Last time for registered applicants to pay (11:59 PM)", { time: "23:59" }),
+  E(JNU, "2026-12-18", "admit", "প্রবেশপত্র ডাউনলোড", "Admit card download", { until: "2026-12-25" }),
+  E(JNU, "2027-01-01", "exam", "A ইউনিট (বিজ্ঞান ও লাইফ অ্যান্ড আর্থ সায়েন্স) পরীক্ষা", "Unit A (Science, Life & Earth Science) exam", { time: "10:00" }),
+  E(JNU, "2027-01-08", "exam", "E ইউনিট (চারুকলা) পরীক্ষা", "Unit E (Fine Arts) exam", { time: "10:00" }),
+  E(JNU, "2027-01-15", "exam", "B ইউনিট (কলা ও আইন) পরীক্ষা", "Unit B (Arts & Law) exam", { time: "10:00" }),
+  E(JNU, "2027-01-22", "exam", "C ইউনিট (বিজনেস স্টাডিজ) পরীক্ষা", "Unit C (Business Studies) exam", { time: "10:00" }),
+  E(JNU, "2027-01-23", "exam", "D ইউনিট (সামাজিক বিজ্ঞান) পরীক্ষা", "Unit D (Social Science) exam", { time: "10:00" }),
+  E(KU, "2027-02-04", "exam", "A ইউনিট পরীক্ষা (রিপোর্টিং সকাল ৯:৩০)", "Unit A exam (report 9:30 AM)", { time: "09:30" }),
+  E(KU, "2027-02-04", "exam", "B ইউনিট পরীক্ষা", "Unit B exam", { time: "14:30" }),
+  E(KU, "2027-02-05", "exam", "D ইউনিট পরীক্ষা", "Unit D exam", { time: "10:00" }),
+  E(KU, "2027-02-05", "exam", "C ইউনিট পরীক্ষা", "Unit C exam", { time: "13:30" }),
+  E(KU, "2027-02-22", "result", "ফলাফল (মেধাক্রম)", "Result (merit order)"),
+  E(KU, "2027-02-24", "other", "অনলাইনে ডিসিপ্লিন পছন্দক্রম পূরণ", "Online discipline choice list", { until: "2027-02-26" }),
+  E(KU, "2027-03-03", "result", "চূড়ান্ত ফলাফল", "Final result"),
+  E(KU, "2027-03-24", "other", "মেধাতালিকা থেকে ভর্তি", "Admission from the merit list", { until: "2027-03-25" }),
+  E(KU, "2027-03-31", "other", "অপেক্ষমাণ তালিকা থেকে নিবন্ধন ও ভর্তি", "Waiting-list registration & admission"),
+  E(SUST, "2027-01-14", "admit", "A ইউনিটের প্রবেশপত্র ও সিট প্ল্যান (পরীক্ষার ৭২ ঘণ্টা আগে)", "Unit A admit card & seat plan (72 hours before)"),
+  E(SUST, "2027-01-15", "admit", "B ইউনিটের প্রবেশপত্র ও সিট প্ল্যান (পরীক্ষার ৭২ ঘণ্টা আগে)", "Unit B admit card & seat plan (72 hours before)"),
+  E(SUST, "2027-01-17", "exam", "A ইউনিট পরীক্ষা (আর্কিটেকচারে ১ ঘণ্টার ড্রয়িং পরীক্ষা এরপর)", "Unit A test (Architecture drawing test right after)", { time: "14:30" }),
+  E(SUST, "2027-01-18", "exam", "B ইউনিট পরীক্ষা", "Unit B test", { time: "14:30" }),
   E(BUP, "2027-01-11", "admit", "প্রবেশপত্র ডাউনলোড শুরু", "Admit cards from"),
   E(BUP, "2027-01-16", "exam", "কলা ও সামাজিক বিজ্ঞান (FASS) পরীক্ষা", "Arts & Social Sciences (FASS) exam", { time: "10:30" }),
   E(BUP, "2027-01-22", "exam", "বিজ্ঞান, প্রকৌশল, মেডিকেল ও সিকিউরিটি স্টাডিজ পরীক্ষা", "Science, Engineering, Medical & Security exams", { time: "10:30" }),

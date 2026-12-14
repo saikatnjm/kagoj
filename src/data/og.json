@@ -18,7 +18,9 @@
 "e-namjari-guide",
 "e-passport-guide",
 "gst-admission-photo",
+"jnu-admission-photo-signature",
 "ju-admission-photo-signature",
+"ku-admission-photo-signature",
 "kuet-admission-photo-signature",
 "marine-cadet-admission-signature",
 "medical-admission-photo-signature",
@@ -29,5 +31,6 @@
 "primary-teacher-photo-signature",
 "ru-admission-photo",
 "ruet-admission-photo-signature",
+"sust-admission-photo",
 "teletalk-photo-signature"
 ]

@@ -1,0 +1,31 @@
+# Daily: look for new notices on official admission sites; comment on the rolling "Admission radar" issue.
+# Never edits the site — a person reads the circular and updates the kits. State lives in the issue body.
+name: Admission radar
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 07:17 in Bangladesh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: admission-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/admission-radar.mts
+        env:
+          GH_TOKEN: ${{ github.token }}

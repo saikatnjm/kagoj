@@ -38,6 +38,17 @@ const BMU = "bmu-maritime-admission-photo-signature";
 const DU_Y = { sscYears: [2021, 2024] as [number, number], hscYears: [2026] };
 const JU_Y = { sscYears: [2023, 2100] as [number, number], hscYears: [2025, 2026] };
 const JU_NOTE = t("বিভাগভিত্তিক এইচএসসি বিষয়ের গ্রেড শর্ত আলাদা (যেমন সিএসই-তে গণিত ও পদার্থে A-) — সার্কুলার দেখুন।", "Departments add HSC subject-grade conditions (e.g. A- in Maths and Physics for CSE) — see the circular.");
+const JNU = "jnu-admission-photo-signature";
+const JNU_Y = { sscYears: [2023, 2024] as [number, number], hscYears: [2026] };
+const JNU_SUPP = t("এইচএসসি সম্পূরক ২০২৬ (সর্বোচ্চ ২ বিষয়ে ফেল) দিলে শুধু এসএসসির শর্ত দেখে আবেদন নেওয়া হয়।", "If you're sitting the HSC supplementary 2026 (failed up to 2 subjects), only the SSC condition is checked when you apply.");
+const KU = "ku-admission-photo-signature";
+const KU_Y = { sscYears: [2023, 2024] as [number, number], hscYears: [2025, 2026] };
+const SUST = "sust-admission-photo";
+const SUST_Y = { sscYears: [2023, 2024] as [number, number], hscYears: [2025, 2026] };
+const SUST_NOTE = t(
+  "কোন শাখা থেকে কোন ইউনিট, মোট জিপিএ বা বিষয়ের গ্রেডের শর্ত পোর্টালে এখনো লেখা নেই (গত বছর A ইউনিট ছিল শুধু বিজ্ঞানের জন্য)। ডিপ্লোমাধারীদের এসএসসি ২০২১ বা ২০২২ চলবে।",
+  "Stream-per-unit, total-GPA and subject-grade rules aren't on the portal yet (last year Unit A was Science only). Diploma holders may have SSC 2021 or 2022.",
+);
 
 export const RULES: Rule[] = [
   // ── University of Dhaka (applications closed; listed so students can see where they stood)
@@ -65,6 +76,17 @@ export const RULES: Rule[] = [
   { id: "ju-c1", slug: JU, unit: t("C1 ইউনিট (নাটক, চারুকলা)", "Unit C1 (Drama, Fine Arts)"), ...JU_Y, each: { any: 3 }, total: { any: 6.5 } },
   { id: "ju-d", slug: JU, unit: t("D ইউনিট (জীববিজ্ঞান)", "Unit D (Biological Sciences)"), ...JU_Y, each: { any: 3.5 }, total: { any: 8 }, note: JU_NOTE },
   { id: "ju-e", slug: JU, unit: t("E ইউনিট (ব্যবসায় শিক্ষা) ও IBA-JU", "Unit E (Business) & IBA-JU"), ...JU_Y, each: { science: 3.5, any: 3 }, total: { science: 7.5, any: 6.5 } },
+  { id: "jnu-a", slug: JNU, unit: t("A ইউনিট (বিজ্ঞান ও লাইফ অ্যান্ড আর্থ সায়েন্স)", "Unit A (Science, Life & Earth Science)"), streams: SCI, ...JNU_Y, each: { any: 3 }, total: { any: 7 }, note: t("মাদ্রাসা (বিজ্ঞান) ও ভোকেশনালও আবেদন করতে পারে। অনেক বিভাগে এইচএসসির বিষয়ভিত্তিক গ্রেড লাগে (যেমন সিএসইতে সব বিষয়ে A), নির্দেশিকা দেখুন।", "Madrasa (Science) and Vocational can apply too. Many departments need HSC subject grades (e.g. A in all subjects for CSE), so see the guide.") },
+  { id: "jnu-b", slug: JNU, unit: t("B ইউনিট (কলা ও আইন)", "Unit B (Arts & Law)"), ...JNU_Y, each: { any: 3 }, total: { any: 6 }, note: JNU_SUPP },
+  { id: "jnu-c", slug: JNU, unit: t("C ইউনিট (বিজনেস স্টাডিজ)", "Unit C (Business Studies)"), ...JNU_Y, each: { any: 3 }, total: { any: 6.5 }, note: JNU_SUPP },
+  { id: "jnu-d", slug: JNU, unit: t("D ইউনিট (সামাজিক বিজ্ঞান)", "Unit D (Social Science)"), ...JNU_Y, each: { any: 3 }, total: { any: 6 }, note: JNU_SUPP },
+  { id: "jnu-e", slug: JNU, unit: t("E ইউনিট (চারুকলা)", "Unit E (Fine Arts)"), ...JNU_Y, each: { any: 2.75 }, total: { any: 5.5 }, note: t("জাতীয় বিশ্ববিদ্যালয়ের প্রাক-বিএফএ সার্টিফিকেটধারীরাও আবেদন করতে পারে।", "Holders of a National University pre-BFA certificate can also apply.") },
+  { id: "ku-a", slug: KU, unit: t("A ইউনিট (বিজ্ঞান, প্রকৌশল ও প্রযুক্তিবিদ্যা)", "Unit A (Science, Engineering & Technology)"), streams: SCI, ...KU_Y, total: { any: 8 }, note: t("এইচএসসিতে পদার্থবিজ্ঞান, রসায়ন ও গণিত থাকতে হবে। স্থাপত্যে আলাদা মুক্তহস্তে অংকন পরীক্ষা আছে।", "HSC must include Physics, Chemistry and Maths. Architecture adds a freehand drawing test.") },
+  { id: "ku-b", slug: KU, unit: t("B ইউনিট (জীব বিজ্ঞান)", "Unit B (Life Science)"), streams: SCI, ...KU_Y, total: { any: 8 }, note: t("এইচএসসিতে জীববিজ্ঞান, রসায়ন, গণিত ও পদার্থবিজ্ঞান — চারটিই থাকতে হবে।", "HSC must include Biology, Chemistry, Maths and Physics — all four.") },
+  { id: "ku-c", slug: KU, unit: t("C ইউনিট (কলা ও মানবিক, সামাজিক বিজ্ঞান, আইন, শিক্ষা, চারুকলা)", "Unit C (Arts & Humanities, Social Science, Law, Education, Fine Arts)"), ...KU_Y, total: { any: 7 }, note: t("চারুকলার তিন ডিসিপ্লিনে আলাদা ড্রইং পরীক্ষা আছে।", "The three Fine Arts disciplines add a drawing test.") },
+  { id: "ku-d", slug: KU, unit: t("D ইউনিট (ব্যবস্থাপনা ও ব্যবসায় প্রশাসন)", "Unit D (Management & Business Administration)"), ...KU_Y, each: { any: 3.25 }, subj: { min: { eng: 3 } }, note: t("পরীক্ষা শুধু খুলনা ও ঢাকা কেন্দ্রে, প্রশ্ন শুধু ইংরেজিতে।", "Tests only at the Khulna and Dhaka centres; questions in English only.") },
+  { id: "sust-a", slug: SUST, unit: t("A ইউনিট (বিজ্ঞান ও প্রকৌশল; গ্রুপ ২-এ আর্কিটেকচার)", "Unit A (Science & Engineering; Group 2 adds Architecture)"), ...SUST_Y, each: { any: 3 }, note: SUST_NOTE },
+  { id: "sust-b", slug: SUST, unit: t("B ইউনিট (সমাজবিজ্ঞান, ভাষা ও ব্যবসায়)", "Unit B (Social Sciences, Languages & Business)"), ...SUST_Y, each: { any: 3 }, note: SUST_NOTE },
 
   // ── BUP (total GPA only; no per-exam minimum stated)
   { id: "bup-fass", slug: BUP, unit: t("কলা ও সামাজিক বিজ্ঞান (FASS)", "Arts & Social Sciences (FASS)"), hscYears: [2025, 2026], total: { science: 8, commerce: 8, humanities: 7.5 } },
