@@ -147,6 +147,28 @@ body {
   button:active:not(:disabled):not([aria-disabled="true"]) {
     transform: scale(0.97);
   }
+  /* One cursor rule for the whole site (Tailwind 4 gives buttons the arrow, links the hand):
+     everything clickable shows the hand, anything disabled shows "not allowed", text fields keep the I-beam.
+     :where() keeps it weakest, so tool-specific cursors (grab, move, resize, progress) still win. */
+  :where(
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="switch"],
+      [role="option"],
+      [role="menuitem"],
+      summary,
+      select,
+      input:is([type="checkbox"], [type="radio"], [type="file"], [type="color"], [type="range"], [type="submit"], [type="button"], [type="reset"]),
+      label:has(> input:is([type="checkbox"], [type="radio"], [type="file"]))
+    ) {
+    cursor: pointer;
+  }
+  :where(button, input, select, textarea):disabled,
+  :where([aria-disabled="true"]),
+  :where(label:has(> input:disabled)) {
+    cursor: not-allowed;
+  }
 }
 
 @keyframes kg-spin {
