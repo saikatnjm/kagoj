@@ -29,7 +29,8 @@ export const WATCH_CATEGORIES: Record<WatchCategory, L10n> = {
 
 // Kept to sites whose notices the Worker can actually read (checked 2026-12-07). Not watched, to save
 // load: NTRCA/KUET (broken TLS chain), GST (blocks servers), education-board results, Bangladesh Bank,
-// DU, agri cluster, XI admission (notices load by JavaScript), NU (3–13 MB pages, no notice list).
+// DU, agri cluster, XI admission (notices load by JavaScript), NU (3–13 MB pages, no notice list),
+// SUST (main site blocks servers; the admission portal has no notice list). KU is read from its JSON notice feed.
 export const WATCH: WatchTarget[] = [
   { id: "bpsc", category: "govt-job", name: { bn: "বিপিএসসি (বিসিএস) — নোটিশ", en: "BPSC (BCS) — notices" }, url: "https://bpsc.gov.bd/pages/notices", link: "https://bpsc.gov.bd/", kit: "bcs-photo-signature" },
   { id: "dpe", category: "govt-job", name: { bn: "প্রাথমিক শিক্ষা অধিদপ্তর — নোটিশ", en: "Directorate of Primary Education — notices" }, url: "https://dpe.gov.bd/pages/notices", link: "https://dpe.gov.bd/", kit: "primary-teacher-photo-signature" },
@@ -37,4 +38,6 @@ export const WATCH: WatchTarget[] = [
   { id: "bup", category: "admission", name: { bn: "বিইউপি ভর্তি", en: "BUP admission" }, url: "https://admission.bup.edu.bd/", kit: "bup-admission-photo-signature" },
   { id: "ru", category: "admission", name: { bn: "রাজশাহী বিশ্ববিদ্যালয় ভর্তি", en: "Rajshahi University admission" }, url: "https://admission.ru.ac.bd/", kit: "ru-admission-photo" },
   { id: "ruet", category: "admission", name: { bn: "রুয়েট ভর্তি", en: "RUET admission" }, url: "https://admission.ruet.ac.bd/", kit: "ruet-admission-photo-signature" },
+  { id: "jnu", category: "admission", name: { bn: "জগন্নাথ বিশ্ববিদ্যালয় ভর্তি", en: "Jagannath University admission" }, url: "https://jnuadmission.com/notices", link: "https://jnuadmission.com/", kit: "jnu-admission-photo-signature" },
+  { id: "ku", category: "admission", name: { bn: "খুলনা বিশ্ববিদ্যালয় ভর্তি", en: "Khulna University admission" }, url: "https://admission.ku.ac.bd/api/public/notices", link: "https://admission.ku.ac.bd/", kit: "ku-admission-photo-signature" },
 ];

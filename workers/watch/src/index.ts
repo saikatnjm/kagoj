@@ -50,6 +50,34 @@ export function extractItems(html: string, base: string): { t: string; u: string
     seen.add(key);
     out.push({ t: t.slice(0, 220), u });
   };
+  // JSON notice feeds (single-page admission portals, e.g. KU): any object with a title is a notice
+  const raw = html.trimStart();
+  if (raw.startsWith("{") || raw.startsWith("[")) {
+    const walk = (v: unknown, depth: number): void => {
+      if (depth > 6 || out.length >= MAX_ITEMS || !v || typeof v !== "object") return;
+      if (Array.isArray(v)) return v.forEach((x) => walk(x, depth + 1));
+      const o = v as Record<string, unknown>;
+      const t = [o.title_bn, o.title].find((x) => typeof x === "string" && x.trim().length >= 4) as string | undefined;
+      if (t) {
+        const date = typeof o.published_on === "string" ? ` (${o.published_on})` : "";
+        const href = [o.document_url, o.url, o.link, o.file].find((x) => typeof x === "string" && x) as string | undefined;
+        let u = base;
+        try {
+          if (href) u = new URL(href, base).href;
+        } catch {
+          /* keep base */
+        }
+        return add(decode(t) + date, u);
+      }
+      for (const x of Object.values(o)) walk(x, depth + 1);
+    };
+    try {
+      walk(JSON.parse(raw), 0);
+    } catch {
+      /* not JSON after all */
+    }
+    return out;
+  }
   const body = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
   // national portal (gov.bd V2) notice tables: <td data-column="title">…</td> … <a href="…pdf">
   for (const row of body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
