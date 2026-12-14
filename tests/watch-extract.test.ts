@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extractItems } from "../workers/watch/src/index.ts";
+import { extractItems } from "../workers/watch/src/extract.ts";
 
 test("watch: reads JSON notice feeds (KU admission portal shape)", () => {
   const feed = JSON.stringify({ ok: true, notices: [{ id: "6", title: "Quota", title_bn: "কোটা ও সংরক্ষিত আসন", published_on: "2026-12-11", document_url: "/api/public/notices/6/document" }, { id: "5", title: "Test dates" }] });
