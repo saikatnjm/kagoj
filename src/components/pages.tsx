@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CATEGORIES, PRESETS, getPreset, type Category, type Preset, type Spec } from "@/data/presets";
 import { TOOLS, TOOL_GROUPS, getTool, type ToolGroup, type ToolPage } from "@/data/tools";
 import { n, ui, type L10n } from "@/lib/i18n";
-import { absUrl, href, REPO_URL, SITE_NAME, SITE_URL, type Lang } from "@/lib/site";
+import { absUrl, asset, AUTHOR, href, REPO_URL, SITE_NAME, SITE_URL, type Lang } from "@/lib/site";
 import { Footer, Header, TabBar } from "./Shell";
 import { PresetTool, ToolRenderer } from "./ToolRenderer";
 import HomeSearch from "./HomeSearch";
@@ -431,13 +431,31 @@ export function HomePage({ lang }: { lang: Lang }) {
   const bn = lang === "bn";
   const cats = Object.keys(CATEGORIES) as Category[];
   const groups = Object.keys(TOOL_GROUPS) as ToolGroup[];
+  const org = SITE_URL + "/#organization";
   const ld = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_NAME[lang],
-    url: absUrl(lang),
-    inLanguage: bn ? "bn-BD" : "en",
-    description: ui.tagline[lang],
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": org,
+        name: SITE_NAME.en,
+        alternateName: SITE_NAME.bn,
+        url: absUrl("bn"),
+        logo: SITE_URL + asset("/icon-512.png"),
+        sameAs: [REPO_URL],
+        founder: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.github },
+      },
+      {
+        "@type": "WebSite",
+        "@id": absUrl(lang) + "#website",
+        name: SITE_NAME[lang],
+        alternateName: SITE_NAME[bn ? "en" : "bn"],
+        url: absUrl(lang),
+        inLanguage: bn ? "bn-BD" : "en",
+        description: ui.tagline[lang],
+        publisher: { "@id": org },
+      },
+    ],
   };
   return (
     <Page lang={lang}>
